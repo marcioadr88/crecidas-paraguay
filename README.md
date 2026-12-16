@@ -143,7 +143,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 
 **Las fuentes que cita,** en la misma hoja y con enlace: la DMH, los anuncios del pronóstico y de la proyección, las alertas del Portal Municipal de Emergencia, Sentinel-2 (Copernicus, ESA), Landsat 4, 5 y 8 (USGS y NASA), Microsoft Planetary Computer, quién dio el pico de cada crecida, FABDEM con su licencia, la Municipalidad, los 16 medios de los informes y las fotos, y el mapa base. Cada foto de satélite lleva además el nombre de su satélite al pie, y cada foto de prensa, su crédito.
 
-**"Acerca de",** el otro enlace de esa línea, abre su propia hoja: enlaza al perfil de X de quien lo hizo y a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (piden una cuenta gratis de GitHub) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies ni nada que identifique a quien entra.
+**"Acerca de",** el otro enlace de esa línea, abre su propia hoja: dice quién es el autor, con enlace a su perfil de X, y enlaza a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (piden una cuenta gratis de GitHub) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies ni nada que identifique a quien entra.
 
 **Lo que hay que saber al usarlo:**
 
@@ -226,6 +226,13 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **En el sitio publicado,** con la versión de antes del "Acerca de": carga entera en teléfono y en computadora (Chromium), sin errores y con la misma simulación. `/uso` rechaza un envío roto, uno de otro sitio y un pedido que no es envío. No se mandó ningún envío válido.
 - **Publicado:** `acerca.py` pasa también contra <https://crecidasparaguay.app>, en los siete tamaños y sin errores, sin mandar envíos al contador ni a Web Analytics.
 - **No se probó:** el "Acerca de" en Safari.
+
+**Después de poner "Autor: @warxio_" en su propia línea** (pedido 28), sobre la página final:
+
+- **Chromium:** `acerca.py` en los siete tamaños y las ocho pasadas de siempre, con el contador. Sin errores de JavaScript.
+- **La hoja creció unos 32 px.** Ahora hay que deslizarla también en 390 × 664, 8 px; en 360 × 560 y 375 × 548, 147 y 136 px; en el teléfono acostado, 209 px. Desde 390 × 844 entra entera.
+- **Publicado:** `acerca.py` pasa también contra <https://crecidasparaguay.app>, en los siete tamaños, con las mismas medidas y sin errores, sin mandar envíos al contador ni a Web Analytics.
+- **No se probó:** en Safari.
 
 **No se probó:** un teléfono ni una tableta de verdad, Firefox, las pantallas acostadas fuera de Chromium y el mapa en Android. El costo del 3D se midió en Chromium de computadora, no en un teléfono. El gesto de dos dedos se probó solo en Chromium: el simulador de iOS apoya un dedo a la vez. En ese simulador tampoco se pudo deslizar la fila de marcas con el dedo automático; sí en Android.
 
