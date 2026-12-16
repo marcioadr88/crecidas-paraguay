@@ -2,15 +2,16 @@
 
 Se corre una vez por día, a mano (no está programada), después de las 10:30: la DMH publica el nivel a la mañana (el 16-12-2026, el boletín salió a las 09:10 y la nota de su sitio a las 10:03). Tarda entre 15 y 30 minutos, casi todo en leer notas.
 
-Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos cinco pasos.
+Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos seis pasos.
 
-## Los cinco pasos
+## Los seis pasos
 
 1. **Nivel del río.** `uv run validacion/agua_satelite.py`. Trae la lectura del día y anota la hora de la consulta en `datos/niveles_consulta.txt`: es la hora que el visor muestra al lado de "Hoy". Si la última fila de `datos/niveles_diarios.csv` no es de hoy, la DMH todavía no publicó: probar más tarde.
 2. **Fotos de satélite.** `uv run seguimiento/pasadas.py`. Si hay una pasada nueva de Sentinel-2 o Landsat con pocas nubes, ver "Si hay foto satelital nueva".
 3. **Titulares.** `uv run seguimiento/titulares.py`. Lista las notas de los últimos 2 días que nombran el río o un barrio de la costa y que todavía no se revisaron.
 4. **Leer y decidir.** Abrir las notas que por el título pueden nombrar un lugar de Asunción. Lo que entra y lo que no está en "Criterios". Cada nota vista se anota en `seguimiento/revisadas.csv`, entre o no.
 5. **Armar y comprobar.** Ver "Después de sumar algo". Si no se sumó nada, alcanza con `uv run visor/armar.py`, que pone el nivel de hoy.
+6. **Publicar,** con el visto bueno de quien mantiene el sitio: `npx wrangler deploy` (1 minuto). Sin este paso el sitio sigue con el dato anterior: a las 00:00 de Paraguay "Hoy" pasa a "Ayer", y al día siguiente, a "Dato del" y la fecha.
 
 ## Criterios: qué entra al mapa
 
@@ -40,6 +41,10 @@ Además:
 - **Ubicación:** una esquina es el nodo que comparten las dos calles; un lugar, el centro de su polígono; un tramo, su punto medio.
 - **`incertidumbre_m`:** 30 a 50 para una esquina, 60 a 200 para un club o un edificio, 250 a 300 para un tramo.
 - Un informe corrige la simulación alrededor. Una foto no: sirve para mostrar y para comprobar.
+
+## Cuánta gente lo usa
+
+`uv run seguimiento/uso.py` (unos segundos): visitas por día, qué partes del visor usó la gente y cuánto tardó en verse el agua, de lo que guardó el contador de uso. Necesita el número de cuenta de Cloudflare y un token de solo lectura: cómo conseguirlos está al principio del script. Las visitas, de dónde llegan y con qué aparato están en el panel de Cloudflare, en Web Analytics.
 
 ## Después de sumar algo
 

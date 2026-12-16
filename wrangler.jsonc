@@ -1,9 +1,22 @@
-// Publicación del visor en Cloudflare Workers (pedido 25). Son solo archivos: no hay código que corra en el servidor.
+// Publicación del visor en Cloudflare Workers (pedido 25).
 // Publicar: `npx wrangler deploy` desde esta carpeta (la primera vez, antes, `npx wrangler login`).
 // Probarlo en la computadora tal como lo serviría Cloudflare: `npx wrangler dev`.
-// Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`.
+// Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`. Esos archivos los sirve
+// Cloudflare sin pasar por código. `servidor/uso.js` atiende solo lo que no es un archivo: el contador de uso (pedido 26).
 {
   "name": "crecidas-paraguay",
   "compatibility_date": "2026-12-16",
-  "assets": { "directory": "./visor" }
+  "main": "servidor/uso.js",
+  "assets": { "directory": "./visor" },
+  // La dirección propia, comprada en Cloudflare (pedido 26). La de workers.dev queda también, de repuesto.
+  "routes": [{ "pattern": "crecidasparaguay.app", "custom_domain": true }],
+  "workers_dev": true,
+  // Qué se usa del visor, para `seguimiento/uso.py`. Cloudflare crea el conjunto la primera vez que se escribe en él.
+  "analytics_engine_datasets": [{ "binding": "USO", "dataset": "crecidas_uso" }],
+  // Registros del Worker en el panel de Cloudflare, para ver si falla. Van por muestra: el plan gratis guarda pocos por día.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 0.1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  }
 }

@@ -14,6 +14,6 @@ Antes de dar por terminado:
 
 - Mirá cada foto nueva: tiene que mostrar ese lugar con agua y tener fecha.
 - Corré `pruebas/correr.sh hoy.py` y `pruebas/correr.sh regresion.py`.
-- No publiques nada: mostrame qué entraría y esperá mi visto bueno.
+- No publiques nada: mostrame qué entraría y esperá mi visto bueno. Con el visto bueno, recordame publicar con `! npx wrangler deploy`: sin eso, el sitio sigue con el dato anterior.
 
 Informe final, corto: el nivel de hoy y cuánto cambió, si hay foto satelital nueva, qué lugares proponés sumar (con medio, fecha, cita y enlace), cuántas notas descartaste y por qué motivo principal, y qué no pudiste leer.

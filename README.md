@@ -4,6 +4,7 @@ Investigado y validado entre el 15 y el 16-12-2026. Cada dato lleva su fuente. L
 
 Este repositorio tiene el visor, el código de la validación, los datos livianos y los anexos. Los datos pesados (131 MB: el terreno, las fotos de satélite y la cartografía de la Municipalidad) no están: los bajan los pasos de [Cómo repetir todo](#cómo-repetir-todo).
 
+- **El simulador:** <https://crecidasparaguay.app>.
 - **Para avisar de un lugar con agua o proponer otra ciudad:** [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Para hacer el simulador de otra ciudad:** [docs/otra-ciudad.md](docs/otra-ciudad.md), paso a paso.
 - **Licencia:** MIT para el código ([LICENSE](LICENSE)) y CC BY-NC-SA 4.0 para los datos ([LICENCIA-DE-LOS-DATOS.md](LICENCIA-DE-LOS-DATOS.md)).
@@ -142,7 +143,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 
 **Las fuentes que cita,** en la misma hoja y con enlace: la DMH, los anuncios del pronóstico y de la proyección, las alertas del Portal Municipal de Emergencia, Sentinel-2 (Copernicus, ESA), Landsat 4, 5 y 8 (USGS y NASA), Microsoft Planetary Computer, quién dio el pico de cada crecida, FABDEM con su licencia, la Municipalidad, los 16 medios de los informes y las fotos, y el mapa base. Cada foto de satélite lleva además el nombre de su satélite al pie, y cada foto de prensa, su crédito.
 
-**Al final de esa hoja, "Quién lo hizo"** enlaza al perfil de X de quien lo hizo, a este repositorio y al formulario para avisar de un lugar con agua.
+**"Acerca de",** el otro enlace de esa línea, abre su propia hoja: enlaza al perfil de X de quien lo hizo y a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (piden una cuenta gratis de GitHub) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies ni nada que identifique a quien entra.
 
 **Lo que hay que saber al usarlo:**
 
@@ -211,9 +212,31 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **Tiempos y megabytes,** de nuevo con `pruebas/medir_carga.py`: son los de la tabla de arriba y los de "Cuánto tarda en cargar".
 - **No se repitió:** Safari de escritorio (el manejador sigue sin abrir sesión), el iPhone 18 Pro y el iPad del simulador, ni Android.
 
+**Después de sumar el contador de uso y el dominio** (pedido 26) se repitió esto, sobre la página final:
+
+- **Chromium:** las tres pasadas enteras, los 20 tamaños, el cartel de carga, el cuadro "Hoy" y la caché. Sin errores de JavaScript. La suma de control de la simulación no cambió, y los tres tamaños donde el tablero no entra entero son los de siempre.
+- **El contador** (`pruebas/uso.py`, 16 comprobaciones), con el Worker corriendo en la computadora (`wrangler dev`). En http no manda nada. En teléfono y en computadora anota lo que se tocó, lo manda una vez al quedar atrás la pestaña y después manda solo lo nuevo. Una pestaña abierta de fondo va sin tiempos de carga. El Worker acepta todos esos envíos y rechaza uno roto, uno de otro sitio, uno con datos que no corresponden y uno de 5 kB, también mandado en trozos.
+- **No se probó:** el contador en Safari, nada de esto publicado en Cloudflare, ni el informe contra datos de verdad.
+
+**Después de sumar "Acerca de"** (pedido 27), sobre la página final:
+
+- **Chromium:** el guion nuevo `acerca.py` en siete tamaños (teléfonos de 360 a 390 de ancho, teléfono acostado, tableta chica y computadora) y las ocho pasadas de siempre, con el contador. Sin errores de JavaScript, y la simulación se lee igual.
+- **El tablero mide lo mismo en 19 de los 20 tamaños.** En 600 × 960 el aviso pasó de una línea a dos: el tablero mide 17 px más (336 en vez de 319; con foto satelital, 409 en vez de 392).
+- **La hoja entra entera desde 390 × 664.** En 360 × 560 y 375 × 548 hay que deslizarla 115 y 103 px; en el teléfono acostado, 177 px.
+- **En el sitio publicado,** con la versión de antes del "Acerca de": carga entera en teléfono y en computadora (Chromium), sin errores y con la misma simulación. `/uso` rechaza un envío roto, uno de otro sitio y un pedido que no es envío. No se mandó ningún envío válido.
+- **Publicado:** `acerca.py` pasa también contra <https://crecidasparaguay.app>, en los siete tamaños y sin errores, sin mandar envíos al contador ni a Web Analytics.
+- **No se probó:** el "Acerca de" en Safari.
+
 **No se probó:** un teléfono ni una tableta de verdad, Firefox, las pantallas acostadas fuera de Chromium y el mapa en Android. El costo del 3D se midió en Chromium de computadora, no en un teléfono. El gesto de dos dedos se probó solo en Chromium: el simulador de iOS apoya un dedo a la vez. En ese simulador tampoco se pudo deslizar la fila de marcas con el dedo automático; sí en Android.
 
-**Para publicarlo** se usa Cloudflare Workers, como un sitio de archivos, sin código en el servidor. Desde la carpeta del repositorio: `npx wrangler deploy` (la primera vez, antes, `npx wrangler login`). `wrangler.jsonc` publica `visor/` menos los scripts y las capturas, que lista `visor/.assetsignore`. Sirve también cualquier otro alojamiento de archivos estáticos: alcanza con subir `visor/index.html` y `visor/datos/`, reemplazando la carpeta `datos/` anterior. Qué cambia según el alojamiento y qué mirar después de publicar: [anexos/carga.md](anexos/carga.md), secciones "El alojamiento" y "Al publicar".
+**Cuánto se usa** (pedido 26). Con dos herramientas de Cloudflare, gratis y sin cookies:
+
+- **Cloudflare Web Analytics:** visitas, de dónde llegan, país, aparato, navegador y cuánto tarda en cargar la página (las "Core Web Vitals"). No necesita código: Cloudflare agrega su script a la página publicada cuando se activa en el panel. Comprobado en el sitio publicado: lo agrega cuando la página se pide como la pide un navegador (`Accept: text/html`), solo en <https://crecidasparaguay.app>; en la dirección de `workers.dev`, no. Se mira en el panel de Cloudflare, en Web Analytics. Según Cloudflare, ["no recolecta ni usa datos personales"](https://developers.cloudflare.com/web-analytics/about/) y no tiene eventos propios: [no cuenta toques](https://developers.cloudflare.com/web-analytics/faq/).
+- **El contador de uso**, para lo que Web Analytics no cuenta: qué partes del visor se usan (la regla, las marcas, la foto satelital, los puntos de prensa, el 2D/3D, los botones del mapa, la hoja), qué marcas se tocan y cuánto tardó en verse el agua. Cuando la pestaña queda atrás o se cierra, la página manda todo en un solo pedido a `/uso`. Lo recibe un Worker de unas 80 líneas (`servidor/uso.js`), que lo comprueba y lo guarda en [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/), donde queda tres meses. No guarda la dirección IP ni el navegador.
+- **Se cuenta una de cada dos visitas,** y solo en el sitio publicado (en la computadora no manda nada). Cada envío es un pedido al Worker, y el plan gratis de Cloudflare da [100.000 por día para toda la cuenta](https://developers.cloudflare.com/workers/platform/limits/#daily-requests). Los archivos del sitio no pasan por el Worker: según Cloudflare, se sirven [gratis y sin límite](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). [INFERENCIA] Si un día se pasa el límite, deja de andar solo el contador, hasta las 21:00 de Paraguay, cuando el límite vuelve a cero. La cifra está en `CADA_CUANTAS_VISITAS`, en `visor/index.html`.
+- **El informe:** `uv run seguimiento/uso.py` (los últimos 7 días; `--dias 30` para más). Dice visitas por día, cuántas se fueron antes de ver el agua, qué hizo la gente de cada 100 visitas y cuánto tardó en verse el agua según el aparato. Necesita el número de cuenta y un token de solo lectura: cómo conseguirlos está al principio del script.
+
+**Para publicarlo** se usa Cloudflare Workers: los archivos de `visor/` y el contador de uso. Desde la carpeta del repositorio: `npx wrangler deploy` (la primera vez, antes, `npx wrangler login`). Queda en <https://crecidasparaguay.app>, el dominio propio, y también en la dirección de `workers.dev` de la cuenta. `wrangler.jsonc` publica `visor/` menos los scripts y las capturas, que lista `visor/.assetsignore`. Una sola vez, en el panel de Cloudflare: Web Analytics, "Add a site", elegir `crecidasparaguay.app` y "Done". Sirve también cualquier otro alojamiento de archivos estáticos: alcanza con subir `visor/index.html` y `visor/datos/`, reemplazando la carpeta `datos/` anterior. Ahí no hay contador de uso: la página manda sus envíos a `/uso` y el alojamiento contesta que no existe, sin que se note. Qué cambia según el alojamiento y qué mirar después de publicar: [anexos/carga.md](anexos/carga.md), secciones "El alojamiento" y "Al publicar".
 
 **Cuánto tarda en cargar.** En un teléfono de mentira con 4G lento, la primera visita tarda 10,4 s y baja 1,34 MB; quien vuelve al día siguiente tarda 1,9 s y baja 35 kB. Con la simulación en PNG eran 11,7 s y 1,57 MB. Hay dos opciones más, medidas y sin hacer, para cuando haya tráfico: [anexos/carga.md](anexos/carga.md).
 
@@ -467,7 +490,8 @@ Más fuentes de elevación, licencias y enlaces: [anexos/elevacion-datos.md](ane
 - Cuánto tarda en repintar un teléfono de gama baja y cuánto le cuesta el 3D. Lo que hay es una medición en Chromium de computadora, con la red y el procesador frenados: "Visor", párrafo "Por qué en teléfono arranca en 2D".
 - Por qué una vez, en el simulador de iOS, la página no terminó de cargar. No se repitió en 24 recargas.
 - Cuánto tarda en cargar en un teléfono de verdad. Los tiempos son de Chromium en una computadora, con la red y el procesador frenados.
-- Qué contesta Cloudflare Workers una vez publicado. Se probó en la computadora con `wrangler dev`, que imita a Cloudflare pero no es el servicio. Que GitHub Pages le cambia la fecha a todos los archivos en cada publicación sale de las cabeceras de dos sitios alojados ahí, no de haber publicado. [INFERENCIA]
+- Qué contesta Cloudflare Workers una vez publicado. Se probó en la computadora con `wrangler dev`, que imita a Cloudflare pero no es el servicio.
+- El informe de uso (`seguimiento/uso.py`) contra datos de verdad. Se probó con respuestas inventadas; las consultas no se corrieron nunca contra Cloudflare. En la computadora, `wrangler dev` acepta lo que se escribe en Analytics Engine pero no lo guarda. Que GitHub Pages le cambia la fecha a todos los archivos en cada publicación sale de las cabeceras de dos sitios alojados ahí, no de haber publicado. [INFERENCIA]
 - La pestaña que quedó abierta y se carga sola de nuevo, fuera de Chromium.
 - Las fechas de las próximas pasadas de Sentinel-1: salen del ciclo de 12 días, no del plan de la ESA.
 - La pendiente del río entre la bahía y el Bañado Sur. El modelo usa un nivel plano.

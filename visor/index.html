@@ -181,6 +181,10 @@ input[type="range"]::-moz-range-thumb {
 .aviso strong { font-weight: 600; }
 .enlace { position: relative; background: none; border: 0; padding: 0; color: var(--rio); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
 .enlace::after { content: ""; position: absolute; inset: -9px -8px; }   /* más lugar para el dedo */
+/* Los dos enlaces del aviso bajan juntos de línea. El punto los separa lo justo para que no se pisen los 8 px de más
+   que tiene cada uno para el dedo. */
+.enlaces { white-space: nowrap; }
+.separador { margin: 0 8px; color: var(--tinta-suave); }
 
 /* ---------- el cartel de carga ----------
    Arriba a la izquierda del mapa que queda a la vista. Dice qué se está cargando y, cuando se puede medir, cuánto va.
@@ -391,7 +395,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
     <li><span class="muestra lugar"></span>Informe de prensa</li>
     <li class="aclaracion" id="de-que-crecida"></li>
   </ul>
-  <p class="aviso"><strong>Simulación aproximada, no oficial.</strong> No sirve para saber si una casa se inunda. <button type="button" class="enlace" id="abrir-info">Cómo se calcula</button></p>
+  <p class="aviso"><strong>Simulación aproximada, no oficial.</strong> No sirve para saber si una casa se inunda. <span class="enlaces"><button type="button" class="enlace" id="abrir-info" data-uso="como-se-calcula">Cómo se calcula</button><span class="separador" aria-hidden="true">·</span><button type="button" class="enlace" id="abrir-acerca" data-uso="acerca-de">Acerca de</button></span></p>
 </section>
 
 <dialog id="bienvenida" aria-labelledby="titulo-bienvenida">
@@ -459,9 +463,24 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
     <h3 id="de-donde-sale">Fuentes</h3>
     <ul class="fuentes" id="fuentes"></ul>
+  </div>
+</dialog>
 
-    <h3>Quién lo hizo</h3>
-    <p>Lo hizo <a href="https://x.com/warxio_" rel="noopener">@warxio_</a>. El código y los datos son abiertos: están en <a href="https://github.com/marcioadr88/crecidas-paraguay" rel="noopener">GitHub</a>. Si una nota de un medio dice que el agua llegó a un lugar que no está en el mapa, podés <a href="https://github.com/marcioadr88/crecidas-paraguay/issues/new?template=lugar.yml" rel="noopener">avisarlo ahí</a>, con una cuenta gratis.</p>
+<dialog id="acerca" class="inferior" aria-labelledby="titulo-acerca">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja">
+    <h2 id="titulo-acerca">Acerca de</h2>
+    <p>Lo hizo <a href="https://x.com/warxio_" rel="noopener" data-uso="enlace-x">@warxio_</a> durante la crecida de diciembre de 2026. El código y los datos son abiertos: están en <a href="https://github.com/marcioadr88/crecidas-paraguay" rel="noopener" data-uso="enlace-repo">GitHub</a>.</p>
+
+    <h3>Cómo colaborar</h3>
+    <ul>
+      <li>Si una nota de un medio dice que el agua llegó a un lugar que no está en el mapa, <a href="https://github.com/marcioadr88/crecidas-paraguay/issues/new?template=lugar.yml" rel="noopener" data-uso="enlace-aviso">avisalo acá</a>.</li>
+      <li>Si querés el simulador para otra ciudad del río Paraguay o del Paraná, <a href="https://github.com/marcioadr88/crecidas-paraguay/issues/new?template=ciudad.yml" rel="noopener" data-uso="enlace-ciudad">proponela acá</a>.</li>
+    </ul>
+    <p>Las dos cosas se hacen en GitHub, con una cuenta gratis. Si sabés programar, los pasos para hacerlo en otra ciudad están en <a href="https://github.com/marcioadr88/crecidas-paraguay/blob/main/docs/otra-ciudad.md" rel="noopener" data-uso="enlace-pasos">esta guía</a>.</p>
+
+    <h3>Privacidad</h3>
+    <p>Para saber cuánta gente la usa y qué le sirve, la página cuenta las visitas y qué partes se tocan. No usa cookies ni guarda nada que identifique a quien entra.</p>
   </div>
 </dialog>
 
@@ -865,8 +884,8 @@ function marcaDelDato(foto) {
 function prepararRegla() {
   const regla = $('regla'), { min, max, paso } = capas.regla, dato = capas.ultimo_dato;
   Object.assign(regla, { min, max, step: paso });
-  regla.addEventListener('input', () => elegir(regla.valueAsNumber, 'regla'));
-  $('opacidad').addEventListener('input', reflejarMezcla);
+  regla.addEventListener('input', () => { anotarUso('regla'); elegir(regla.valueAsNumber, 'regla'); });
+  $('opacidad').addEventListener('input', () => { anotarUso('foto-satelital'); reflejarMezcla(); });
   // La última foto satelital va en su propia marca, salvo que sea del mismo día que el dato: ahí es la foto de hoy.
   const ultima = capas.fotos.find(f => f.ultima), deHoy = ultima && ultima.fecha === dato.fecha ? ultima : null;
   marcas = [
@@ -887,7 +906,8 @@ function prepararRegla() {
     valor.textContent = `${metros(m.nivel)} m`;
     boton.append(titulo, valor);
     if (m.extra) boton.append(Object.assign(document.createElement('i'), { textContent: m.extra }));
-    boton.addEventListener('click', () => elegir(m.nivel, 'marca', m));
+    // La marca del dato se anota como "Hoy" aunque diga "Ayer": es la misma.
+    boton.addEventListener('click', () => { anotarUso('marca', m.esElDato ? 'Hoy' : m.titulo); elegir(m.nivel, 'marca', m); });
     m.boton = boton;
     $('marcas').append(boton);
   }
@@ -921,12 +941,12 @@ function prepararAsa() {
   asa.addEventListener('pointermove', e => { if (desde !== null) hasta = e.clientY; });
   asa.addEventListener('pointerup', () => {
     // Arrastrarla hacia abajo achica y hacia arriba agranda. Sin arrastre es un toque, que llega como clic.
-    if (desde !== null && Math.abs(hasta - desde) > 12) { arrastro = true; plegar(hasta > desde); }
+    if (desde !== null && Math.abs(hasta - desde) > 12) { arrastro = true; anotarUso('asa'); plegar(hasta > desde); }
     desde = null;
   });
   asa.addEventListener('pointercancel', () => { desde = null; });
   asa.addEventListener('click', () => {
-    if (!arrastro) plegar(!$('tablero').classList.contains('plegado'));
+    if (!arrastro) { anotarUso('asa'); plegar(!$('tablero').classList.contains('plegado')); }
     arrastro = false;
   });
 }
@@ -952,6 +972,7 @@ function ficha(q) {
   const nodo = document.createElement('section');
   if (q.imagen) {
     const marco = Object.assign(document.createElement('a'), { className: 'foto cargando', href: q.fuente, rel: 'noopener', target: '_blank' });
+    marco.dataset.uso = 'nota-de-prensa';
     const foto = Object.assign(new Image(), { referrerPolicy: 'no-referrer', alt: `Foto de ${q.medio}: ${q.lugar}`, src: q.imagen });
     const credito = Object.assign(document.createElement('small'), { textContent: `Foto: ${q.credito ? `${q.credito}, ${q.medio}` : q.medio}` });
     foto.addEventListener('load', () => marco.classList.remove('cargando'));
@@ -966,9 +987,11 @@ function ficha(q) {
     : `${q.imagen ? 'Foto publicada' : 'Informado'} el ${fechaLarga(q.fecha)}, con el río en ${metros(q.nivel)} m.`;
   nodo.append(lugar, cuando);
   if (q.cita) nodo.append(Object.assign(document.createElement('q'), { textContent: q.cita }));
-  nodo.append(Object.assign(document.createElement('a'), {
+  const nota = Object.assign(document.createElement('a'), {
     href: q.fuente, rel: 'noopener', target: '_blank', textContent: q.imagen ? `Ver la nota en ${q.medio}` : `Fuente: ${q.medio}`,
-  }));
+  });
+  nota.dataset.uso = 'nota-de-prensa';
+  nodo.append(nota);
   return nodo;
 }
 
@@ -981,6 +1004,7 @@ function globo(lista) {
 
 // Todo lo que hay bajo el dedo, sin repetir y con las fotos primero. Donde el mapa tiene poco lugar se abre en una hoja.
 function abrirLugar(e) {
+  anotarUso('lugar');
   const vistos = new Map();
   for (const f of e.features) vistos.set(JSON.stringify(f.properties), f.properties);
   const lista = [...vistos.values()].sort((a, b) => Boolean(b.imagen) - Boolean(a.imagen));
@@ -1029,6 +1053,7 @@ function seguirCargaDelMapa(conRelieve) {
   mapa.on('dataloading', e => { const t = deLaRed(e); if (t) { pedidas.add(t); contar(); } });
   mapa.on('data', llego);
   mapa.on('idle', () => {
+    uso.completo ||= segundosDesdeQueAbrio();
     completo = true;
     pedidas.clear();
     llegadas.clear();
@@ -1063,8 +1088,20 @@ function prepararMapa() {
     compact: true,
     customAttribution: 'Terreno: FABDEM (CC BY-NC-SA 4.0) | Fotos: Copernicus Sentinel, Landsat (USGS/NASA) | Río: DMH',
   }), 'bottom-right');
-  $('ver-3d').addEventListener('change', () => reflejarVista());
+  $('ver-3d').addEventListener('change', () => { anotarUso($('ver-3d').checked ? 'paso-a-3d' : 'paso-a-2d'); reflejarVista(); });
   mapa.on('moveend', trabarEn2d);
+  // Qué botones del mapa se usan. Los arma MapLibre: se los reconoce por su clase.
+  $('mapa').addEventListener('click', e => {
+    const boton = e.target.closest('button'), clase = boton && [...boton.classList].find(c => c in BOTONES_DEL_MAPA);
+    if (clase) anotarUso(BOTONES_DEL_MAPA[clase]);
+  });
+  // Y si se mueve el mapa o se lo acerca sin los botones: con la rueda, con doble clic o con dos dedos. Esto último se mira en
+  // el toque mismo: el acercamiento que arma MapLibre no dice qué lo empezó.
+  mapa.on('dragstart', () => anotarUso('mover-mapa'));
+  const superficie = mapa.getCanvasContainer(), conGestos = () => anotarUso('zoom-con-gestos');
+  superficie.addEventListener('wheel', conGestos, { passive: true });
+  superficie.addEventListener('dblclick', conGestos);
+  superficie.addEventListener('touchstart', e => { if (e.touches.length > 1) conGestos(); }, { passive: true });
   mapa.on('load', () => {
     const antes = mapa.getLayer('building-3d') ? 'building-3d' : undefined;
     const edificios = antes && mapa.getPaintProperty(antes, 'fill-extrusion-opacity');
@@ -1106,6 +1143,7 @@ function prepararMapa() {
     }
     mapaListo = true;
     elegir(nivel);
+    uso.agua ||= segundosDesdeQueAbrio();   // desde acá el agua está en el mapa
     reflejarFoto();   // por si movieron el control de la foto antes de que el mapa estuviera listo
     // El relieve se pide recién acá, y solo en 3D: en 2D no se baja. Si movieron el interruptor mientras el mapa cargaba, se acomoda todo.
     if ($('ver-3d').checked !== en3d) reflejarVista(true);
@@ -1148,26 +1186,83 @@ function prepararHoja() {
   fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
     '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
 
-  $('abrir-info').addEventListener('click', () => {
-    $('info').showModal();
-    $('info').scrollTop = 0;
-  });
+  // Los dos enlaces del aviso abren su hoja desde el principio.
+  for (const [boton, hoja] of [['abrir-info', 'info'], ['abrir-acerca', 'acerca']]) {
+    $(boton).addEventListener('click', () => { $(hoja).showModal(); $(hoja).scrollTop = 0; });
+  }
   for (const [nombre, vista] of ZONAS) {
     const boton = Object.assign(document.createElement('button'), { type: 'button', className: 'zona', textContent: nombre });
     boton.addEventListener('click', () => {
+      anotarUso('zona');
       $('info').close();
       const destino = $('ver-3d').checked ? vista : { ...vista, ...PLANO };
       quieto ? mapa.jumpTo(destino) : mapa.flyTo({ ...destino, duration: 1400 });
     });
     $('zonas').append(boton);
   }
-  $('ver-lugares').addEventListener('change', e => mapa.setLayoutProperty('lugares', 'visibility', e.target.checked ? 'visible' : 'none'));
-  // El aviso inicial se muestra una vez por navegador.
+  $('ver-lugares').addEventListener('change', e => {
+    anotarUso(e.target.checked ? 'mostrar-lugares' : 'ocultar-lugares');
+    mapa.setLayoutProperty('lugares', 'visibility', e.target.checked ? 'visible' : 'none');
+  });
+  // El aviso inicial se muestra una vez por navegador: también dice cuántos entran por primera vez.
   if (!localStorage.getItem('aviso-leido')) {
+    anotarUso('primera-vez');
     $('bienvenida').showModal();
     $('bienvenida').addEventListener('close', () => localStorage.setItem('aviso-leido', '1'), { once: true });
   }
 }
+
+/* ---------- cuánto se usa ---------- */
+
+// Para saber cuánta gente la usa y qué le sirve (pedido 26). Cuando la pestaña queda atrás o se cierra, la página manda en
+// un solo pedido qué partes se usaron, qué marcas se tocaron y cuánto tardó en verse el agua. Sin cookies y sin nada que
+// identifique a nadie. Lo recibe `servidor/uso.js`, que lo guarda en Workers Analytics Engine, y lo resume `seguimiento/uso.py`.
+// Las visitas, de dónde llegan, con qué aparato y cuánto tarda la página las cuenta aparte Cloudflare Web Analytics, que
+// Cloudflare agrega solo a la página publicada.
+// Se cuenta solo en el sitio publicado, que va por https, y una de cada CADA_CUANTAS_VISITAS visitas: cada envío es un pedido
+// al Worker, y el plan gratis de Cloudflare da 100.000 por día para toda la cuenta. El informe multiplica por esa cifra.
+const CADA_CUANTAS_VISITAS = 2;
+let contarUso = location.protocol === 'https:' && Math.random() < 1 / CADA_CUANTAS_VISITAS;
+const uso = {
+  partes: new Set(), marcas: new Set(), mandado: new Set(), primera: 1, agua: 0, completo: 0,
+  modo: $('ver-3d').checked ? '3d' : '2d', disposicion: disposicion(),
+};
+// Una pestaña abierta de fondo no carga el mapa hasta que se la mira: sus tiempos de carga no dicen cuánto tarda la página.
+if (document.visibilityState !== 'visible') uso.partes.add('abierta-de-fondo');
+const BOTONES_DEL_MAPA = {
+  'maplibregl-ctrl-zoom-in': 'acercar', 'maplibregl-ctrl-zoom-out': 'alejar',
+  'maplibregl-ctrl-compass': 'brujula', 'maplibregl-ctrl-geolocate': 'mi-ubicacion',
+};
+
+function anotarUso(parte, marca) {
+  uso.partes.add(parte);
+  if (marca) uso.marcas.add(marca);
+}
+
+const segundosDesdeQueAbrio = () => Math.round(performance.now() / 100) / 10;
+
+// Manda lo que no mandó antes. El primer envío va aunque no se haya tocado nada: también cuenta quien solo miró.
+function mandarUso(e) {
+  if (!contarUso || (e.type === 'visibilitychange' && document.visibilityState !== 'hidden')) return;
+  const partes = [...uso.partes].filter(p => !uso.mandado.has(p));
+  const marcas = [...uso.marcas].filter(m => !uso.mandado.has(`marca ${m}`));
+  if (!uso.primera && !partes.length && !marcas.length) return;
+  const { primera, modo, disposicion: forma } = uso, deFondo = uso.partes.has('abierta-de-fondo');
+  // Los topes son los que acepta el Worker: 10 minutos para la carga y una semana en la página.
+  const agua = deFondo ? 0 : Math.min(uso.agua, 600), completo = deFondo ? 0 : Math.min(uso.completo, 600);
+  const datos = { v: 1, primera, peso: CADA_CUANTAS_VISITAS, modo, disposicion: forma, partes, marcas, agua, completo, segundos: Math.min(segundosDesdeQueAbrio(), 7 * 86400) };
+  if (!navigator.sendBeacon('uso', JSON.stringify(datos))) return;   // si el navegador no lo tomó, va en el próximo
+  uso.primera = 0;
+  for (const p of partes) uso.mandado.add(p);
+  for (const m of marcas) uso.mandado.add(`marca ${m}`);
+}
+document.addEventListener('visibilitychange', mandarUso);
+addEventListener('pagehide', mandarUso);
+// Los enlaces y botones que llevan `data-uso` se anotan con ese nombre.
+document.addEventListener('click', e => {
+  const con = e.target.closest && e.target.closest('[data-uso]');
+  if (con) anotarUso(con.dataset.uso);
+});
 
 /* ---------- datos al día ---------- */
 
@@ -1197,6 +1292,7 @@ async function iniciar() {
   capasComoLlegaron = await respuesta.text();
   capas = JSON.parse(capasComoLlegaron);
   nivel = Number(location.hash.slice(1)) || capas.ultimo_dato.nivel;
+  if (Number(location.hash.slice(1))) anotarUso('enlace-con-nivel');   // alguien compartió el enlace con un nivel
   prepararRegla();
   prepararHoja();
   prepararAsa();
