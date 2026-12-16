@@ -1,0 +1,18 @@
+# Notas de trabajo del autor: se quedan en su computadora.
+CLAUDE.md
+CLAUDE.local.md
+contexto/
+.claude/settings.local.json
+
+# Datos crudos y pesados (131 MB). Los bajan y los arman los scripts: ver "Cómo repetir todo" en el README.
+datos/*.tif
+datos/agua/
+datos/fotos/
+# La cartografía de la Municipalidad de Asunción no es de este proyecto: se baja de su sitio.
+datos/municipalidad/
+
+# Lo que dejan las pruebas, Python y Cloudflare al correr en la computadora.
+pruebas/capturas/
+__pycache__/
+.wrangler/
+.DS_Store

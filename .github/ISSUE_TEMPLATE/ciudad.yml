@@ -1,0 +1,39 @@
+name: Proponer otra ciudad
+description: Para hacer el simulador de otra ciudad sobre el río Paraguay o el Paraná.
+title: "Ciudad: "
+labels: ["ciudad"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Antes, mirá [docs/otra-ciudad.md](https://github.com/marcioadr88/crecidas-paraguay/blob/main/docs/otra-ciudad.md): qué datos hacen falta y cómo se comprueba la simulación antes de publicarla. Sin un hidrómetro con lecturas diarias y sin lugares con agua para comparar, la simulación no se puede comprobar y no se publica.
+  - type: input
+    id: ciudad
+    attributes:
+      label: Ciudad
+      placeholder: "Pilar, Ñeembucú"
+    validations:
+      required: true
+  - type: input
+    id: hidrometro
+    attributes:
+      label: Río e hidrómetro
+      description: Qué río y qué hidrómetro se usaría, y dónde se publican sus lecturas.
+      placeholder: "Río Paraguay, hidrómetro de Pilar (DMH)"
+    validations:
+      required: true
+  - type: textarea
+    id: lugares
+    attributes:
+      label: Lugares con agua que conozcas
+      description: Notas de medios u organismos con el lugar, la fecha y, si se sabe, el nivel del río ese día. Sirven para comprobar la simulación.
+  - type: dropdown
+    id: ayuda
+    attributes:
+      label: ¿Podés ayudar a armarla?
+      options:
+        - Sí, sé programar en Python
+        - Sí, puedo juntar datos y notas
+        - No, solo la propongo
+    validations:
+      required: true

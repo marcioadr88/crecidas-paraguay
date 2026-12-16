@@ -1,0 +1,57 @@
+name: Sumar un lugar con agua
+description: Avisá de un lugar al que llegó (o no llegó) el agua del río, según la nota de un medio o un organismo.
+title: "Lugar: "
+labels: ["lugar"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Gracias por avisar. Un lugar entra al mapa si lo dice un medio o un organismo, si tiene nombre (una esquina, un tramo de avenida, un club, un edificio, un puente) y si se puede ubicar a 300 metros o menos. Las publicaciones de redes sociales sirven para buscar la nota, pero no como fuente. Entran como mucho tres lugares nuevos por día.
+  - type: input
+    id: lugar
+    attributes:
+      label: Lugar
+      description: Calle y esquina, o el nombre del lugar, con el barrio y la ciudad.
+      placeholder: "Colón y El Paraguayo Independiente, Asunción"
+    validations:
+      required: true
+  - type: input
+    id: fecha
+    attributes:
+      label: Fecha
+      description: El día en que se vio el agua, o en que el lugar seguía seco.
+      placeholder: "16-12-2026"
+    validations:
+      required: true
+  - type: dropdown
+    id: estado
+    attributes:
+      label: Qué dice la nota
+      options:
+        - El agua del río llegó al lugar
+        - El lugar seguía seco, pegado al agua
+    validations:
+      required: true
+  - type: input
+    id: nota
+    attributes:
+      label: Enlace a la nota
+      description: De un medio o un organismo, con fecha.
+      placeholder: "https://"
+    validations:
+      required: true
+  - type: textarea
+    id: cita
+    attributes:
+      label: La frase de la nota
+      description: Copiá tal cual la frase que nombra el lugar y el agua.
+  - type: input
+    id: foto
+    attributes:
+      label: Foto (opcional)
+      description: El enlace a la nota o a la galería del medio donde está la foto. No subas la foto acá.
+  - type: input
+    id: ubicacion
+    attributes:
+      label: Ubicación (opcional)
+      description: Un enlace al punto en OpenStreetMap o Google Maps, o sus coordenadas.

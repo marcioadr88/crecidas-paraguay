@@ -1,0 +1,7 @@
+# Lo que está en visor/ y no se publica (formato de .gitignore): los scripts que arman los datos y las capturas del README.
+# Se publican solo index.html y datos/.
+*.py
+__pycache__
+captura*.webp
+.DS_Store
+.assetsignore

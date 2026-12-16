@@ -1,0 +1,351 @@
+{
+ "esquinas": [
+  [
+   -57.72,
+   -25.18
+  ],
+  [
+   -57.5,
+   -25.18
+  ],
+  [
+   -57.5,
+   -25.399943
+  ],
+  [
+   -57.72,
+   -25.399943
+  ]
+ ],
+ "simulacion": "simulacion-cd9b0549ea.webp",
+ "tamanio": [
+  1400,
+  1548
+ ],
+ "lectura": {
+  "desde": 1.5,
+  "paso": 0.05
+ },
+ "regla": {
+  "min": 1.5,
+  "max": 12.0,
+  "paso": 0.05
+ },
+ "ultimo_dato": {
+  "fecha": "2026-12-16",
+  "nivel": 7.3,
+  "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
+  "consultado": "2026-12-16T14:06",
+  "anterior": {
+   "fecha": "2026-12-15",
+   "nivel": 7.1
+  }
+ },
+ "referencias": [
+  {
+   "nivel": 7.72,
+   "corto": "Pronóstico DMH",
+   "nombre": "Pronóstico de la DMH para el 28 de diciembre de 2026, ±0,20 m",
+   "fuente": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_hidrologico_14dic2026.pdf"
+  },
+  {
+   "nivel": 8.2,
+   "corto": "Proyección municipal",
+   "nombre": "Proyección de la Municipalidad para fin de diciembre de 2026",
+   "fuente": "https://www.asuncion.gov.py/dggrrd/rio-paraguay-sigue-en-ascenso-y-podria-alcanzar-los-820-metros-a-finales-de-diciembre-en-asuncion"
+  }
+ ],
+ "record": {
+  "nivel": 9.01,
+  "fecha": "1983-05-29",
+  "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
+ },
+ "alertas": {
+  "fuente": "https://emergencia.asuncion.gov.py/",
+  "quien": "Portal Municipal de Emergencia",
+  "niveles": [
+   {
+    "desde": 4.5,
+    "clase": "amarilla",
+    "nombre": "Alerta amarilla"
+   },
+   {
+    "desde": 5.5,
+    "clase": "roja",
+    "nombre": "Alerta roja"
+   }
+  ]
+ },
+ "crecida_actual": "2026",
+ "fotos": [
+  {
+   "id": "2026-11-13_s2",
+   "fecha": "2026-11-13",
+   "nivel": 1.92,
+   "satelite": "Sentinel-2",
+   "operador": "programa Copernicus, ESA",
+   "pixel_m": 10,
+   "color": "color real",
+   "crecida": "Antes de la crecida",
+   "crecida_id": "2026",
+   "nota": "El río estaba bajo: así se ve sin inundación.",
+   "pico": null,
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.399999
+    ],
+    [
+     -57.72,
+     -25.399999
+    ]
+   ]
+  },
+  {
+   "id": "2026-12-13_s2",
+   "fecha": "2026-12-13",
+   "nivel": 6.63,
+   "satelite": "Sentinel-2",
+   "operador": "programa Copernicus, ESA",
+   "pixel_m": 10,
+   "color": "color real",
+   "crecida": "Esta crecida",
+   "crecida_id": "2026",
+   "nota": "Es la única foto sin nubes de esta crecida.",
+   "pico": null,
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.399999
+    ],
+    [
+     -57.72,
+     -25.399999
+    ]
+   ],
+   "ultima": true
+  },
+  {
+   "id": "2014-07-19_oli",
+   "fecha": "2014-07-19",
+   "nivel": 7.3,
+   "satelite": "Landsat 8",
+   "operador": "USGS y NASA",
+   "pixel_m": 30,
+   "color": "color real",
+   "crecida": "Crecida de 2014",
+   "crecida_id": "2014",
+   "nota": "El pico fue de 7,38 m, nueve días antes. Desde entonces hubo obras y rellenos en la costa.",
+   "pico": {
+    "quien": "Última Hora",
+    "enlace": "https://www.ultimahora.com/el-rio-paraguay-baja-16-cm-su-pico-maximo-asuncion-n813848"
+   },
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.400072
+    ],
+    [
+     -57.72,
+     -25.400072
+    ]
+   ]
+  },
+  {
+   "id": "2019-06-06_s2",
+   "fecha": "2019-06-06",
+   "nivel": 7.36,
+   "satelite": "Sentinel-2",
+   "operador": "programa Copernicus, ESA",
+   "pixel_m": 10,
+   "color": "color real",
+   "crecida": "Crecida de 2019",
+   "crecida_id": "2019",
+   "nota": "El pico fue de 7,58 m, en mayo. Desde entonces hubo obras y rellenos en la costa.",
+   "pico": {
+    "quien": "DMH, boletín de junio de 2019",
+    "enlace": "https://www.meteorologia.gov.py/wp-content/uploads/2019/07/BOLETIN-HIDROLOGICO-JUNIO-2019.pdf"
+   },
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.399999
+    ],
+    [
+     -57.72,
+     -25.399999
+    ]
+   ]
+  },
+  {
+   "id": "2016-01-14_oli",
+   "fecha": "2016-01-14",
+   "nivel": 7.5,
+   "satelite": "Landsat 8",
+   "operador": "USGS y NASA",
+   "pixel_m": 30,
+   "color": "color real",
+   "crecida": "Crecida de 2016",
+   "crecida_id": "2015-16",
+   "nota": "El pico fue de 7,88 m, el 30 de diciembre de 2015. Desde entonces hubo obras y rellenos en la costa.",
+   "pico": {
+    "quien": "ABC Color",
+    "enlace": "https://www.abc.com.py/edicion-impresa/locales/las-aguas-amenazan-con-inundar-el-puerto-y-la-costanera-de-asuncion-1440512.html"
+   },
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.400072
+    ],
+    [
+     -57.72,
+     -25.400072
+    ]
+   ]
+  },
+  {
+   "id": "1992-05-19_tm",
+   "fecha": "1992-05-19",
+   "nivel": 8.01,
+   "satelite": "Landsat 5",
+   "operador": "USGS y NASA",
+   "pixel_m": 30,
+   "color": "color real",
+   "crecida": "Crecida de 1992",
+   "crecida_id": "1992",
+   "nota": "El pico fue de 8,55 m, en junio. Es anterior a la Costanera y a los rellenos de la costa: hoy el agua no llegaría igual.",
+   "pico": {
+    "quien": "Ministerio de Salud Pública",
+    "enlace": "https://www.mspbs.gov.py/dependencias/portal/adjunto/ae9496-GrandesInundacionesenelParaguay.pdf"
+   },
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.400072
+    ],
+    [
+     -57.72,
+     -25.400072
+    ]
+   ]
+  },
+  {
+   "id": "1983-06-04_mss",
+   "fecha": "1983-06-04",
+   "nivel": 8.96,
+   "satelite": "Landsat 4",
+   "operador": "USGS y NASA",
+   "pixel_m": 60,
+   "color": "color aproximado: ese satélite no tenía banda azul",
+   "crecida": "Crecida de 1983",
+   "crecida_id": "1983",
+   "nota": "El récord fue de 9,01 m, seis días antes. Es anterior a la Costanera y a los rellenos de la costa: hoy el agua no llegaría igual.",
+   "pico": {
+    "quien": "DMH",
+    "enlace": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
+   },
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.399943
+    ],
+    [
+     -57.72,
+     -25.399943
+    ]
+   ]
+  }
+ ],
+ "medios": [
+  "ABC Color",
+  "ADN Digital",
+  "BioBioChile",
+  "Clarín",
+  "EFE",
+  "El Parámetro",
+  "El País",
+  "Hoy",
+  "Imagoteca Paraguaya",
+  "Ministerio de Salud Pública",
+  "Monumental",
+  "Municipalidad de Asunción",
+  "Pausa",
+  "RDN",
+  "SNT",
+  "Última Hora"
+ ],
+ "prueba": {
+  "fotos_prensa": 38,
+  "fotos_prensa_a_una_cuadra": 36,
+  "fotos_prensa_lejos": 11,
+  "fotos_prensa_lejos_a_una_cuadra": 9,
+  "informes": 38,
+  "informes_desde": 5.87,
+  "modelo_a_una_cuadra": 34,
+  "a_una_cuadra": 37,
+  "en_el_punto": 26,
+  "fotos": 38,
+  "fotos_desde": "2014",
+  "pct_agua_vista": 94,
+  "pct_suelo_seco": 98,
+  "pct_suelo_seco_modelo": 59,
+  "radio_m": 250.0
+ },
+ "tolerancia_lugar_m": 0.1
+}

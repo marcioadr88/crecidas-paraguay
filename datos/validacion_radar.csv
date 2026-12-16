@@ -1,0 +1,3 @@
+fecha_radar,nivel_radar_m,fecha_optico,nivel_optico_m,pct_del_area_que_ve_el_radar,agua_optico_km2,agua_radar_km2,pct_del_agua_optica_que_encuentra_el_radar,pct_del_agua_radar_que_confirma_el_optico,agua_optica_donde_el_radar_no_ve_km2
+2026-11-13,1.92,2026-11-13,1.92,24.3,25.4,25.1,88.8,89.9,2.3
+2026-12-12,6.38,2026-12-13,6.63,22.9,43.2,38.6,84.1,94.0,20.1

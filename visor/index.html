@@ -1,0 +1,1220 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- La leyenda depende de que los colores sean los del mapa: no se deja que el navegador los oscurezca. -->
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#F7F8F5">
+<title>Crecida del río Paraguay en Asunción: simulador</title>
+<meta name="description" content="Elegí un nivel del río Paraguay y mirá hasta dónde llegaría el agua en Asunción. Simulación aproximada, no oficial, con fotos de satélite y de prensa de esta crecida y de las anteriores.">
+<!-- El ícono va dentro de la página: para publicarla alcanza con este archivo y la carpeta de datos. -->
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAP1BMVEX///8ZX8AQW8EQXMQjacgZYsYvccpWi9O4zejW4exvnNgrS3bz9fPS09IVOGZDR0xma24fJSwjKC6gsMO+w8cek+N8AAAAAXRSTlMAQObYZgAAAKxJREFUOMvVk9sSgyAMRCGUm5Vao///rS0gEqdEZhxfep4U12TdcYWISFA/gBSFR+NxYpNIxQLp/XqvTeY4o863zifcoPezJ1mg3bjhDVlSBxhfBKOtS0S9NCHO5wXwmiJvzwtmRJynwK9YQuTEQ9fkmmPomEw2GQFmvjY5k2siXDfpbkkS/zNJoCZbSUoSVNMkcTmUz1g0LQb5743N6GO1gK+e6pQT9nqflPsDficV6qUuxUAAAAAASUVORK5CYII=">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23105CC4'/%3E%3Crect x='11' y='4' width='10' height='24' rx='2' fill='%23F7F8F5'/%3E%3Cpath d='M11 9h5M11 14h7M11 19h5M11 24h7' stroke='%2310161D' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
+<style>
+:root {
+  --sobra: 140px;
+  --botones: row;
+  --mapa-desde: env(safe-area-inset-left, 0px);   /* hasta dónde tapa el tablero el mapa, desde la izquierda */
+  --esmalte: #F7F8F5;
+  --papel: #FFFFFF;
+  --hundido: #ECEEE8;
+  --tinta: #10161D;
+  --tinta-suave: #4A5561;
+  --linea: #D5D9D3;
+  --borde: #A9B0AA;
+  --rojo: #C4161C;
+  --ambar: #F2C230;
+  --rio: #105CC4;
+  --sombra: 0 10px 30px rgba(16, 22, 29, 0.24);
+  --pulgar: 30px;
+  --relleno: var(--rio);
+  color-scheme: only light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* En el iPhone, Safari deja ver detrás de la hora solo lo que quedó deslizado hacia arriba, y nada que esté fijo
+   a la ventana. Por eso el mapa es parte del documento, que mide --sobra de más y arranca corrido esa medida
+   (correrDocumento): lo que sobra arriba es mapa y llena esa franja. Sin esto queda una banda lisa. */
+html { height: 100%; overflow: hidden; }
+body { position: relative; height: calc(100% + var(--sobra)); margin: 0; }
+/* Sin `text-size-adjust`, el teléfono acostado agranda las letras por su cuenta y el tablero no entra. */
+body { font: 400 16px/1.4 Barlow, system-ui, sans-serif; color: var(--tinta); background: var(--esmalte); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+a { color: var(--rio); text-underline-offset: 2px; }
+/* En el teléfono, dejar el dedo apoyado en un botón no tiene que ponerse a seleccionar su texto. */
+button { font: inherit; color: inherit; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+:focus-visible { outline: 3px solid var(--rio); outline-offset: 2px; }
+p { margin: 0; }
+
+#mapa { position: absolute; inset: 0; }
+
+/* ---------- el tablero ----------
+   Va en uno de tres lugares, según la pantalla. `--disposicion` se lo dice al script.
+   - hoja: abajo, de lado a lado. Teléfonos y tabletas en vertical. Se achica con el asa.
+   - lateral: a la izquierda, de arriba abajo. Teléfonos acostados y ventanas bajas o angostas.
+   - tarjeta: flotando abajo a la izquierda. Computadoras y tabletas acostadas. */
+.tablero {
+  --disposicion: hoja;
+  --lado: 14px;
+  --lado-izquierdo: var(--lado);
+  position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; max-height: calc(100% - 64px);
+  display: flex; flex-direction: column; gap: 6px; padding: 0 var(--lado) 0 var(--lado-izquierdo);
+  overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: manipulation; -webkit-user-select: none; user-select: none;
+  background: var(--esmalte); border-top: 1.5px solid var(--tinta); border-radius: 16px 16px 0 0; box-shadow: 0 -6px 24px rgba(16, 22, 29, 0.18);
+}
+.tablero > * { flex: none; }
+
+/* El asa achica el tablero y lo vuelve a agrandar: con un toque o arrastrándola. */
+.asa {
+  position: relative; align-self: center; display: grid; place-items: center; width: 88px; height: 16px; margin-bottom: -4px; padding: 0;
+  appearance: none; border: 0; border-radius: 6px; background: none; cursor: pointer; touch-action: none;
+}
+.asa::after { content: ""; position: absolute; inset: -6px -36px -8px; }   /* más lugar para el dedo */
+.asa svg { width: 34px; height: 10px; fill: none; stroke: var(--tinta-suave); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.plegado .asa svg { transform: scaleY(-1); }
+.tablero.plegado > :is(.cabecera, .marcas, .pie, .leyenda) { display: none; }
+
+.cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { min-width: 0; font: 600 18px/1.15 "Barlow Condensed", Barlow, sans-serif; margin: 0; letter-spacing: 0.01em; }
+
+/* 2D o 3D: una casilla de verificación dibujada como dos mitades, con la elegida en tinta. */
+.vista {
+  position: relative; flex: none; display: grid; grid-template-columns: 1fr 1fr; padding: 1.5px; gap: 1.5px;
+  background: var(--papel); border: 1.5px solid var(--tinta); border-radius: 8px; font: 600 15px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.02em;
+}
+.vista input { position: absolute; inset: -9px -6px; width: calc(100% + 12px); height: calc(100% + 18px); margin: 0; opacity: 0; cursor: pointer; }
+.vista span { min-width: 32px; padding: 4px 6px 3px; border-radius: 4.5px; text-align: center; color: var(--tinta-suave); }
+.vista input:checked ~ span:last-of-type, .vista input:not(:checked) ~ span:first-of-type { background: var(--tinta); color: #fff; }
+.vista:focus-within { outline: 3px solid var(--rio); outline-offset: 2px; }
+@supports selector(:has(a)) {
+  .vista:focus-within { outline: none; }
+  .vista:has(:focus-visible) { outline: 3px solid var(--rio); outline-offset: 2px; }
+}
+
+.lectura { display: flex; align-items: center; gap: 12px; }
+/* Con cifras de ancho fijo, el texto de al lado no tiembla mientras se mueve la regla. */
+.nivel { flex: none; font: 600 50px/0.9 "Barlow Condensed", Barlow, sans-serif; font-variant-numeric: tabular-nums; color: var(--rio); white-space: nowrap; }
+.nivel small { font-size: 0.46em; margin-left: 3px; }
+.donde { min-width: 0; font-size: 15px; font-weight: 500; line-height: 1.3; }
+.alerta { display: inline-block; margin-left: 2px; padding: 0 7px; border: 1px solid var(--borde); border-radius: 4px; font-weight: 600; font-size: 12.5px; line-height: 1.4; white-space: nowrap; vertical-align: 1px; }
+.alerta:empty { display: none; }
+.alerta.amarilla { background: var(--ambar); border-color: var(--ambar); color: var(--tinta); }
+.alerta.roja { background: var(--rojo); border-color: var(--rojo); color: #fff; }
+
+/* Los dos controles deslizantes nativos: la regla del nivel, sobre una escala como la del hidrómetro, y cuánto se ve la foto satelital. */
+input[type="range"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: var(--pulgar); margin: 0; background: none; cursor: pointer;
+  /* El relleno llega hasta el centro del pulgar. `--valor` va de 0 a 1 y lo pone el script. */
+  --lleno: calc(var(--pulgar) / 2 + var(--valor, 0) * (100% - var(--pulgar)));
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 10px; border: 1.5px solid var(--tinta); border-radius: 3px;
+  background: linear-gradient(to right, var(--relleno) var(--lleno), #fff var(--lleno));
+}
+input[type="range"]::-moz-range-track {
+  height: 10px; border: 1.5px solid var(--tinta); border-radius: 3px;
+  background: linear-gradient(to right, var(--relleno) var(--lleno), #fff var(--lleno));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: var(--pulgar); height: var(--pulgar); margin-top: calc((10px - var(--pulgar)) / 2); border-radius: 50%;
+  background: var(--relleno); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--tinta), 0 2px 5px rgba(16, 22, 29, 0.3);
+}
+input[type="range"]::-moz-range-thumb {
+  width: calc(var(--pulgar) - 6px); height: calc(var(--pulgar) - 6px); border-radius: 50%; background: var(--relleno); border: 3px solid #fff;
+  box-shadow: 0 0 0 1.5px var(--tinta), 0 2px 5px rgba(16, 22, 29, 0.3);
+}
+/* La escala va separada del botón de la regla: si la franja de alerta lo toca, parece un defecto. */
+.regla svg { display: block; width: 100%; height: 36px; margin-top: 5px; }
+.regla .num { font: 600 14px "Barlow Condensed", Barlow, sans-serif; fill: var(--tinta); }
+.regla .rotulo { font: 500 11px Barlow, sans-serif; fill: var(--tinta); }
+.regla .eje { fill: var(--tinta-suave); }
+
+/* Las marcas: en una fila que se desliza donde falta lugar, y todas a la vista donde sobra.
+   Primero van las dos de esta crecida (`principal`): el dato de hoy y la última foto satelital. Donde hay grilla ocupan media fila cada una. */
+.marcas {
+  position: relative; display: flex; gap: 6px; margin: 0 calc(-1 * var(--lado)) 0 calc(-1 * var(--lado-izquierdo)); padding: 1px var(--lado) 2px var(--lado-izquierdo);
+  overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.marcas::-webkit-scrollbar { display: none; }
+.marca {
+  flex: none; min-width: 0; text-align: left; background: var(--papel); border: 1px solid var(--borde); border-radius: 6px; padding: 5px 9px 6px;
+  line-height: 1.15; color: var(--tinta); cursor: pointer;
+}
+.marca span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; color: var(--tinta-suave); }
+.marca b { font: 600 18px "Barlow Condensed", Barlow, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.marca i { font-style: normal; font-size: 12.5px; color: var(--tinta-suave); margin-left: 4px; white-space: nowrap; }
+/* Lo que todavía no pasó (el pronóstico y la proyección) va con borde de rayas. */
+.marca.referencia { border-style: dashed; border-color: var(--tinta-suave); }
+/* El dato de hoy lleva el trazo del tablero y, a la derecha de su título, cuándo se actualizó. */
+.marca.dato { border: 1.5px solid var(--tinta); padding: 4.5px 8.5px 5.5px; }
+.marca.dato span { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; font-weight: 600; color: var(--tinta); }
+.marca.dato em { font-style: normal; font-weight: 400; color: var(--tinta-suave); }
+.marca[aria-pressed="true"] { background: var(--tinta); border-color: var(--tinta); border-style: solid; }
+.marca[aria-pressed="true"] :is(span, b, i, em) { color: #fff; }
+@media (hover: hover) { .marca:hover { border-color: var(--tinta); } }
+
+.mezcla { display: flex; align-items: center; gap: 10px; --pulgar: 26px; --relleno: var(--tinta); font-size: 13px; font-weight: 500; line-height: 1.15; }
+.mezcla input { flex: 1; min-width: 0; }
+/* El cartel de la derecha avisa mientras baja la foto: con ancho fijo, el control no cambia de largo. */
+.mezcla span { flex: none; white-space: nowrap; }
+.mezcla span:last-child { min-width: 6.4em; text-align: right; }
+.pie { font-size: 13px; line-height: 1.35; color: var(--tinta-suave); }
+.pie:empty { display: none; }
+.leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 3px 14px; margin: 0; padding: 0; font-size: 13px; line-height: 1.3; }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.muestra { flex: none; width: 16px; height: 12px; border: 1px solid rgba(16, 22, 29, 0.4); border-radius: 2px; }
+.muestra.agua { background: #6F9DDC; }
+.muestra.margen { background: #D5E5F7; }
+.muestra.lugar { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 2.5px solid var(--rojo); }
+.muestra.foto { width: 12px; height: 12px; border-radius: 50%; background: var(--rojo); border: 2px solid #fff; box-shadow: 0 0 0 1.5px var(--rojo); }
+.leyenda .aclaracion { color: var(--tinta-suave); }
+/* El aviso cierra el tablero y no se esconde nunca: ni con el tablero achicado ni cuando hay que deslizarlo. */
+.aviso {
+  position: sticky; bottom: 0; margin: 2px calc(-1 * var(--lado)) 0 calc(-1 * var(--lado-izquierdo)); padding: 8px var(--lado) calc(9px + env(safe-area-inset-bottom)) var(--lado-izquierdo);
+  background: var(--hundido); border-top: 1px solid var(--linea); font-size: 13px; line-height: 1.35;
+}
+.aviso strong { font-weight: 600; }
+.enlace { position: relative; background: none; border: 0; padding: 0; color: var(--rio); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
+.enlace::after { content: ""; position: absolute; inset: -9px -8px; }   /* más lugar para el dedo */
+
+/* ---------- el cartel de carga ----------
+   Arriba a la izquierda del mapa que queda a la vista. Dice qué se está cargando y, cuando se puede medir, cuánto va.
+   Va atado al documento, no a la ventana, igual que el mapa: ver el CSS de body. */
+.carga {
+  position: absolute; z-index: 3; top: calc(var(--sobra) + 10px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
+  max-width: min(172px, 100% - 200px);   /* con el tablero abajo, los botones del mapa van en fila y ocupan 182 px desde la derecha */
+  padding: 7px 10px 9px; border-radius: 9px; background: var(--esmalte); box-shadow: 0 0 0 1.5px var(--tinta), 0 4px 14px rgba(16, 22, 29, 0.22);
+  font-size: 13px; font-weight: 600; line-height: 1.25; pointer-events: none; transition: opacity 0.2s, visibility 0.2s;
+}
+.carga.oculta { opacity: 0; visibility: hidden; }
+/* La barra repite, en chico, la regla del nivel: un riel blanco que se llena de azul. */
+.carga .riel { display: block; width: 116px; max-width: 100%; height: 6px; margin-top: 6px; overflow: hidden; border-radius: 3px; background: #fff; box-shadow: inset 0 0 0 1px var(--tinta); }
+.carga .lleno { display: block; width: calc(var(--avance, 0) * 100%); height: 100%; background: var(--rio); transition: width 0.25s; }
+/* Sin medida de cuánto falta, un tramo va y viene. */
+.carga.sin-medida .lleno { width: 36%; animation: vaiven 0.9s ease-in-out infinite alternate; }
+@keyframes vaiven { to { transform: translateX(178%); } }
+.carga.fallo .riel { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .carga, .carga .lleno { transition: none; }
+  .carga.sin-medida .lleno { width: 100%; opacity: 0.45; animation: none; }
+}
+
+/* ---------- las ventanas ---------- */
+dialog {
+  width: min(600px, calc(100vw - 24px)); max-height: min(86vh, 780px); max-height: min(86svh, 780px); padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  border: 1.5px solid var(--tinta); border-radius: 14px; background: var(--esmalte); color: var(--tinta); box-shadow: var(--sombra);
+}
+/* El fondo oscuro va con el documento y no fijo a la ventana: así también oscurece el mapa de detrás de la hora
+   (ver body). Fijo, Safari pinta esa franja de un color liso mientras la ventana está abierta. */
+dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; background: rgba(16, 22, 29, 0.5); }
+.hoja { padding: 22px 24px 26px; }
+.cerrar + .hoja { padding-top: 6px; }
+.hoja h2 { font: 600 26px/1.1 "Barlow Condensed", Barlow, sans-serif; margin: 0 0 12px; letter-spacing: 0.005em; }
+.hoja h3 { font: 600 17px/1.2 Barlow, sans-serif; margin: 22px 0 8px; padding-top: 16px; border-top: 1px solid var(--linea); scroll-margin-top: 60px; }
+.hoja p { margin: 0 0 10px; }
+.hoja ul { margin: 0 0 10px; padding-left: 20px; }
+.hoja li { margin-bottom: 6px; }
+.hoja label { display: flex; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; }
+.hoja input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--rio); }
+.zonas { display: flex; flex-wrap: wrap; gap: 8px; }
+.zona { background: var(--papel); border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font-weight: 500; cursor: pointer; }
+@media (hover: hover) { .zona:hover { border-color: var(--tinta); } }
+.cerrar { position: sticky; top: 0; z-index: 1; display: flex; justify-content: flex-end; padding: 10px 12px 6px; background: var(--esmalte); }
+.boton { background: var(--tinta); color: #fff; border: 0; border-radius: 8px; padding: 12px 22px; font-weight: 500; cursor: pointer; }
+.cerrar .boton { padding: 7px 14px; }
+@media (hover: hover) { .boton:hover { background: #2A333D; } }
+.hoja form { margin-top: 18px; }
+.fuentes { font-size: 14.5px; color: var(--tinta-suave); }
+.fuentes small { display: block; margin-top: 3px; font-size: 12.5px; line-height: 1.3; }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { animation: asomar 0.18s ease-out; }
+  dialog[open]::backdrop { animation: aclarar 0.18s ease-out; }
+}
+@keyframes asomar { from { opacity: 0; transform: translateY(12px); } }
+@keyframes aclarar { from { opacity: 0; } }
+
+.globo { font: 400 14px/1.4 Barlow, sans-serif; color: var(--tinta); }
+.globo strong { display: block; font-weight: 600; margin-bottom: 4px; }
+.globo q { display: block; margin: 6px 0; color: var(--tinta-suave); }
+.globo section + section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--linea); }
+.globo .foto { position: relative; display: block; aspect-ratio: 3 / 2; background: var(--linea); border-radius: 6px; overflow: hidden; }
+/* Mientras la foto baja del sitio del medio, el marco lo dice. */
+.globo .foto.cargando::before { content: "Cargando la foto…"; position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: 600; color: var(--tinta-suave); }
+.globo .foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.globo small { display: block; margin: 3px 0 8px; font-size: 12.5px; color: var(--tinta-suave); }
+.hoja .globo { font-size: 16px; }
+
+/* ---------- los controles del mapa, con el mismo trazo que el tablero ---------- */
+.maplibregl-map { font-family: Barlow, system-ui, sans-serif; }
+/* Con el tablero abajo el mapa queda ancho y bajo: los botones van en fila. Al costado o flotando, en columna. */
+.maplibregl-ctrl-top-right { display: flex; flex-direction: var(--botones); align-items: flex-end; top: calc(var(--sobra) + env(safe-area-inset-top)); right: env(safe-area-inset-right); }
+/* Los créditos van abajo a la derecha de lo que queda a la vista: el script dice cuánto tapa el tablero. */
+.maplibregl-ctrl-bottom-right { bottom: var(--hueco-abajo, 0px); right: env(safe-area-inset-right); }
+.maplibregl-ctrl-attrib { max-width: calc(100vw - var(--mapa-desde) - 44px); }
+/* La raya entre botones es el fondo del grupo, que asoma por la separación: sirve igual en fila y en columna. */
+.maplibregl-ctrl-group { display: flex; flex-direction: var(--botones); gap: 1px; overflow: hidden; background: var(--linea); border-radius: 9px; }
+.maplibregl-ctrl-group:not(:empty) { box-shadow: 0 0 0 1.5px var(--tinta), 0 4px 14px rgba(16, 22, 29, 0.22); }
+.maplibregl-ctrl-group button { width: 34px; height: 34px; background-color: var(--esmalte); }
+@media (pointer: coarse) { .maplibregl-ctrl-group button { width: 40px; height: 40px; } }
+/* Las esquinas las recorta el grupo: cada botón va recto y sin raya propia, también con el foco, que en MapLibre lo redondea. */
+.maplibregl-map .maplibregl-ctrl-group button, .maplibregl-map .maplibregl-ctrl-group button:focus { border: 0; border-radius: 0; }
+.maplibregl-ctrl-group button:not(:disabled):active { background-color: var(--hundido); }
+@media (hover: hover) { .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--hundido); } }
+/* El foco se marca por dentro: por fuera lo taparía el recorte del grupo. */
+.maplibregl-ctrl-group button:focus:focus-visible { box-shadow: inset 0 0 0 2.5px var(--rio); }
+.maplibregl-popup-content { border-radius: 10px; padding: 12px 14px; box-shadow: var(--sombra); }
+.maplibregl-popup-close-button { top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; background: #fff; color: var(--tinta); font-size: 22px; line-height: 1; box-shadow: 0 1px 4px rgba(16, 22, 29, 0.35); }
+.maplibregl-popup-close-button:hover { background: var(--hundido); }
+
+/* ---------- según la pantalla ---------- */
+
+/* Teléfono: la explicación y la foto de prensa suben desde abajo y ocupan todo el ancho. */
+@media (max-width: 599px) {
+  dialog.inferior { width: 100vw; max-width: 100vw; max-height: 90vh; max-height: 90svh; margin: auto 0 0; border-width: 1.5px 0 0; border-radius: 16px 16px 0 0; }
+  dialog.inferior .hoja { padding: 6px 18px calc(22px + env(safe-area-inset-bottom)); }
+}
+
+/* Tableta en vertical: la misma hoja de abajo, con todas las marcas a la vista. */
+@media (min-width: 760px) and (max-width: 999px) and (orientation: portrait) {
+  .tablero { --lado: 22px; gap: 8px; }
+  h1 { font-size: 20px; }
+  .nivel { font-size: 60px; }
+  /* Cinco marcas por fila. Con seis entrarían en una fila menos, pero se cortan los textos. */
+  .marcas { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); overflow: visible; }
+  .marca { grid-column: span 2; }
+  .marca.principal { grid-column: span 5; }
+  .marca.sola { grid-column: 1 / -1; }
+}
+
+/* Pantalla acostada, baja o angosta: el tablero va a la izquierda, de arriba abajo, y se desliza si no entra. */
+@media (min-width: 560px) and (max-height: 659px) and (orientation: landscape), (min-width: 560px) and (max-width: 999px) and (orientation: landscape) {
+  :root { --sobra: 0px; --botones: column; --mapa-desde: calc(clamp(300px, 40vw, 360px) + env(safe-area-inset-left)); }
+  .tablero {
+    --disposicion: lateral; --lado-izquierdo: max(var(--lado), env(safe-area-inset-left));
+    top: 0; right: auto; width: var(--mapa-desde); max-height: none;
+    border-top: 0; border-right: 1.5px solid var(--tinta); border-radius: 0; box-shadow: 4px 0 20px rgba(16, 22, 29, 0.16);
+  }
+  .asa { display: none; }
+  .cabecera { margin-top: max(12px, env(safe-area-inset-top)); }
+  .aviso { margin-top: auto; }
+}
+/* Portátil de pantalla baja: el mismo tablero lateral, más ancho y con todas las marcas a la vista. */
+@media (min-width: 1100px) and (min-height: 580px) and (max-height: 659px) {
+  :root { --mapa-desde: 470px; }
+  .tablero { --lado: 18px; gap: 8px; }
+  .cabecera { margin-top: 14px; }
+  h1 { font-size: 20px; }
+  .marcas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+  .marca { grid-column: span 2; }
+  .marca.principal { grid-column: span 3; }
+  .marca.sola { grid-column: 1 / -1; }
+}
+
+/* Computadora y tableta acostada: el tablero flota sobre el mapa. */
+@media (min-width: 1000px) and (min-height: 660px) {
+  :root { --sobra: 0px; --botones: column; --mapa-desde: 486px; }
+  .tablero {
+    --disposicion: tarjeta; --lado: 18px;
+    left: 16px; bottom: 16px; right: auto; width: 470px; max-height: calc(100% - 32px); gap: 9px;
+    border: 1.5px solid var(--tinta); border-radius: 12px; box-shadow: var(--sombra);
+  }
+  .asa { display: none; }
+  .cabecera { margin-top: 16px; }
+  h1 { font-size: 21px; }
+  .nivel { font-size: 58px; }
+  .marcas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: visible; }
+  .marca { grid-column: span 2; }
+  .marca.principal { grid-column: span 3; }
+  .marca.sola { grid-column: 1 / -1; }
+  .aviso { padding-bottom: 10px; }
+}
+/* La tarjeta mide hasta 639 px: desde 760 de alto le queda mapa libre arriba y el cartel va en esa esquina, alineado con ella.
+   Con menos alto no entra y va a su derecha. */
+@media (min-width: 1000px) and (min-height: 760px) {
+  .carga { top: 16px; left: 16px; }
+}
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<!-- Está desde el primer momento, antes de que corra el script: con una conexión lenta, lo primero que se espera es la biblioteca del mapa. -->
+<p class="carga sin-medida" id="carga" role="status"><span id="carga-texto">Cargando…</span><span class="riel" aria-hidden="true"><span class="lleno"></span></span></p>
+
+<section class="tablero" id="tablero" aria-label="Simulador de crecida">
+  <button type="button" class="asa" id="asa" aria-expanded="true" aria-label="Achicar el tablero">
+    <svg viewBox="0 0 34 10" aria-hidden="true"><path d="M3 2.5 17 7.5 31 2.5"/></svg>
+  </button>
+
+  <div class="cabecera">
+    <h1>Crecida en Asunción: simulador</h1>
+    <label class="vista">
+      <input type="checkbox" role="switch" id="ver-3d" checked aria-label="Mapa en 3D, con relieve y edificios">
+      <span aria-hidden="true">2D</span><span aria-hidden="true">3D</span>
+    </label>
+    <script>
+      // En teléfono (pantalla táctil con menos de 600 px en su lado más corto) el mapa arranca en 2D. A ese tamaño, en 3D
+      // ocupa unas 20 veces más memoria de video (de 158 a 222 MB contra 9), baja 0,6 MB más y, con un procesador lento,
+      // la regla pierde entre un tercio y la mitad de los cuadros por segundo. Se mide con pruebas/costo_3d.py y el
+      // resultado está en pruebas/costo_3d_resultado.txt. El 3D queda a un toque.
+      // Va acá, apenas existe el interruptor, para que no se lo vea cambiar mientras carga el resto de la página.
+      document.getElementById('ver-3d').checked = !(matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600);
+    </script>
+  </div>
+
+  <div class="lectura">
+    <p class="nivel"><output id="nivel" for="regla">–</output><small>m</small></p>
+    <p class="donde"><span id="contexto"></span> <span class="alerta" id="alerta"></span></p>
+  </div>
+
+  <div class="regla">
+    <input type="range" id="regla" aria-label="Nivel del río en el Puerto de Asunción, en metros">
+    <svg id="escala" aria-hidden="true"></svg>
+  </div>
+
+  <div class="marcas" id="marcas" role="group" aria-label="El último dato del río, niveles de referencia y fotos de otras crecidas"></div>
+  <div class="mezcla" id="mezcla" hidden>
+    <span>Simulación</span>
+    <input type="range" id="opacidad" min="0" max="1" step="0.05" value="0" aria-label="Cuánto se ve la foto satelital sobre la simulación">
+    <span id="extremo-foto" role="status">Foto satelital</span>
+  </div>
+  <p class="pie" id="pie" aria-live="polite"></p>
+
+  <ul class="leyenda">
+    <li><span class="muestra agua"></span>Agua simulada</li>
+    <li><span class="muestra margen"></span>Margen de error</li>
+    <li><span class="muestra foto"></span>Foto de prensa</li>
+    <li><span class="muestra lugar"></span>Informe de prensa</li>
+    <li class="aclaracion" id="de-que-crecida"></li>
+  </ul>
+  <p class="aviso"><strong>Simulación aproximada, no oficial.</strong> No sirve para saber si una casa se inunda. <button type="button" class="enlace" id="abrir-info">Cómo se calcula</button></p>
+</section>
+
+<dialog id="bienvenida" aria-labelledby="titulo-bienvenida">
+  <div class="hoja">
+    <h2 id="titulo-bienvenida">Antes de usarlo</h2>
+    <p>Esto es una simulación aproximada. Muestra hasta dónde llegaría el agua del río Paraguay en Asunción con el nivel que elijas.</p>
+    <ul>
+      <li>No es un pronóstico ni un mapa oficial.</li>
+      <li>Puede errar por una cuadra o más.</li>
+      <li>Para decidir qué hacer, seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y a la <a href="https://emergencia.asuncion.gov.py/" rel="noopener">Municipalidad</a>.</li>
+    </ul>
+    <form method="dialog"><button class="boton" id="entendido" autofocus>Entendido</button></form>
+  </div>
+</dialog>
+
+<dialog id="info" class="inferior" aria-labelledby="titulo-info">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja">
+    <h2 id="titulo-info">Cómo se calcula y qué tan precisa es</h2>
+    <p>Usa un mapa de alturas del terreno con píxeles de 30 m, al que se le agregó la Costanera. Con eso calcula a qué nivel del río llega el agua a cada punto.</p>
+    <p id="como-se-corrige"></p>
+
+    <h3>Qué tan precisa es</h3>
+    <ul>
+      <li id="prueba-sin-ajustar"></li>
+      <li id="prueba-ajustada"></li>
+      <li id="prueba-fotos"></li>
+      <li id="prueba-prensa"></li>
+      <li>Entre casas y bajo árboles el satélite no ve el suelo. Ahí solo corrigen los informes de prensa, y lejos de ellos puede marcar agua de más.</li>
+      <li>El celeste es el margen de una cuadra alrededor del borde del agua.</li>
+    </ul>
+
+    <h3>La regla</h3>
+    <ul>
+      <li id="regla-alertas"></li>
+      <li id="regla-record"></li>
+      <li>Supone que la Costanera aguanta hasta su cresta (cota 64), que el río taparía con 9,96 m.</li>
+    </ul>
+
+    <h3>Qué no tiene en cuenta</h3>
+    <ul>
+      <li>La lluvia, los raudales y los arroyos. Solo el río.</li>
+      <li>Desagües, bombas y filtraciones. Supone que la Costanera aguanta entera hasta su cresta.</li>
+      <li>Las obras y rellenos de la costa posteriores a 2010, salvo la Costanera.</li>
+      <li>Fuera de Asunción (Chaco'i, Lambaré, Mariano Roque Alonso) nunca se probó.</li>
+      <li>Fuera del recuadro de rayas no hay simulación.</li>
+    </ul>
+
+    <h3>Las fotos satelitales</h3>
+    <p>Las marcas que dicen "foto satelital" tienen una imagen real de ese día. Al tocar una aparece un control: movelo hacia "Foto satelital" para verla encima de la simulación y comparar.</p>
+    <p>En la foto el río se ve marrón. Entre casas y bajo árboles el agua no se ve desde arriba. Por eso ahí el azul llega más lejos que el agua de la foto, igual que donde la simulación marca de más.</p>
+
+    <h3>Las fotos de prensa</h3>
+    <p>Los puntos rojos llenos tienen una foto de ese lugar con agua. Sirven para comparar la simulación con lo que pasó. En cada crecida se muestran solo sus fotos e informes.</p>
+    <p>La foto se carga desde el sitio del medio, con su crédito y el enlace a la nota. El lugar se ubicó con el pie de foto o el texto de la nota: puede estar corrido una o dos cuadras.</p>
+
+    <h3>Para decidir qué hacer</h3>
+    <p>Seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y al <a href="https://emergencia.asuncion.gov.py/" rel="noopener">Portal de Emergencia de la Municipalidad</a>.</p>
+
+    <h3>Ir a una zona</h3>
+    <div class="zonas" id="zonas"></div>
+
+    <h3>Qué mostrar</h3>
+    <label><input type="checkbox" id="ver-lugares" checked> Fotos e informes de prensa</label>
+
+    <h3 id="de-donde-sale">Fuentes</h3>
+    <ul class="fuentes" id="fuentes"></ul>
+
+    <h3>Código y datos</h3>
+    <p>El código y los datos son abiertos: están en <a href="https://github.com/marcioadr88/crecidas-paraguay" rel="noopener">GitHub</a>. Si una nota de un medio dice que el agua llegó a un lugar que no está en el mapa, podés <a href="https://github.com/marcioadr88/crecidas-paraguay/issues/new?template=lugar.yml" rel="noopener">avisarlo ahí</a>, con una cuenta gratis.</p>
+  </div>
+</dialog>
+
+<dialog id="ficha" class="inferior" aria-label="Foto e informe de prensa del lugar">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja" id="ficha-cuerpo"></div>
+</dialog>
+
+<script>
+  // El documento arranca corrido lo que mide de más (ver el CSS de body). Si algo lo mueve, vuelve a su lugar.
+  // Va acá, antes de esperar a la biblioteca del mapa: si no, el cartel de carga aparecería más abajo y saltaría después.
+  function sobra() {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sobra')) || 0;
+  }
+  function correrDocumento() {
+    if (Math.abs(scrollY - sobra()) > 0.5) scrollTo(0, sobra());
+  }
+  correrDocumento();
+  for (const aviso of ['scroll', 'resize', 'pageshow']) addEventListener(aviso, correrDocumento);
+</script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script>
+const VISTA = { center: [-57.632, -25.288], zoom: 12.2, pitch: 54, bearing: 15 };
+const CERCA = { zoom: 14.5, pitch: 60, bearing: 15 };
+const ZONAS = [
+  ['Toda la ciudad', VISTA],
+  ['Bañado Norte', { center: [-57.596, -25.252], ...CERCA }],
+  ['Chacarita y centro', { center: [-57.628, -25.281], ...CERCA }],
+  ['Sajonia', { center: [-57.667, -25.296], ...CERCA }],
+  ['Bañado Sur', { center: [-57.652, -25.318], ...CERCA }],
+];
+const RELIEVE = { source: 'relieve', exaggeration: 3 };
+const INCLINACION_MAXIMA = 75;
+const PLANO = { pitch: 0, bearing: 0 };   // la cámara en 2D: desde arriba y con el norte arriba
+// Lo que el navegador muestra al apoyar el ratón en un botón del mapa y lo que lee en voz alta. MapLibre lo trae en inglés.
+const TEXTOS_DEL_MAPA = {
+  'NavigationControl.ZoomIn': 'Acercar',
+  'NavigationControl.ZoomOut': 'Alejar',
+  'NavigationControl.ResetBearing': 'Poner el norte arriba. Arrastrando, gira el mapa',
+  'GeolocateControl.FindMyLocation': 'Mostrar mi ubicación',
+  'GeolocateControl.LocationNotAvailable': 'Ubicación no disponible',
+  'AttributionControl.ToggleAttribution': 'Mostrar u ocultar los créditos del mapa',
+  'Map.Title': 'Mapa',
+  'Popup.Close': 'Cerrar',
+};
+const AGUA = [16, 92, 196, 0.62];     // rojo, verde, azul, opacidad
+const MARGEN = [90, 160, 235, 0.3];
+const BORDE = 1;                      // ancho del borde difuso, en pasos de 5 cm
+const COLOR_ALERTA = { amarilla: '#F2C230', roja: '#C4161C' };
+const CERCA_DE_FOTO_M = 0.03;
+const $ = id => document.getElementById(id);
+const metros = n => n.toFixed(2).replace('.', ',');
+const dia = (iso, opciones) => new Intl.DateTimeFormat('es', { timeZone: 'UTC', ...opciones }).format(new Date(iso + 'T00:00:00Z'));
+const fechaLarga = iso => dia(iso, { day: 'numeric', month: 'long', year: 'numeric' });
+const diaMes = iso => iso.slice(8, 10) + '-' + iso.slice(5, 7);
+const cuanto = d => Math.abs(d) >= 0.995 ? `${metros(Math.abs(d))} m` : `${Math.round(Math.abs(d) * 100)} cm`;
+// Paraguay tiene la misma hora todo el año (UTC−3) desde octubre de 2024: el día de allá se saca sin depender del huso del aparato.
+const hoyEnParaguay = () => new Date(Date.now() - 3 * 3600e3).toISOString().slice(0, 10);
+const diasEntre = (desde, hasta) => Math.round((Date.parse(hasta.slice(0, 10)) - Date.parse(desde.slice(0, 10))) / 864e5);
+// Cuándo fue un día, dicho como se dice: 'hoy', 'ayer' o 'el 14-12'. La página puede abrirse días después de la última actualización.
+const cuandoFue = iso => ['hoy', 'ayer'][diasEntre(iso, hoyEnParaguay())] || `el ${diaMes(iso)}`;
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Dónde va el tablero lo decide la hoja de estilos según la pantalla: 'hoja' (abajo), 'lateral' (a la izquierda) o 'tarjeta' (flotando).
+const disposicion = () => getComputedStyle($('tablero')).getPropertyValue('--disposicion').trim();
+
+let capas, mapa, mapaListo = false, nivel, marcas, indices, lienzo, pincel, salida, pixeles, pendiente = false, enlacePendiente = 0;
+// La foto satelital del nivel elegido, cuánto se la ve sobre la simulación (de 0 a 1) y cuál tiene cargada el mapa.
+let fotoActiva = null, opacidad = 0, enMapa = '', opacidadEdificios = 1;
+// La marca elegida (una de `marcas`) y la disposición del tablero la última vez que se acomodó el mapa.
+let marcaElegida = null, ultimaDisposicion = '';
+const bajadas = new Map();    // dirección de cada foto satelital -> promesa de que ya bajó
+
+/* ---------- el cartel de carga ---------- */
+
+const DEMORA_DEL_CARTEL = 1000;  // ms. Una carga más corta no llega a mostrarse: al mover el mapa sería un parpadeo constante
+// Qué tramo de la barra le toca a cada parte de la carga inicial. Es un redondeo de lo que baja un teléfono la primera vez
+// (pruebas/medir_carga.py, con la simulación en WebP): la página, la biblioteca del mapa y las letras, 0,40 MB; la
+// simulación, 0,52 MB; el mapa de base, 0,42 MB; el relieve, si va en 3D, 0,61 MB. Los dos primeros cortes dan 0,30 y 0,69
+// en 2D y 0,21 y 0,47 en 3D: van redondeados más cerca del 2D, que es como arranca un teléfono.
+const HASTA_EL_SCRIPT = 0.25, HASTA_LA_SIMULACION = 0.65, PESO_DEL_RELIEVE = 0.6;
+const cargas = new Map();        // lo que se está cargando: nombre -> [texto, avance de 0 a 1, o null si no se puede medir]
+let cartelPedido = true, relojDelCartel = 0;   // el cartel arranca a la vista
+
+// Avisa que algo se está cargando o cuánto va. El avance de cada cosa no retrocede. Se muestra lo último que avisó.
+function avisarCarga(nombre, texto, avance) {
+  const anterior = cargas.get(nombre)?.[1] ?? 0;
+  cargas.delete(nombre);
+  cargas.set(nombre, [texto, avance === null ? null : Math.max(avance, anterior)]);
+  reflejarCarga();
+}
+
+function terminarCarga(nombre) {
+  if (cargas.delete(nombre)) reflejarCarga();
+}
+
+function reflejarCarga() {
+  const cartel = $('carga'), ultima = [...cargas.values()].pop();
+  if (cartel.classList.contains('fallo')) return;
+  if (ultima) {
+    $('carga-texto').textContent = ultima[0];
+    cartel.classList.toggle('sin-medida', ultima[1] === null);
+    cartel.style.setProperty('--avance', ultima[1] ?? 0);
+  }
+  // Aparece y se va con demora: una carga corta no llega a verse y entre dos cargas seguidas no parpadea.
+  if (!!ultima === cartelPedido) return;
+  cartelPedido = !!ultima;
+  clearTimeout(relojDelCartel);
+  relojDelCartel = setTimeout(() => cartel.classList.toggle('oculta', !cartelPedido), cartelPedido ? DEMORA_DEL_CARTEL : 250);
+}
+
+// Algo indispensable no cargó: el cartel lo dice y se queda, en vez de seguir como si cargara.
+function fallarCarga(texto) {
+  clearTimeout(relojDelCartel);
+  cargas.clear();
+  $('carga-texto').textContent = texto;
+  $('carga').classList.remove('oculta', 'sin-medida');
+  $('carga').classList.add('fallo');
+}
+
+// Los datos cambian todos los días. Por `capas.json` (el nivel y las marcas) y por los lugares se le pregunta siempre al
+// servidor, diga lo que diga el alojamiento sobre cuánto guardarlos. Son 9 kB: Safari los baja de nuevo cada vez, porque
+// con este modo no sabe preguntar "¿cambió?"; Chromium pregunta y, si no cambiaron, usa su copia.
+const SIN_DATO_VIEJO = { cache: 'no-cache' };
+const LUGARES = new URL('datos/lugares.geojson', location.href).href;
+// La simulación es lo más pesado y no puede bajarse en cada visita. Lleva en el nombre una huella de su contenido, y el
+// nombre lo dice `capas.json`: si la simulación cambia, cambia el nombre. La copia guardada sirve siempre, sin preguntar.
+const GUARDADA = { cache: 'force-cache' };
+
+// Baja un archivo y va avisando qué parte llegó, de 0 a 1, o null si el servidor no dice cuánto pesa.
+async function bajar(direccion, comoPedir, alAvanzar) {
+  const respuesta = await fetch(direccion, comoPedir);
+  if (!respuesta.ok) throw new Error(`${direccion}: ${respuesta.status}`);
+  if (!respuesta.body) return respuesta.blob();   // un navegador que no deja leer por partes: baja igual, sin avisar
+  const total = Number(respuesta.headers.get('Content-Length')), lector = respuesta.body.getReader(), partes = [];
+  for (let recibido = 0; ;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    partes.push(value);
+    recibido += value.length;
+    alAvanzar(total ? Math.min(1, recibido / total) : null);
+  }
+  return new Blob(partes);
+}
+
+/* ---------- la simulación: un lienzo que se repinta con cada nivel ---------- */
+
+async function cargarSimulacion() {
+  // Es lo más pesado de la página: se baja por partes para poder mostrar cuánto va.
+  const tramo = HASTA_LA_SIMULACION - HASTA_EL_SCRIPT;
+  const archivo = await bajar(`datos/${capas.simulacion}`, GUARDADA, parte => avisarCarga('inicio', 'Cargando la simulación', parte === null ? null : HASTA_EL_SCRIPT + tramo * parte));
+  const imagen = new Image();
+  imagen.src = URL.createObjectURL(archivo);
+  await imagen.decode();
+  const [ancho, alto] = capas.tamanio;
+  const lector = Object.assign(document.createElement('canvas'), { width: ancho, height: alto }).getContext('2d', { willReadFrequently: true });
+  lector.drawImage(imagen, 0, 0);
+  const datos = lector.getImageData(0, 0, ancho, alto).data;
+  URL.revokeObjectURL(imagen.src);   // recién acá, con los píxeles ya leídos
+  // Por píxel: lectura que lo moja (rojo) y la más baja a menos de una cuadra (verde), juntas en un número.
+  indices = new Uint16Array(ancho * alto);
+  for (let i = 0; i < indices.length; i++) indices[i] = datos[4 * i] << 8 | datos[4 * i + 1];
+  lienzo = Object.assign(document.createElement('canvas'), { width: ancho, height: alto });
+  pincel = lienzo.getContext('2d');
+  salida = pincel.createImageData(ancho, alto);
+  pixeles = new Uint32Array(salida.data.buffer);
+}
+
+function pintarSimulacion() {
+  if (!indices) return;   // la simulación todavía está bajando: se pinta cuando llegue
+  const q = (nivel - capas.lectura.desde) / capas.lectura.paso;
+  const mojado = new Float32Array(256);
+  for (let v = 0; v < 256; v++) mojado[v] = Math.min(1, Math.max(0, (q - v) / BORDE + 0.5));
+  // Color final para cada par (lectura del punto, lectura a una cuadra): agua encima del margen.
+  const tabla = new Uint32Array(65536);
+  for (let t = 0; t < 256; t++) {
+    const a = mojado[t] * AGUA[3];
+    for (let m = 0; m <= t; m++) {
+      const b = mojado[m] * MARGEN[3] * (1 - mojado[t]);
+      const opacidad = a + b;
+      if (opacidad === 0) continue;
+      const canal = c => Math.round((AGUA[c] * a + MARGEN[c] * b) / opacidad);
+      tabla[t << 8 | m] = (Math.round(opacidad * 255) << 24 | canal(2) << 16 | canal(1) << 8 | canal(0)) >>> 0;
+    }
+  }
+  for (let i = 0; i < pixeles.length; i++) pixeles[i] = tabla[indices[i]];
+  pincel.putImageData(salida, 0, 0);
+  if (mapaListo) {
+    const fuente = mapa.getSource('simulacion');
+    fuente.play();
+    fuente.pause();   // al pausar, MapLibre vuelve a leer el lienzo una vez
+    mapa.triggerRepaint();
+  }
+}
+
+/* ---------- estado: el nivel elegido ---------- */
+
+function contexto() {
+  const dato = capas.ultimo_dato, record = capas.record;
+  if (marcaElegida) return marcaElegida.frase;
+  if (Math.abs(nivel - record.nivel) < CERCA_DE_FOTO_M) return `El récord: ${fechaLarga(record.fecha)}`;
+  if (nivel > record.nivel) return `${cuanto(nivel - record.nivel)} más que el récord: nunca se registró`;
+  const d = nivel - dato.nivel;
+  return `${cuanto(d)} ${d > 0 ? 'más' : 'menos'} que ${cuandoFue(dato.fecha)}`;
+}
+
+// La última foto satelital puede tener varios días: se dice cuánto cambió el río desde entonces.
+function desdeLaFoto(foto) {
+  const d = capas.ultimo_dato.nivel - foto.nivel;
+  return foto.ultima && Math.abs(d) >= 0.05 ? ` Desde ese día el río ${d > 0 ? 'subió' : 'bajó'} ${cuanto(d)}.` : '';
+}
+
+// La alerta que la Municipalidad fija para ese nivel del río.
+function reflejarAlerta() {
+  const alerta = capas.alertas.niveles.findLast(a => nivel >= a.desde), chapa = $('alerta');
+  chapa.className = `alerta ${alerta ? alerta.clase : ''}`;
+  chapa.textContent = alerta ? alerta.nombre : 'Sin alerta';
+}
+
+// En la marca de otra crecida se ven sus fotos e informes; en el resto, los de esta, hasta el nivel elegido.
+function reflejarLugares() {
+  const activa = fotoActiva ? fotoActiva.crecida_id : capas.crecida_actual, esta = activa === capas.crecida_actual;
+  $('de-que-crecida').textContent = esta ? 'de esta crecida, hasta el nivel elegido' : `de la crecida de ${activa}`;
+  if (!mapaListo) return;
+  const deEsa = ['==', ['get', 'crecida'], activa];
+  mapa.setFilter('lugares', esta ? ['all', deEsa, ['<=', ['get', 'nivel'], nivel + capas.tolerancia_lugar_m]] : deEsa);
+}
+
+// Con menos río que el del informe de prensa más bajo no hay con qué corregir entre las casas.
+function avisoDeNivel() {
+  const desde = capas.prueba.informes_desde;
+  if (nivel < capas.alertas.niveles[0].desde || nivel > desde - CERCA_DE_FOTO_M) return '';
+  return `Con menos de ${metros(desde)} m no hay informes de prensa para corregir: entre las casas puede marcar agua de más.`;
+}
+
+// La foto se ve solo en su nivel. Los edificios en 3D se apagan a medida que aparece: tapan justo lo que se quiere mirar.
+function aplicarCapas() {
+  const cuanto = fotoActiva && enMapa === fotoActiva.id ? opacidad : 0;
+  if (mapa.getLayer('imagen')) mapa.setPaintProperty('imagen', 'raster-opacity', cuanto);
+  if (!mapa.getLayer('building-3d')) return;
+  mapa.setLayoutProperty('building-3d', 'visibility', $('ver-3d').checked ? 'visible' : 'none');
+  mapa.setPaintProperty('building-3d', 'fill-extrusion-opacity', opacidadEdificios * (1 - cuanto));
+}
+
+// La foto satelital se baja recién cuando se la pide y queda encima de la simulación.
+async function reflejarFoto() {
+  if (!mapaListo) return;
+  const foto = fotoActiva, cartel = $('extremo-foto');
+  if (foto && opacidad > 0 && enMapa !== foto.id) {
+    const url = `datos/fotos/${foto.id}.webp`;
+    if (!bajadas.has(url)) bajadas.set(url, Object.assign(new Image(), { src: url }).decode());
+    cartel.textContent = 'Cargando…';
+    avisarCarga(url, 'Cargando la foto', null);
+    const bajo = await bajadas.get(url).then(() => true, () => false);
+    terminarCarga(url);
+    if (fotoActiva !== foto) return;   // se eligió otro nivel mientras bajaba
+    if (!bajo) {
+      bajadas.delete(url);             // el próximo intento la vuelve a pedir
+      cartel.textContent = 'No cargó';
+      return;
+    }
+    if (enMapa !== foto.id) {
+      // Se cambia la capa entera: así nunca queda a la vista la foto de otra crecida mientras llega la nueva.
+      if (mapa.getLayer('imagen')) { mapa.removeLayer('imagen'); mapa.removeSource('imagen'); }
+      mapa.addSource('imagen', { type: 'image', url, coordinates: foto.esquinas });
+      mapa.addLayer({
+        id: 'imagen', type: 'raster', source: 'imagen',
+        paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 },
+      }, 'afuera');
+      enMapa = foto.id;
+    }
+  }
+  cartel.textContent = 'Foto satelital';
+  aplicarCapas();
+}
+
+// Cuánto se ve la foto satelital sobre la simulación: lo dice su control, de 0 a 1.
+function reflejarMezcla() {
+  const control = $('opacidad');
+  opacidad = control.valueAsNumber;
+  control.style.setProperty('--valor', opacidad);
+  control.setAttribute('aria-valuetext', `${Math.round(opacidad * 100)} % de foto satelital`);
+  reflejarFoto();
+}
+
+// 2D: el mapa plano, visto desde arriba y con el norte arriba. 3D: con relieve y edificios, visto inclinado.
+function reflejarVista(alInstante) {
+  if (!mapaListo) return;   // cuando el mapa termina de cargar se vuelve a llamar
+  const en3d = $('ver-3d').checked;
+  mapa.setTerrain(en3d ? RELIEVE : null);
+  aplicarCapas();
+  if (en3d) mapa.setMaxPitch(INCLINACION_MAXIMA);
+  const destino = en3d ? { pitch: VISTA.pitch, bearing: VISTA.bearing } : PLANO;
+  alInstante || quieto ? mapa.jumpTo(destino) : mapa.easeTo({ ...destino, duration: 700 });
+}
+
+// En 2D el mapa no se inclina. Se traba recién cuando terminó de acostarse; si un gesto cortó ese movimiento, se lo termina.
+function trabarEn2d() {
+  if ($('ver-3d').checked || mapa.getMaxPitch() === 0) return;
+  if (mapa.getPitch() < 0.5) mapa.setMaxPitch(0);
+  else mapa.easeTo({ pitch: 0, duration: quieto ? 0 : 300 });
+}
+
+// `origen` es 'regla' cuando el nivel lo puso ese control: ahí no hace falta devolvérselo. `marca` es la que se tocó, si se tocó una.
+function elegir(n, origen, marca) {
+  const { min, max } = capas.regla;
+  nivel = Math.min(max, Math.max(min, n));
+  // Dos marcas pueden tener el mismo nivel: el río de hoy y la foto de otra crecida. Vale la que se tocó. Si el nivel lo puso
+  // la regla o el enlace, la que ya estaba elegida o, si no, la primera de la fila, que es el dato de hoy.
+  const cerca = m => Math.abs(m.nivel - nivel) < CERCA_DE_FOTO_M;
+  const elegida = marca || (marcaElegida && cerca(marcaElegida) ? marcaElegida : marcas.find(cerca)) || null;
+  if (elegida && elegida !== marcaElegida) mostrarMarca(elegida.boton);
+  marcaElegida = elegida;
+  for (const m of marcas) m.boton.setAttribute('aria-pressed', String(m === elegida));
+  const regla = $('regla'), foto = elegida ? elegida.foto : null;
+  if (origen !== 'regla') regla.value = nivel;
+  regla.style.setProperty('--valor', (nivel - min) / (max - min));
+  regla.setAttribute('aria-valuetext', `${metros(nivel)} metros. ${contexto()}`);
+  $('nivel').textContent = metros(nivel);
+  $('contexto').textContent = contexto();
+  reflejarAlerta();
+  // Cada foto satelital arranca tapada: lo primero que se ve en su nivel es la simulación.
+  if (foto !== fotoActiva) {
+    fotoActiva = foto;
+    $('mezcla').hidden = !foto;
+    $('opacidad').value = 0;
+    reflejarMezcla();
+  }
+  const pie = foto ? `Foto satelital de ${foto.satelite} (${foto.operador}), ${fechaLarga(foto.fecha)}, en ${foto.color}. ${foto.nota}${desdeLaFoto(foto)}` : avisoDeNivel();
+  if ($('pie').textContent !== pie) $('pie').textContent = pie;   // es una región viva: se toca solo si cambia
+  reflejarLugares();
+  // El enlace se actualiza cuando la regla queda quieta: Safari limita cuántas veces por segundo se puede.
+  // Con el dato de hoy elegido no lleva nivel: así, quien lo abra otro día ve el dato de ese día.
+  clearTimeout(enlacePendiente);
+  enlacePendiente = setTimeout(() => history.replaceState(null, '', elegida && elegida.esElDato ? location.pathname + location.search : '#' + nivel.toFixed(2)), 400);
+  if (!pendiente) {
+    pendiente = true;
+    requestAnimationFrame(() => { pendiente = false; pintarSimulacion(); });
+  }
+}
+
+/* ---------- la regla y sus marcas ---------- */
+
+// Centro del pulgar del control, en píxeles: va de medio pulgar a ancho menos medio pulgar.
+function posicion(n) {
+  const regla = $('regla'), pulgar = parseFloat(getComputedStyle(regla).getPropertyValue('--pulgar'));
+  const { min, max } = capas.regla;
+  return pulgar / 2 + (n - min) / (max - min) * (regla.clientWidth - pulgar);
+}
+
+function dibujarEscala() {
+  const ancho = $('regla').clientWidth, { min, max } = capas.regla, alertas = capas.alertas.niveles;
+  let s = '';
+  // Franja con el color de la alerta municipal de cada tramo.
+  alertas.forEach((a, i) => {
+    const desde = posicion(a.desde), hasta = posicion(i + 1 < alertas.length ? alertas[i + 1].desde : max);
+    s += `<rect x="${desde}" y="0" width="${hasta - desde}" height="4" fill="${COLOR_ALERTA[a.clase]}"/>`;   // las rayas cuelgan de ella
+  });
+  // Una raya cada 50 cm. Donde la regla es larga, también cada 10 cm, como en el hidrómetro.
+  const fina = posicion(min + 1) - posicion(min) >= 56;
+  for (let d = Math.ceil(min * 10); d <= Math.floor(max * 10); d++) {
+    const entero = d % 10 === 0, medio = d % 5 === 0;
+    if (!medio && !fina) continue;
+    const x = posicion(d / 10);
+    s += `<line x1="${x}" x2="${x}" y1="4" y2="${entero ? 13 : medio ? 9 : 7}" stroke="#10161D" stroke-width="${entero ? 1.6 : medio ? 1 : 0.7}"/>`;
+    if (entero) s += `<text class="num" x="${x}" y="25" text-anchor="middle">${d / 10}</text>`;
+  }
+  const x = posicion(capas.record.nivel);
+  s += `<line x1="${x}" x2="${x}" y1="0" y2="15" stroke="#10161D" stroke-width="3"/>`;
+  s += `<text class="rotulo" x="${x}" y="35" text-anchor="middle">récord</text>`;
+  // Qué mide la regla, a la izquierda del rótulo del récord. Si entero no entra, va lo esencial.
+  s += '<text class="rotulo eje" x="0" y="35">Nivel del río en el Puerto de Asunción</text>';
+  $('escala').setAttribute('viewBox', `0 0 ${ancho} 36`);
+  $('escala').innerHTML = s;
+  const eje = $('escala').lastChild;
+  if (eje.getComputedTextLength() > x - 26) eje.textContent = 'Puerto de Asunción';
+}
+
+// Donde las marcas van en una fila que se desliza, la elegida queda a la vista, en el medio.
+function mostrarMarca(boton, alInstante) {
+  const fila = $('marcas');
+  if (fila.scrollWidth <= fila.clientWidth) return;
+  fila.scrollTo({ left: boton.offsetLeft - (fila.clientWidth - boton.offsetWidth) / 2, behavior: alInstante || quieto ? 'auto' : 'smooth' });
+}
+
+// El último dato del río. Dice "Hoy" solo si es de hoy, y al lado, cuándo se consultó a la DMH por última vez.
+function marcaDelDato(foto) {
+  const dato = capas.ultimo_dato, previo = dato.anterior, hoy = hoyEnParaguay();
+  const hace = diasEntre(dato.fecha, hoy), consulta = diasEntre(dato.consultado, hoy);
+  const d = dato.nivel - previo.nivel, contra = hace === 0 ? 'ayer' : 'el día anterior';
+  // Si a la DMH le falta el día anterior, no se compara.
+  const cambio = diasEntre(previo.fecha, dato.fecha) !== 1 ? '' : Math.abs(d) < 0.005 ? `igual que ${contra}` : `${cuanto(d)} ${d > 0 ? 'más' : 'menos'} que ${contra}`;
+  return {
+    nivel: dato.nivel, clase: `dato principal${foto ? ' sola' : ''}`, esElDato: true, foto,
+    titulo: ['Hoy', 'Ayer'][hace] || `Dato del ${diaMes(dato.fecha)}`,
+    sello: `actualizado ${consulta === 0 ? `a las ${dato.consultado.slice(11)}` : cuandoFue(dato.consultado)}`,
+    extra: [cambio, foto && 'con foto satelital'].filter(Boolean).join(', '),
+    frase: `${['Hoy, ', 'Ayer, '][hace] || 'Último dato: '}${fechaLarga(dato.fecha)}`,
+  };
+}
+
+function prepararRegla() {
+  const regla = $('regla'), { min, max, paso } = capas.regla, dato = capas.ultimo_dato;
+  Object.assign(regla, { min, max, step: paso });
+  regla.addEventListener('input', () => elegir(regla.valueAsNumber, 'regla'));
+  $('opacidad').addEventListener('input', reflejarMezcla);
+  // La última foto satelital va en su propia marca, salvo que sea del mismo día que el dato: ahí es la foto de hoy.
+  const ultima = capas.fotos.find(f => f.ultima), deHoy = ultima && ultima.fecha === dato.fecha ? ultima : null;
+  marcas = [
+    marcaDelDato(deHoy),
+    ...(ultima && !deHoy ? [{ nivel: ultima.nivel, clase: 'foto principal', titulo: 'Última foto satelital', extra: `del ${diaMes(ultima.fecha)}`, frase: `Última foto satelital: ${fechaLarga(ultima.fecha)}`, foto: ultima }] : []),
+    ...[
+      ...capas.fotos.filter(f => f !== ultima).map(f => ({ nivel: f.nivel, clase: 'foto', titulo: f.crecida, extra: 'foto satelital', frase: `${f.crecida}: foto satelital del ${fechaLarga(f.fecha)}`, foto: f })),
+      ...capas.referencias.map(r => ({ nivel: r.nivel, clase: 'referencia', titulo: r.corto, extra: '', frase: r.nombre, foto: null })),
+    ].sort((a, b) => a.nivel - b.nivel),
+  ];
+  for (const m of marcas) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.className = `marca ${m.clase}`;
+    const titulo = document.createElement('span'), valor = document.createElement('b');
+    titulo.textContent = m.titulo;
+    if (m.sello) titulo.append(Object.assign(document.createElement('em'), { textContent: m.sello }));
+    valor.textContent = `${metros(m.nivel)} m`;
+    boton.append(titulo, valor);
+    if (m.extra) boton.append(Object.assign(document.createElement('i'), { textContent: m.extra }));
+    boton.addEventListener('click', () => elegir(m.nivel, 'marca', m));
+    m.boton = boton;
+    $('marcas').append(boton);
+  }
+  // Con un mouse de rueda no hay cómo deslizar hacia el costado: la rueda mueve la fila de marcas.
+  $('marcas').addEventListener('wheel', e => {
+    const fila = e.currentTarget;
+    if (fila.scrollWidth <= fila.clientWidth || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    fila.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+  new ResizeObserver(() => { dibujarEscala(); acomodarMapa(); }).observe($('tablero'));
+}
+
+/* ---------- el tablero ---------- */
+
+// En teléfono el tablero se achica para dejar ver más mapa: quedan el nivel, la regla y el aviso.
+function plegar(si) {
+  const tablero = $('tablero'), asa = $('asa');
+  if (tablero.classList.contains('plegado') === si) return;
+  tablero.classList.toggle('plegado', si);
+  asa.setAttribute('aria-expanded', String(!si));
+  asa.setAttribute('aria-label', si ? 'Agrandar el tablero' : 'Achicar el tablero');
+  if (!si && marcaElegida) mostrarMarca(marcaElegida.boton, true);
+}
+
+function prepararAsa() {
+  const asa = $('asa');
+  let desde = null, hasta = 0, arrastro = false;
+  asa.addEventListener('pointerdown', e => { desde = hasta = e.clientY; arrastro = false; asa.setPointerCapture(e.pointerId); });
+  // Hasta dónde llegó el dedo se toma de los movimientos: al soltar, la posición no siempre viene bien.
+  asa.addEventListener('pointermove', e => { if (desde !== null) hasta = e.clientY; });
+  asa.addEventListener('pointerup', () => {
+    // Arrastrarla hacia abajo achica y hacia arriba agranda. Sin arrastre es un toque, que llega como clic.
+    if (desde !== null && Math.abs(hasta - desde) > 12) { arrastro = true; plegar(hasta > desde); }
+    desde = null;
+  });
+  asa.addEventListener('pointercancel', () => { desde = null; });
+  asa.addEventListener('click', () => {
+    if (!arrastro) plegar(!$('tablero').classList.contains('plegado'));
+    arrastro = false;
+  });
+}
+
+// El tablero tapa parte del mapa: el centro se corre a lo que queda a la vista y los créditos se apartan.
+// sobra() y correrDocumento() están en el script de más arriba, el que corre antes de que llegue la biblioteca del mapa.
+function acomodarMapa() {
+  const tablero = $('tablero'), forma = disposicion();
+  correrDocumento();
+  if (forma !== 'hoja') plegar(false);   // el asa solo existe con el tablero abajo
+  const abajo = forma === 'hoja' ? tablero.offsetHeight : 0;
+  const izquierda = forma === 'hoja' ? 0 : tablero.offsetLeft + tablero.offsetWidth;
+  $('mapa').style.setProperty('--hueco-abajo', `${abajo}px`);
+  if (mapa) mapa.setPadding({ top: sobra(), right: 0, bottom: abajo, left: izquierda });
+  if (forma !== ultimaDisposicion && marcaElegida) mostrarMarca(marcaElegida.boton, true);
+  ultimaDisposicion = forma;
+}
+
+/* ---------- el mapa ---------- */
+
+// Un informe o una foto de prensa de un lugar. La foto se pide al sitio del medio, sin decirle desde dónde.
+function ficha(q) {
+  const nodo = document.createElement('section');
+  if (q.imagen) {
+    const marco = Object.assign(document.createElement('a'), { className: 'foto cargando', href: q.fuente, rel: 'noopener', target: '_blank' });
+    const foto = Object.assign(new Image(), { referrerPolicy: 'no-referrer', alt: `Foto de ${q.medio}: ${q.lugar}`, src: q.imagen });
+    const credito = Object.assign(document.createElement('small'), { textContent: `Foto: ${q.credito ? `${q.credito}, ${q.medio}` : q.medio}` });
+    foto.addEventListener('load', () => marco.classList.remove('cargando'));
+    foto.addEventListener('error', () => { marco.remove(); credito.textContent = 'La foto no cargó. Está en la nota.'; });
+    marco.append(foto);
+    nodo.append(marco, credito);
+  }
+  const lugar = document.createElement('strong');
+  lugar.textContent = q.lugar;
+  const cuando = document.createElement('span');
+  cuando.textContent = q.fecha_aprox ? `Crecida de ${q.crecida}. El pico fue de ${metros(q.nivel)} m.`
+    : `${q.imagen ? 'Foto publicada' : 'Informado'} el ${fechaLarga(q.fecha)}, con el río en ${metros(q.nivel)} m.`;
+  nodo.append(lugar, cuando);
+  if (q.cita) nodo.append(Object.assign(document.createElement('q'), { textContent: q.cita }));
+  nodo.append(Object.assign(document.createElement('a'), {
+    href: q.fuente, rel: 'noopener', target: '_blank', textContent: q.imagen ? `Ver la nota en ${q.medio}` : `Fuente: ${q.medio}`,
+  }));
+  return nodo;
+}
+
+function globo(lista) {
+  const nodo = document.createElement('div');
+  nodo.className = 'globo';
+  nodo.append(...lista.map(ficha));
+  return nodo;
+}
+
+// Todo lo que hay bajo el dedo, sin repetir y con las fotos primero. Donde el mapa tiene poco lugar se abre en una hoja.
+function abrirLugar(e) {
+  const vistos = new Map();
+  for (const f of e.features) vistos.set(JSON.stringify(f.properties), f.properties);
+  const lista = [...vistos.values()].sort((a, b) => Boolean(b.imagen) - Boolean(a.imagen));
+  if (disposicion() !== 'tarjeta') {
+    $('ficha-cuerpo').replaceChildren(globo(lista));
+    $('ficha').showModal();
+    $('ficha').scrollTop = 0;
+    return;
+  }
+  const donde = e.features[0].geometry.coordinates;
+  const abierto = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(donde).setDOMContent(globo(lista)).addTo(mapa);
+  // El globo se abre hacia arriba: el punto baja lo justo para que entre entero en lo que queda a la vista.
+  const alto = abierto.getElement().offsetHeight;
+  mapa.easeTo({ center: donde, offset: [0, Math.min(alto / 2, innerHeight / 2 - 24)], duration: quieto ? 0 : 500 });
+}
+
+// El avance del mapa: de las teselas que pidió a la red, cuántas llegaron. La primera vez es el último tramo de la
+// barra de la carga inicial; después, cada vez que el mapa se pone a pedir (al moverlo, al pasar a 3D) hasta que queda quieto.
+function seguirCargaDelMapa(conRelieve) {
+  const pedidas = new Set(), llegadas = new Set();
+  let completo = false, conEstilo = false;
+  const deLaRed = e => e.tile && ['vector', 'raster', 'raster-dem'].includes(mapa.getSource(e.sourceId)?.type) && `${e.sourceId} ${e.tile.tileID.key}`;
+  const esRelieve = t => t.startsWith('relieve ');
+  // De las pedidas que cumplen la condición, qué parte llegó.
+  const parte = condicion => {
+    const suyas = [...pedidas].filter(condicion);
+    return suyas.length ? suyas.filter(t => llegadas.has(t)).length / suyas.length : 0;
+  };
+  const contar = () => {
+    const faltaRelieve = [...pedidas].some(t => esRelieve(t) && !llegadas.has(t));
+    if (!completo) {
+      // El relieve se pide cuando el mapa de base ya llegó: si va en 3D, tiene su tramo de la barra reservado.
+      conRelieve ||= faltaRelieve;
+      const delMapa = conRelieve ? (1 - PESO_DEL_RELIEVE) * parte(t => !esRelieve(t)) + PESO_DEL_RELIEVE * parte(esRelieve) : parte(() => true);
+      avisarCarga('inicio', faltaRelieve ? 'Cargando el relieve' : 'Cargando el mapa', HASTA_LA_SIMULACION + (1 - HASTA_LA_SIMULACION) * delMapa);
+    } else if (llegadas.size < pedidas.size) {
+      avisarCarga('mapa', faltaRelieve ? 'Cargando el relieve' : 'Cargando el mapa', parte(() => true));
+    } else {
+      pedidas.clear();
+      llegadas.clear();
+      terminarCarga('mapa');
+    }
+  };
+  const llego = e => { const t = deLaRed(e); if (t && pedidas.has(t)) { llegadas.add(t); contar(); } };
+  contar();
+  mapa.on('dataloading', e => { const t = deLaRed(e); if (t) { pedidas.add(t); contar(); } });
+  mapa.on('data', llego);
+  mapa.on('idle', () => {
+    completo = true;
+    pedidas.clear();
+    llegadas.clear();
+    terminarCarga('inicio');
+    terminarCarga('mapa');
+  });
+  mapa.once('styledata', () => { conEstilo = true; });
+  mapa.on('error', e => {
+    console.error(e.error);   // MapLibre anota los errores en la consola solo si nadie los escucha: acá se los escucha
+    // Si el mapa de base ni siquiera arranca (sin conexión, o su servicio caído), el cartel lo dice.
+    if (!conEstilo) fallarCarga('El mapa no cargó. Recargá la página.');
+    else llego(e);   // una tesela que falló también cuenta como llegada: el mapa no la espera más
+  });
+}
+
+function prepararMapa() {
+  const en3d = $('ver-3d').checked;   // en teléfono arranca en 2D: lo decide el script que está junto al interruptor
+  mapa = new maplibregl.Map({
+    container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', ...VISTA, ...(en3d ? {} : PLANO),
+    maxPitch: en3d ? INCLINACION_MAXIMA : 0, minZoom: 10, attributionControl: false, locale: TEXTOS_DEL_MAPA,
+    maxBounds: [[-58.05, -25.62], [-57.2, -24.98]],
+    // Por los lugares, que los pide el mapa, también se pregunta siempre. Por las fotos satelitales no: cada una lleva su
+    // fecha en el nombre y no cambia; una foto nueva es un archivo nuevo, que nombra `capas.json`.
+    transformRequest: direccion => (new URL(direccion, location.href).href === LUGARES ? { url: direccion, ...SIN_DATO_VIEJO } : undefined),
+  });
+  acomodarMapa();
+  seguirCargaDelMapa(en3d);
+  // Acercar y alejar van siempre, también en teléfono: no todos conocen el gesto de dos dedos.
+  mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+  mapa.addControl(new maplibregl.GeolocateControl({ positionOptions: { enableHighAccuracy: true } }), 'top-right');
+  mapa.addControl(new maplibregl.AttributionControl({
+    compact: true,
+    customAttribution: 'Terreno: FABDEM (CC BY-NC-SA 4.0) | Fotos: Copernicus Sentinel, Landsat (USGS/NASA) | Río: DMH',
+  }), 'bottom-right');
+  $('ver-3d').addEventListener('change', () => reflejarVista());
+  mapa.on('moveend', trabarEn2d);
+  mapa.on('load', () => {
+    const antes = mapa.getLayer('building-3d') ? 'building-3d' : undefined;
+    const edificios = antes && mapa.getPaintProperty(antes, 'fill-extrusion-opacity');
+    if (typeof edificios === 'number') opacidadEdificios = edificios;
+    // Mapterhorn no tiene teselas de más de zoom 12 sobre Asunción: con `maxzoom` el mapa amplía esas.
+    mapa.addSource('relieve', {
+      type: 'raster-dem', tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'], encoding: 'terrarium', tileSize: 512, maxzoom: 12,
+      attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>',
+    });
+    mapa.setSky({ 'sky-color': '#C9DAE8', 'horizon-color': '#EEF1EC', 'fog-color': '#EEF1EC', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.3 });
+    mapa.addSource('simulacion', { type: 'canvas', canvas: lienzo, coordinates: capas.esquinas, animate: false });
+    mapa.addLayer({ id: 'simulacion', type: 'raster', source: 'simulacion', paint: { 'raster-fade-duration': 0 } }, antes);
+    // Fuera del área simulada el mapa se aclara y un recuadro de rayas marca el límite: el corte recto no es una orilla.
+    const [no, ne, se, so] = capas.esquinas;
+    mapa.addSource('afuera', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: {
+      type: 'Polygon', coordinates: [[[-62, -29], [-53, -29], [-53, -21], [-62, -21], [-62, -29]], [no, ne, se, so, no]],
+    } } });
+    mapa.addLayer({ id: 'afuera', type: 'fill', source: 'afuera', paint: { 'fill-color': '#F7F8F5', 'fill-opacity': 0.6 } }, antes);
+    mapa.addLayer({ id: 'afuera-borde', type: 'line', source: 'afuera', paint: { 'line-color': '#4A5561', 'line-width': 1.2, 'line-dasharray': [3, 3] } }, antes);
+    mapa.addSource('lugares', { type: 'geojson', data: LUGARES });
+    // Lleno: hay foto de prensa del lugar. Aro: solo un informe escrito. Las fotos van encima.
+    const conFoto = ['has', 'imagen'];
+    mapa.addLayer({
+      id: 'lugares', type: 'circle', source: 'lugares',
+      layout: { 'circle-sort-key': ['case', conFoto, 1, 0] },
+      paint: {
+        'circle-radius': ['case', conFoto, 7, 6], 'circle-color': ['case', conFoto, '#C4161C', '#fff'],
+        'circle-stroke-color': ['case', conFoto, '#fff', '#C4161C'], 'circle-stroke-width': ['case', conFoto, 2, 3],
+      },
+    });
+    mapa.on('click', 'lugares', abrirLugar);
+    mapa.on('mouseenter', 'lugares', () => { mapa.getCanvas().style.cursor = 'pointer'; });
+    mapa.on('mouseleave', 'lugares', () => { mapa.getCanvas().style.cursor = ''; });
+    // Donde el mapa tiene poco lugar, los créditos arrancan plegados detrás de su botón.
+    if (disposicion() !== 'tarjeta') {
+      const creditos = document.querySelector('.maplibregl-ctrl-attrib');
+      creditos.classList.remove('maplibregl-compact-show');
+      creditos.removeAttribute('open');
+    }
+    mapaListo = true;
+    elegir(nivel);
+    reflejarFoto();   // por si movieron el control de la foto antes de que el mapa estuviera listo
+    // El relieve se pide recién acá, y solo en 3D: en 2D no se baja. Si movieron el interruptor mientras el mapa cargaba, se acomoda todo.
+    if ($('ver-3d').checked !== en3d) reflejarVista(true);
+    else if (en3d) mapa.setTerrain(RELIEVE);
+  });
+}
+
+/* ---------- la hoja de explicación ---------- */
+
+function prepararHoja() {
+  const p = capas.prueba, dato = capas.ultimo_dato;
+  const [amarilla, roja] = capas.alertas.niveles;
+  $('como-se-corrige').textContent = `Después se corrige con lo que pasó de verdad: ${p.fotos} fotos de satélite tomadas desde ${p.fotos_desde} con el río en distintos niveles, y ${p.informes} informes de prensa que dicen si un lugar tenía agua o estaba seco con el río en un nivel conocido.`;
+  $('prueba-sin-ajustar').textContent = `Sin corregir, acertó a una cuadra o menos en ${p.modelo_a_una_cuadra} de ${p.informes} informes de prensa.`;
+  $('prueba-ajustada').textContent = `Corregida, y probando cada lugar sin usarlo en la corrección, acertó a una cuadra en ${p.a_una_cuadra} de ${p.informes}. En el punto exacto, en ${p.en_el_punto} de ${p.informes}.`;
+  $('prueba-fotos').textContent = `Contra las fotos de satélite, probando cada una sin usarla: marca ${p.pct_agua_vista} % del agua que se ve y deja seco ${p.pct_suelo_seco} % del suelo abierto que se ve seco. Sin corregir dejaba seco ${p.pct_suelo_seco_modelo} %.`;
+  $('prueba-prensa').textContent = `Las ${p.fotos_prensa} fotos de prensa ubicadas no se usan para corregir. La simulación coincide con ${p.fotos_prensa_a_una_cuadra} a una cuadra o menos. De las ${p.fotos_prensa_lejos} que están lejos de todo informe, con ${p.fotos_prensa_lejos_a_una_cuadra}.`;
+  $('regla-alertas').textContent = `La franja de color es la alerta de la Municipalidad: amarilla desde ${metros(amarilla.desde)} m y roja desde ${metros(roja.desde)} m. Con menos, el río está en niveles normales.`;
+  $('regla-record').textContent = `Por encima de ${metros(capas.record.nivel)} m nunca se registró: ahí es solo el cálculo, sin nada con qué compararlo.`;
+  const enlace = (texto, href) => Object.assign(document.createElement('a'), { textContent: texto, href, rel: 'noopener' });
+  const fuente = (...partes) => { const li = document.createElement('li'); li.append(...partes); $('fuentes').append(li); };
+  const lista = nombres => new Intl.ListFormat('es').format(nombres);
+  const porFecha = [...capas.fotos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  const anios = satelite => lista([...new Set(porFecha.filter(f => f.satelite === satelite).map(f => f.fecha.slice(0, 4)))]);
+  const letraChica = texto => Object.assign(document.createElement('small'), { textContent: texto });
+  fuente('Nivel del río: ', enlace('Dirección de Meteorología e Hidrología (DMH)', dato.fuente), `, hidrómetro del Puerto de Asunción. Publica un nivel por día. Último dato cargado: ${metros(dato.nivel)} m el ${fechaLarga(dato.fecha)}, consultado ${cuandoFue(dato.consultado)} a las ${dato.consultado.slice(11)}.`);
+  for (const r of capas.referencias) fuente(`${r.nombre}: ${metros(r.nivel)} m. `, enlace('Ver el anuncio', r.fuente));
+  fuente('Niveles de alerta: ', enlace(capas.alertas.quien, capas.alertas.fuente), ' de la Municipalidad de Asunción.');
+  fuente(`Fotos de ${anios('Sentinel-2')}: satélite Sentinel-2, del programa Copernicus de la Unión Europea y la ESA. Contiene datos modificados de Copernicus Sentinel. `,
+    enlace('Catálogo', 'https://planetarycomputer.microsoft.com/dataset/sentinel-2-l2a'));
+  fuente(`Fotos de ${lista(['Landsat 4', 'Landsat 5', 'Landsat 8'].map(s => `${anios(s)} (${s})`))}: satélites Landsat, del USGS y la NASA. `,
+    enlace('Catálogo', 'https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2'));
+  fuente('Las fotos se bajaron de Microsoft Planetary Computer.');
+  fuente('Picos de otras crecidas: ', ...porFecha.filter(f => f.pico).flatMap((f, i) => [i ? ', ' : '', `${f.fecha.slice(0, 4)} según `, enlace(f.pico.quien, f.pico.enlace)]), '.');
+  fuente('Terreno: ', enlace('FABDEM V1-2', 'https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/readme.txt'),
+    ' (Hawker y otros, 2022, Universidad de Bristol), con licencia CC BY-NC-SA 4.0. La simulación deriva de ese modelo y se comparte con la misma licencia: se puede copiar y adaptar citando la fuente, sin fines comerciales.',
+    letraChica('FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.'));
+  fuente('Costanera y límite de Asunción: Municipalidad de Asunción, "Mapa en capas".');
+  fuente(`Informes y fotos de prensa: ${lista(capas.medios)}. Cada punto del mapa enlaza a su nota. Las fotos son de cada medio y se muestran desde su sitio.`);
+  fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
+    '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
+
+  $('abrir-info').addEventListener('click', () => {
+    $('info').showModal();
+    $('info').scrollTop = 0;
+  });
+  for (const [nombre, vista] of ZONAS) {
+    const boton = Object.assign(document.createElement('button'), { type: 'button', className: 'zona', textContent: nombre });
+    boton.addEventListener('click', () => {
+      $('info').close();
+      const destino = $('ver-3d').checked ? vista : { ...vista, ...PLANO };
+      quieto ? mapa.jumpTo(destino) : mapa.flyTo({ ...destino, duration: 1400 });
+    });
+    $('zonas').append(boton);
+  }
+  $('ver-lugares').addEventListener('change', e => mapa.setLayoutProperty('lugares', 'visibility', e.target.checked ? 'visible' : 'none'));
+  // El aviso inicial se muestra una vez por navegador.
+  if (!localStorage.getItem('aviso-leido')) {
+    $('bienvenida').showModal();
+    $('bienvenida').addEventListener('close', () => localStorage.setItem('aviso-leido', '1'), { once: true });
+  }
+}
+
+/* ---------- datos al día ---------- */
+
+// Una pestaña puede quedar abierta días enteros. Al volver a ella se pregunta si hay datos nuevos, como mucho cada cinco
+// minutos. Si los hay, o si cambió el día, la página se carga de nuevo: así "Hoy" no queda diciendo el dato de ayer.
+const CADA_CUANTO_PREGUNTAR = 5 * 60e3;
+let capasComoLlegaron = '', ultimaPregunta = Date.now();
+const diaDeLaCarga = hoyEnParaguay();
+
+async function ponerAlDia() {
+  if (document.visibilityState !== 'visible' || !capasComoLlegaron || Date.now() - ultimaPregunta < CADA_CUANTO_PREGUNTAR) return;
+  ultimaPregunta = Date.now();
+  try {
+    const respuesta = await fetch('datos/capas.json', SIN_DATO_VIEJO);
+    if (respuesta.ok && (await respuesta.text() !== capasComoLlegaron || hoyEnParaguay() !== diaDeLaCarga)) location.reload();
+  } catch (error) {
+    // Sin conexión: queda lo que había.
+  }
+}
+document.addEventListener('visibilitychange', ponerAlDia);
+addEventListener('pageshow', ponerAlDia);
+
+async function iniciar() {
+  avisarCarga('inicio', 'Cargando la simulación', HASTA_EL_SCRIPT);
+  const respuesta = await fetch('datos/capas.json', SIN_DATO_VIEJO);
+  if (!respuesta.ok) throw new Error(`capas.json: ${respuesta.status}`);
+  capasComoLlegaron = await respuesta.text();
+  capas = JSON.parse(capasComoLlegaron);
+  nivel = Number(location.hash.slice(1)) || capas.ultimo_dato.nivel;
+  prepararRegla();
+  prepararHoja();
+  prepararAsa();
+  // El tablero ya puede decir el nivel y dejar mover la regla: la simulación, que es lo que más pesa, llega después.
+  elegir(nivel);
+  dibujarEscala();
+  document.fonts.ready.then(dibujarEscala);   // el rótulo de la escala se mide con la letra ya cargada
+  await cargarSimulacion();
+  pintarSimulacion();
+  prepararMapa();
+}
+
+iniciar().catch(error => {
+  console.error(error);
+  cargas.clear();
+  reflejarCarga();   // el cartel se va: lo que pasó lo dice el tablero
+  $('contexto').textContent = 'No se pudo cargar la simulación. Recargá la página; si sigue igual, revisá tu conexión.';
+});
+</script>
+</body>
+</html>

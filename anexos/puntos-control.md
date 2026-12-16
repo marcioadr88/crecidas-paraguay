@@ -1,0 +1,214 @@
+# Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
+
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 38 puntos, 25 `mojado` y 13 `seco`. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+
+## Empezá por acá
+
+1. Abrí `datos/puntos_control.csv` y compará cada fila con el modelo: el punto debería estar bajo agua si `estado` es `mojado` y seco si es `seco`, con el río en `nivel_m`.
+2. Usá primero los puntos fuertes (sección 4): la avenida Stella Maris (se moja entre 6,82 y 7,20 m), las dos esquinas de Santa Ana de 2019 (34 Proyectadas mojada, 32 Proyectadas seca, a 144 m una de otra) y la Costanera seca con 7,88 m.
+3. Dejá los nueve puntos de 1983 para el final: son recuerdos o notas de archivo y el terreno cambió desde entonces.
+
+| Crecida | Puntos | Mojado | Seco | Lecturas usadas (DMH) |
+|---|---|---|---|---|
+| Diciembre 2026 | 14 | 8 | 6 | 5,87 a 7,10 m |
+| 2019 | 7 | 5 | 2 | 6,86 a 7,54 m |
+| 2015-16 | 6 | 2 | 4 | 7,61 y 7,88 m |
+| 2014 | 2 | 1 | 1 | 7,20 m |
+| 1983 | 9 | 9 | 0 | 9,01 m |
+| **Total** | **38** | **25** | **13** | |
+
+---
+
+## 1. Cómo se juntaron los puntos
+
+1. **Fuentes.** Partí de la tabla 3 de [`estudios-inundacion.md`](estudios-inundacion.md) y volví a abrir cada nota con puntos de calle. Después busqué notas del 5 al 15 de diciembre de 2026 (ABC Color, Última Hora, Hoy, RDN, SNT, Monumental, EFE, Municipalidad de Asunción) y de las crecidas de 2019, 2015-16, 2014, 1992 y 1983.
+2. **Qué entra.** Un punto entra solo si la fuente tiene fecha, dice que el agua llegó o no llegó a un lugar con nombre, y ese lugar se pudo ubicar en OpenStreetMap. La cita de cada fila está copiada de la fuente y fue comprobada contra la página guardada.
+3. **Ubicación.** Bajé de Overpass (`overpass.openstreetmap.fr`) las calles y los lugares con nombre de la zona, con fecha de datos 15-12-2026.
+   - Esquina: el nodo que comparten las dos calles.
+   - Tramo de calle: tres filas (los dos extremos y el punto medio, calculado sobre la calle).
+   - Lugar (club, edificio, plaza): el centro del polígono de OSM.
+4. **`incertidumbre_m`.** Es el radio dentro del cual está el lugar que describe la fuente: 30 a 50 m para una esquina, 60 a 200 m para un club o un edificio, 250 m para "parte de la avenida".
+5. **Lectura del hidrómetro.** Sale de la página de la DMH (`vermas_convencional.php?code=2000086218`), buscada por fecha. Todas las fechas tienen lectura. Si la nota trae otra cifra, la diferencia está en la sección 3.
+6. **`seco` no siempre es textual.** Cinco de los 13 puntos secos son refugios o lugares donde la fuente describe gente alojada o instalaciones sin agua; están marcados en las tablas como "seco (por refugio)" o "seco (por contraste)".
+
+---
+
+## 2. Puntos por crecida
+
+"Cómo se ubicó" da el elemento de OSM. Las citas completas y las coordenadas están en el CSV.
+
+### Diciembre 2026 (en curso)
+
+| id | Lugar | Fecha | Nivel (m) | Estado | ± m | Cómo se ubicó | Fuente |
+|---|---|---|---|---|---|---|---|
+| PC01 | Stella Maris esq. Díaz de Pefaur (extremo oeste del tramo cerrado) | 15-12-2026 | 7,10 | mojado | 100 | Nodo 1764172961, compartido por las dos calles | [ABC Color](https://www.abc.com.py/nacionales/2026/12/15/video-el-agua-cubre-la-avenida-stella-marys-y-llega-a-las-oficinas-de-gobierno/) |
+| PC02 | Stella Maris, punto medio del tramo | 15-12-2026 | 7,10 | mojado | 60 | Punto medio de los 505 m entre PC01 y PC03 | Misma nota |
+| PC03 | Stella Maris a la altura de Don Bosco (extremo este) | 15-12-2026 | 7,10 | mojado | 100 | Vértice de Stella Maris más cercano al inicio de "Don Juan Melchor Bosco" (vía 23146718), a 70 m; en OSM las dos calles no se tocan | Misma nota |
+| PC04 | Stella Maris frente a las Oficinas de Gobierno | 14-12-2026 | 6,82 | mojado | 150 | Mismo punto que PC02 | [Hoy](https://www.hoy.com.py/nacionales/2026/12/14/nuevas-oficinas-de-gobierno-afectadas-por-la-crecida-del-rio-paraguay) |
+| PC05 | Puerto de Asunción, explanada del muelle | 15-12-2026 | 7,10 | seco | 200 | Edificio "Centro Cultural del Puerto de Asunción" (vía 392785336); el muelle no está dibujado en OSM | [ABC Color](https://www.abc.com.py/nacionales/2026/12/15/ante-avance-de-las-aguas-puertos-ya-inicia-su-plan-de-contingencia-y-evacuaciones) |
+| PC06 | Centro Comunal Loma San Jerónimo | 15-12-2026 | 7,10 | seco (por refugio) | 30 | Vía 654310020 | [ABC Color](https://www.abc.com.py/nacionales/2026/12/15/video-el-agua-cubre-la-avenida-stella-marys-y-llega-a-las-oficinas-de-gobierno/) |
+| PC07 | Club Oriental, estadio (Chacarita) | 15-12-2026 | 7,10 | mojado | 60 | Cancha "Club Oriental" (vía 164815515) | [Monumental](https://www.monumental.com.py/noticias/futbol-a-lo-grande/clubes-de-la-chacarita-en-emergencia-por-la-severa-crecida-del-rio-paraguay) |
+| PC08 | Resistencia Sport Club, cancha (Chacarita) | 15-12-2026 | 7,10 | seco (por contraste) | 60 | Cancha "Resistencia Sport Club" (vía 164815285) | Misma nota |
+| PC09 | Club Deportivo de Puerto Sajonia, canchas y playa | 13-12-2026 | 6,63 | mojado | 150 | Predio "Club Deportivo Sajonia" (vía 259352004) | [Última Hora](https://www.ultimahora.com/video-rio-paraguay-llega-a-6-63-metros-e-inunda-viviendas-de-sajonia) |
+| PC10 | Playa de la Costanera | 13-12-2026 | 6,63 | mojado | 200 | Playa (vía 391398116) | [SNT](https://www.snt.com.py/noticia/la-crecida-del-rio-paraguay-borra-la-playa-de-la-costanera/) |
+| PC11 | Turista Róga, Costanera | 13-12-2026 | 6,63 | mojado | 80 | Edificio "Turista Roga" (vía 974845410) | Misma nota |
+| PC12 | Refugio del ex Autocine, Costanera Norte | 13-12-2026 | 6,63 | seco (por refugio) | 150 | **No está en OSM.** Coordenada de la planilla de refugios de la Municipalidad (REF-006, "ubicación correcta"), a 135 m de la Costanera José Asunción Flores | [ABC Color](https://www.abc.com.py/nacionales/2026/12/13/el-nino-en-asuncion-municipalidad-suma-93-refugios-y-reporta-casi-30000-desplazados) |
+| PC13 | Albergue del R. I. 14 (Tacumbú) | 11-12-2026 | 6,08 | seco (por refugio) | 300 | Edificio "Comandancia 1a DI" (vía 461447741); la planilla municipal (REF-014) lo pone a 300 m | [Municipalidad](https://www.asuncion.gov.py/intendencia/intendenta-recorre-zonas-afectadas-por-la-crecida-y-da-seguimiento-a-la-asistencia-a-las-familias) |
+| PC14 | Refugio del predio ex COPACO, junto al Jardín Botánico | 10-12-2026 | 5,87 | seco (por refugio) | 250 | **No está en OSM.** Coordenada de la planilla municipal (REF-005); la Escuela Fray Bartolomé de las Casas de OSM queda a 208 m | [EFE](https://efe.com/medio-ambiente/2026-12-10/crecidas-rio-paraguay-incertidumbre-precariedad) |
+
+### 2019
+
+| id | Lugar | Fecha | Nivel (m) | Estado | ± m | Cómo se ubicó | Fuente |
+|---|---|---|---|---|---|---|---|
+| PC15 | 34 Proyectadas esq. Antequera (Santa Ana) | 01-06-2019 | 7,53 | mojado | 30 | Nodo 1443141235 | [Última Hora](https://www.ultimahora.com/continua-subida-del-rio-paraguay-trae-nuevo-fantasmas-1983-n2823054) |
+| PC16 | 32 Proyectadas esq. Antequera (Santa Ana) | 01-06-2019 | 7,53 | seco | 30 | Nodo 1443140805 | Misma nota |
+| PC17 | Bartolomé Coronel esq. Tte. Kanonnikoff, ex De la Residenta (Varadero) | 01-06-2019 | 7,53 | seco | 40 | Nodo 250037955 | Misma nota |
+| PC18 | Stella Maris, punto medio del tramo | 01-06-2019 | 7,53 | mojado | 250 | Mismo punto que PC02 | Misma nota |
+| PC19 | Club Deportivo de Puerto Sajonia, portones | 26-05-2019 | 7,54 | mojado | 100 | Vértice de "Capitán José Bozzano" (vía 28273092) más cercano al predio del club | [ADN Digital](https://www.adndigital.com.py/asuncion-al-borde-del-desastre-y-en-pilar-el-rio-sigue-avanzando/) |
+| PC20 | Escuela Caacupemí de Fe y Alegría (Bañado Norte) | 15-04-2019 | 6,95 | mojado | 40 | Edificio de la escuela (vía 916814106) | [El País](https://elpais.com/internacional/2019/04/15/america/1555353336_925522.html) |
+| PC21 | Stella Maris, punto medio del tramo | 16-06-2019 | 6,86 | mojado | 250 | Mismo punto que PC02 | [Última Hora](https://www.ultimahora.com/mopc-contratista-del-metrobus-elevara-la-avda-stella-maris-n2826121) |
+
+### 2015-16
+
+| id | Lugar | Fecha | Nivel (m) | Estado | ± m | Cómo se ubicó | Fuente |
+|---|---|---|---|---|---|---|---|
+| PC22 | Club Deportivo de Puerto Sajonia | 22-12-2015 | 7,61 | mojado | 150 | Predio del club (vía 259352004) | [Última Hora](https://www.ultimahora.com/la-crecida-del-rio-alcanza-761-m-asuncion-la-peor-riada-2000-n954058) |
+| PC23 | Costanera José Asunción Flores, extremo oeste (Colón) | 30-12-2015 | 7,88 | seco | 50 | Nodo 5053744036 | [ABC Color](https://www.abc.com.py/edicion-impresa/locales/las-aguas-amenazan-con-inundar-el-puerto-y-la-costanera-de-asuncion-1440512.html) |
+| PC24 | Costanera, punto medio del tramo Colón - Gral. Santos | 30-12-2015 | 7,88 | seco | 50 | Vértice de la calzada a mitad de camino (1,4 km de cada extremo) | Misma nota |
+| PC25 | Costanera, extremo este (Av. Gral. Santos) | 30-12-2015 | 7,88 | seco | 50 | Vértice donde la Costanera se une con Av. Gral. Máximo Santos | Misma nota |
+| PC26 | Puerto de Asunción | 30-12-2015 | 7,88 | seco | 200 | Mismo edificio que PC05 | Misma nota |
+| PC27 | Playa de la Costanera | 30-12-2015 | 7,88 | mojado | 200 | Playa (vía 391398116) | Misma nota |
+
+### 2014
+
+| id | Lugar | Fecha | Nivel (m) | Estado | ± m | Cómo se ubicó | Fuente |
+|---|---|---|---|---|---|---|---|
+| PC28 | Stella Maris, punto medio del tramo | 02-07-2014 | 7,20 | mojado | 250 | Mismo punto que PC02 | [AFP en BioBioChile](https://www.biobiochile.cl/noticias/2014/07/02/16-mil-familias-de-paraguay-fueron-evacuadas-por-crecida-de-rio-que-inundo-calles-de-asuncion.shtml) |
+| PC29 | Av. Colón cerca del puerto (esq. El Paraguayo Independiente) | 02-07-2014 | 7,20 | seco | 100 | Nodo 5053744036 | Misma nota |
+
+### 1983 (récord, 9,01 m)
+
+Todas las filas llevan la fecha y la lectura del pico (29-05-1983). Ninguna fuente dice qué día se vio el agua en cada lugar.
+
+| id | Lugar | Estado | ± m | Cómo se ubicó | Tipo de fuente | Fuente |
+|---|---|---|---|---|---|---|
+| PC30 | Colón esq. El Paraguayo Independiente | mojado | 30 | Nodo 5053744036 | Archivo del diario | [ABC Color, 22-10-2026](https://www.abc.com.py/nacionales/2026/10/22/video-asi-fue-la-historica-crecida-de-1983/) |
+| PC31 | Palacio de López, fachada hacia el río | mojado | 80 | Edificio (vía 957263953) | Archivo del diario | Misma nota |
+| PC32 | Aduana del Puerto | mojado | 100 | Edificio "Dirección Nacional de Aduanas - Potestad Aduanera" (vía 459250631) | Archivo del diario | Misma nota |
+| PC33 | Plaza Isabel la Católica ("plazoleta frente al Puerto") | mojado | 60 | Plaza (vía 391398110) | Recuerdo de un meteorólogo | [RDN, 15-12-2026](https://www.rdn.com.py/2026/12/15/la-crecida-del-rio-paraguay-y-la-inundacion-de-1983) |
+| PC34 | Presidente Franco esq. Colón | mojado | 50 | Nodo compartido por "Cristobal Colón" y "Presidente Manuel Franco" | Recuerdo de vecinos | [Última Hora, 1-06-2019](https://www.ultimahora.com/continua-subida-del-rio-paraguay-trae-nuevo-fantasmas-1983-n2823054) |
+| PC35 | 32 Proyectadas esq. Antequera (Santa Ana) | mojado | 40 | Nodo 1443140805 | Recuerdo de vecinos | Misma nota |
+| PC36 | Bartolomé Coronel esq. Tte. Kanonnikoff, ex De la Residenta (Varadero) | mojado | 40 | Nodo 250037955 | Recuerdo de vecinos | Misma nota |
+| PC37 | Club Deportivo de Puerto Sajonia, cancha | mojado | 150 | Predio del club (vía 259352004) | Recuerdo de un historiador | [MSPBS](https://www.mspbs.gov.py/dependencias/portal/adjunto/ae9496-GrandesInundacionesenelParaguay.pdf) |
+| PC38 | Club Mbiguá, punta del Banco San Miguel | mojado | 150 | Centro deportivo **sin nombre** en OSM (vía 278153253), al final del "Camino Club Mbigua" | Nota que cita archivos de prensa | [El Parámetro, 15-12-2026](https://elparametro.com/a-43-anos-de-su-mayor-crecida-el-rio-paraguay-vuelve-a-inundar-asuncion) |
+
+---
+
+## 3. Lectura de la DMH contra la cifra de la nota
+
+| Punto | Fecha | DMH | La nota dice | Diferencia |
+|---|---|---|---|---|
+| PC14 | 10-12-2026 | 5,87 | EFE: "5,82 metros" | 5 cm |
+| PC15 a PC18 | 01-06-2019 | 7,53 | Última Hora: "7,54" (la DMH dio 7,54 el 26-05 y 7,56 el 27-05) | 1 cm |
+| PC10 y PC11 | 13-12-2026 | 6,63 | SNT: "amaneció en torno a los 6,38" y luego 6,63 (6,38 es la lectura del 12-12) | Ninguna con la lectura del día |
+| Los demás | | | Coinciden o la nota no da cifra (PC07, PC08, PC20, PC21) | 0 |
+
+Otras cifras de prensa que no coinciden con la DMH, en notas que no dieron puntos:
+
+- ABC Color del 5-12-2026 (Club Sajonia) da 4,75 m; la DMH tiene 4,75 el 4-12 y 4,94 el 5-12.
+- ABC Color del 10-12-2026 da 5,73 m; la DMH tiene 5,73 el 9-12 y 5,87 el 10-12.
+- ABC Color del 23-12-2015 da 7,60 m; la DMH tiene 7,68 ese día.
+- Última Hora del 26-12-2015 da 7,82 m "ayer por la tarde"; la DMH tiene 7,80 el 25-12.
+- El presidente de la ANNP dijo el 15-12-2026 que en 2019 el río llegó a 7,80 m; la lectura más alta de 2019 que vi en la DMH es 7,58 m (29-05-2019).
+- La tesis de Pereira pone 7,88 m el 29-12-2015; la DMH tiene 7,86 ese día y 7,88 el 30 y el 31.
+
+---
+
+## 4. Qué puntos son fuertes y cuáles débiles
+
+**Fuertes (fecha del día, lugar exacto, afirmación directa):**
+
+1. PC02 y PC04, Stella Maris frente a las Oficinas de Gobierno: mojada con 6,82 y 7,10 m. PC21 y PC28 dicen lo mismo en 2019 (6,86) y 2014 (7,20).
+2. PC15 y PC16, Santa Ana: el agua cruzaba 34 Proyectadas y le faltaba una cuadra y media para 32 Proyectadas, con 7,53 m. Las dos esquinas están a 144 m.
+3. PC23 a PC25, Costanera José Asunción Flores: seca con 7,88 m. Sirve para ver si el modelo de elevación tiene el relleno.
+4. PC09 y PC22, Club Deportivo Sajonia: mojado con 6,63 m (2026) y con 7,61 m (2015).
+5. PC29 y PC30, la misma esquina de Colón: seca con 7,20 m (2014) y mojada con 9,01 m (1983).
+
+**Débiles, en orden de más a menos débil:**
+
+1. **Recuerdos de 1983 (PC33 a PC37).** Son relatos hechos 36 a 43 años después. Tres fuentes no coinciden sobre hasta dónde subió el agua por Colón: El Paraguayo Independiente (archivo de ABC), Presidente Franco (vecinos, una cuadra más arriba) y Palma (AFP, dos cuadras más arriba, sin esquina; quedó afuera).
+2. **PC38, Club Mbiguá.** El polígono de OSM no tiene nombre; lo identifiqué por estar al final del camino que lleva el nombre del club.
+3. **PC12 y PC14, refugios ubicados con la coordenada de la Municipalidad.** No están en OSM. Además "seco" sale de que hay familias alojadas, no de una frase.
+4. **PC08, Resistencia Sport Club.** La nota dice que está "ligeramente más elevado" y que sus daños son del temporal; no dice "no se inundó".
+5. **PC19, portones del Club Sajonia.** La nota del 27-05-2019 dice "hace unos días"; puse la fecha del 26-05. Entre el 19 y el 27 de mayo la DMH marcó de 7,25 a 7,56 m.
+6. **PC20, Escuela Caacupemí.** La fecha es la de publicación (15-04-2019); la nota no dice qué día fue el periodista.
+7. **PC21, Stella Maris "inundada de cloaca".** El agua era del arroyo Jaén y de cloaca retenidos por el río, no agua del río a la vista.
+8. **PC01 y PC03, extremos del tramo cerrado de Stella Maris.** La Municipalidad cerró el tránsito entre esas dos esquinas; el cierre puede empezar antes de donde empieza el agua. En 2019 el MOPC dijo que lo que se inunda es "el medio".
+9. **PC05 y PC26, Puerto.** El muelle no está en OSM; el punto es el edificio de entrada, a unos 40 m de la plaza.
+10. **PC22, Club Sajonia en 2015.** El 40 % estaba inundado y el resto se mantenía seco con motobombas, aunque el presidente del club dijo que estaban "1,70 metros por debajo del nivel del río" ([ABC Color, 23-12-2015](https://www.abc.com.py/nacionales/el-cdps-a-30-cm-del-cierre-1438553.html)).
+
+**Dos advertencias que valen para varios puntos:**
+
+- PC02 (mojado) y PC06 (seco) están a unos 40 m: caen en píxeles de 30 m vecinos.
+- El terreno de 1983 no es el de hoy: la Costanera, sus rellenos y la zona del puerto se construyeron después.
+
+---
+
+## 5. Lo que encontré de paso
+
+- **La Municipalidad publica una planilla de 95 refugios con coordenadas** en `https://emergencia.asuncion.gov.py/api/refugios` (CSV). Trae familias por día del 11 al 15-12-2026 y notas como "posiblemente afectada por la inundación" (Plaza 37, Parroquia Cristo Solidario) o "podría inundarse" (Seccional 45). Solo usé dos coordenadas (PC12 y PC14).
+- **OSM tiene polígonos de crecidas pasadas** dibujados por colaboradores: "Sajonia area pantanosa crecida 2015-2016", "Botanico area pantano -- crecida 2015-2016", "jukyty area pantanosa crecida 2015-2016" y "Botanico Norte area pantanosa crecida 2019". No los usé: no dicen con qué imagen ni con qué nivel se trazaron.
+- **Cotas dichas por responsables:** muelle del Puerto de Asunción a 8,50 m del hidrómetro (ANNP, 15-12-2026); la avenida Stella Maris debía elevarse a cota 64,5 (MOPC, 16-06-2019); el dique de la pileta de lixiviados de Cateura a 10 m del hidrómetro, subido después a 11 m (Empo, [2015](https://www.hoy.com.py/nacionales/ambientalistas-alertan-sobre-cateura-seam-dice-que-no-hay-peligro-de-catstr) y [2018](https://www.hoy.com.py/nacionales/aclaran-que-rio-debe-llegar-a-los-11-metros-para-que-haya-peligro-en-cateur)).
+
+---
+
+## 6. No verificado
+
+Cada ítem tiene fuente con fecha pero le falta algo para entrar al CSV.
+
+**Diciembre 2026**
+
+- **Bañado Tacumbú, "avenida principal" cubierta** (Última Hora, 11-12-2026, 6,08 m): la nota no nombra la avenida.
+- **Club 3 de Febrero de Ricardo Brugada, cancha bajo agua** (Monumental, 15-12-2026): el club no está en OSM.
+- **Ex terminal portuaria de Sajonia, "ya está inundada"** y **puesto 5 del puerto clausurado** (ABC Color, 15-12-2026): no los encontré en OSM.
+- **Sector Yukyty en Cerro Guy** (ABC Color, 5 y 10-12-2026): la nota da la lectura de Itá Enramada (5,13 m), no la de Asunción, y no nombra calles.
+- **Barrio Caacupemí de Mariano Roque Alonso, cerca del puerto Fénix** (La Nación, 5-12-2026): la nota atribuye el agua al "último temporal"; el puerto Fénix no está en OSM.
+- **Club Sajonia, parrillas y estacionamiento cerrados** (ABC Color, 5-12-2026): el cierre fue "preventivo"; no dice que hubiera agua.
+- **Iglesia de San Felipe (Chacarita) "a punto de ser alcanzada"** (Última Hora, 13-12-2026): la iglesia no tiene nombre en la nota.
+- **Refugios de la planilla municipal sin fecha de ocupación:** Plaza 37, Parroquia Cristo Solidario, Seccional 45 y Parque Lineal. No están en OSM con ese nombre.
+- **Costanera Sur, barrio San Francisco, Zeballos Cué, Tablada, Puerto Botánico, Banco San Miguel, Lambaré:** las notas de diciembre de 2026 solo los listan como zonas afectadas, sin un lugar con nombre. No encontré ninguna que diga que la Costanera Norte o la Sur estén secas o alcanzadas.
+- **Albergue de Costanera y General Santos** (La Nación, 5-12-2026): lo vi citado en un informe de Desastres Anunciados; no abrí la nota.
+
+**2019**
+
+- **Villa Cangrejo (Sajonia), inundada al ceder un muro vecinal** (Hoy, 14-04-2019, 6,92 m): no está en OSM ni en Nominatim.
+- **Refugio de la zona Azteca de Puerto Botánico, "a 2 metros del agua"** (Municipalidad, 7-06-2019, 7,30 m): no lo encontré en OSM.
+- **Refugios alcanzados por el agua con 7,20 m:** La Piedad, Maracana'i, CAPASA, Arenera, San Blas y Yukyty (Municipalidad, 17-05-2019): los nombres coinciden con varios lugares de OSM o con ninguno.
+- **"Un conocido club del barrio" Sajonia bajo agua** (NPY, 10-04-2019, 6,75 m): la nota no lo nombra.
+
+**2015-16**
+
+- **Acceso al Club Sajonia sobre Tte. Bozzano** (Última Hora, 22-12-2015): la nota describe bolsas de arena en el acceso, no dice si el agua cubría la calle. En OSM la calle se llama "Capitán José Bozzano".
+- **Av. Juan Domingo Perón, "a medio metro" del río en Itá Enramada** (ABC Color, 30-12-2015): en OSM la avenida recorre más de 2 km dentro del barrio y la nota no dice en qué tramo.
+- **Av. Artigas, "a solo un metro" del río** (misma nota): la nota no dice en qué tramo de la avenida.
+- **Pileta de lixiviados de Cateura, sin afectación con 7,88 m** (Hoy, 1-02-2018): la pileta no está dibujada en OSM, solo el relleno.
+
+**2014**
+
+- **Club Mbiguá** (ABC Color, 3-07-2014, 7,24 m): es una galería de fotos sin texto; el título dice "afecta".
+- **Av. San Estanislao y Pasillo San Agustín, camino al Mbiguá** (ABC Color, 2-06-2014, 5,42 m): el pasillo no está en OSM.
+- **Escuelas Santa Cruz, Caacupemí y San Cayetano de Fe y Alegría** (UNICEF, 2014): la página dio error 403.
+
+**1992 y antes**
+
+- **1992 (8,55 m):** no encontré ninguna calle ni lugar alcanzado.
+- **Calle Palma en 1983** (AFP, 2014 y 2015): sin esquina.
+- **Calle Garibaldi y "las inmediaciones de La Recova" en 1983** (El Parámetro, 15-12-2026): La Recova no está en OSM como lugar y la nota no da esquina.
+- **Banco San Miguel cubierto por completo en 1983** (MGAS del MOPC): no volví a abrir el PDF.
+- **Calle Montevideo en 1909** (MSPBS): no hay lectura del hidrómetro para esa crecida.
+
+**Fuentes de la tabla 3 que no volví a abrir** porque no traen lugares con nombre: boletín de la DMH de junio de 2019, tesis de Pereira, Boletín n.º 8 de la Municipalidad (2019) y el MGAS.
+
+---
+
+**Próximo paso (2 minutos):** corré el modelo con 7,10 m y mirá PC02 (Stella Maris, tiene que dar agua) y PC12 (ex Autocine, tiene que dar seco). Si falla alguno de los dos, el problema es la elevación de la zona del puerto o el relleno de la Costanera.

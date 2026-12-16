@@ -1,0 +1,230 @@
+Salidas de pruebas/medir_carga.py del 16-12-2026 (pedidos 24 y 25). Qué es cada versión y qué se concluyó: anexos/carga.md.
+Las versiones que no son "actual" son prototipos para decidir (pruebas/variantes_de_carga.py): no están en el visor.
+"kB" son 1024 bytes. Los tiempos son medianas de 3 visitas, en segundos.
+
+Hay cinco corridas, de la más nueva a la más vieja:
+  P25. La página final del pedido 25, con la simulación en WebP sin pérdida: en 2D con "--republicar" y en 3D.
+       Con el PNG eran 11,7 s y 1603 kB en 2D, y 15,8 s y 2402 kB en 3D.
+  A. La página final (simulación con huella en el nombre) y los prototipos armados sobre ella, con 4G lento.
+     La segunda visita es "tras publicar": antes de ella se les cambió la fecha a todos los archivos, sin tocar su
+     contenido, que es lo que hace GitHub Pages en cada publicación.
+  B. La página final y el prototipo "todo", con 4G lento y una segunda visita común (nada cambió en el servidor).
+  C. La página de la mañana (antes de la huella) y dos prototipos con huella, "tras publicar". Es el antes y el después
+     del arreglo: 6,2 s y 794 kB contra 1,9 s y 34 kB.
+  D. La página de la mañana y sus prototipos, con 4G lento y 3G lento, y la página de la mañana en 3D.
+     De acá salen las cifras de 3G lento del anexo. En la primera de estas corridas la "suma de control" era la suma
+     simple de `indices` (98811808826); después es la misma cuenta que usa carga.py (105563119).
+
+======================================================================================================================
+P25. $ ./correr.sh medir_carga.py --veces 3 --red 4g --republicar
+
+390 × 664 a densidad 3, con toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   visor            primera visita: pintura 1.6 · tablero 3.2 · agua 10.0 · completo 10.4 s · completo en cada visita [10.5, 10.4, 10.3]
+                    baja 1374 kB (visor 564, mapa base 435, biblioteca 288, letras 86) · 9 conexiones · suma de control 105563119
+   visor            segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 1.6 · completo 1.9 s · completo en cada visita [1.9, 1.9, 1.9]
+                    baja 35 kB (visor 35) · 1 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   visor                                 1.6       3.2      10.0      10.4      1374   |    1.9       35
+
+sin errores de JavaScript
+
+======================================================================================================================
+P25. $ ./correr.sh medir_carga.py --veces 3 --red 4g --3d
+
+390 × 664 a densidad 3, sin toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   visor            primera visita: pintura 1.6 · tablero 3.2 · agua 10.5 · completo 14.9 s · completo en cada visita [14.9, 15.1, 14.8]
+                    baja 2168 kB (relieve 626, mapa base 604, visor 564, biblioteca 289, letras 83) · 15 conexiones · suma de control 105563119
+   visor            segunda visita: pintura 0.6 · tablero 0.8 · agua 1.6 · completo 2.1 s · completo en cada visita [2.1, 2.1, 2.1]
+                    baja 4 kB (mapa base 2, relieve 2, visor 1) · 3 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   visor                                 1.6       3.2      10.5      14.9      2168   |    2.1        4
+
+sin errores de JavaScript
+
+======================================================================================================================
+A. $ ./correr.sh medir_carga.py --veces 3 --red 4g --republicar <v>/actual:actual <v>/webp:webp <v>/paralelo:paralelo \
+       <v>/paralelo-webp:paralelo-webp <v>/todo:todo
+
+390 × 664 a densidad 3, con toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   actual           primera visita: pintura 1.6 · tablero 3.2 · agua 11.3 · completo 11.7 s · completo en cada visita [11.7, 11.6, 11.9]
+                    baja 1603 kB (visor 794, mapa base 435, biblioteca 288, letras 84) · 9 conexiones · suma de control 105563119
+   actual           segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 1.5 · completo 1.8 s · completo en cada visita [1.8, 1.9, 1.8]
+                    baja 34 kB (visor 34) · 1 conexiones · suma de control 105563119
+   webp             primera visita: pintura 1.6 · tablero 3.2 · agua 10.1 · completo 10.4 s · completo en cada visita [10.5, 10.3, 10.4]
+                    baja 1373 kB (visor 564, mapa base 435, biblioteca 289, letras 85) · 9 conexiones · suma de control 105563119
+   webp             segunda, tras publicar: pintura 0.6 · tablero 0.8 · agua 1.5 · completo 1.9 s · completo en cada visita [1.9, 1.9, 1.9]
+                    baja 34 kB (visor 34) · 1 conexiones · suma de control 105563119
+   paralelo         primera visita: pintura 1.6 · tablero 1.9 · agua 9.2 · completo 9.2 s · completo en cada visita [9.2, 9.2, 9.3]
+                    baja 1604 kB (visor 795, mapa base 435, biblioteca 289, letras 85) · 10 conexiones · suma de control 105563119
+   paralelo         segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 1.2 · completo 1.5 s · completo en cada visita [1.5, 1.5, 1.5]
+                    baja 35 kB (visor 35) · 1 conexiones · suma de control 105563119
+   paralelo-webp    primera visita: pintura 1.6 · tablero 1.9 · agua 7.0 · completo 8.2 s · completo en cada visita [8.2, 8.2, 8.1]
+                    baja 1375 kB (visor 565, mapa base 435, biblioteca 289, letras 86) · 10 conexiones · suma de control 105563119
+   paralelo-webp    segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 1.3 · completo 1.5 s · completo en cada visita [1.5, 1.5, 1.5]
+                    baja 35 kB (visor 35) · 1 conexiones · suma de control 105563119
+   todo             primera visita: pintura 0.9 · tablero 1.4 · agua 6.1 · completo 7.7 s · completo en cada visita [7.7, 7.6, 7.7]
+                    baja 1343 kB (visor 908, mapa base 435) · 7 conexiones · suma de control 105563119
+   todo             segunda, tras publicar: pintura 0.9 · tablero 1.3 · agua 2.8 · completo 3.1 s · completo en cada visita [3.1, 3.1, 3.1]
+                    baja 378 kB (visor 378) · 6 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual                                1.6       3.2      11.3      11.7      1603   |    1.8       34
+   webp                                  1.6       3.2      10.1      10.4      1373   |    1.9       34
+   paralelo                              1.6       1.9       9.2       9.2      1604   |    1.5       35
+   paralelo-webp                         1.6       1.9       7.0       8.2      1375   |    1.5       35
+   todo                                  0.9       1.4       6.1       7.7      1343   |    3.1      378
+
+sin errores de JavaScript
+
+======================================================================================================================
+B. $ ./correr.sh medir_carga.py --veces 3 --red 4g <v>/actual:actual <v>/todo:todo
+
+390 × 664 a densidad 3, con toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   actual           primera visita: pintura 1.6 · tablero 3.3 · agua 11.5 · completo 11.8 s · completo en cada visita [12.0, 11.6, 11.8]
+                    baja 1602 kB (visor 794, mapa base 435, biblioteca 289, letras 84) · 9 conexiones · suma de control 105563119
+   actual           segunda visita: pintura 0.6 · tablero 0.8 · agua 1.5 · completo 1.8 s · completo en cada visita [1.8, 1.8, 2.0]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 105563119
+   todo             primera visita: pintura 0.9 · tablero 1.4 · agua 6.2 · completo 7.9 s · completo en cada visita [7.9, 12.2, 7.8]
+                    baja 1343 kB (visor 908, mapa base 435) · 7 conexiones · suma de control 105563119
+   todo             segunda visita: pintura 0.7 · tablero 1.3 · agua 1.8 · completo 2.2 s · completo en cada visita [2.2, 2.2, 2.4]
+                    baja 2 kB (visor 2) · 6 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual                                1.6       3.3      11.5      11.8      1602   |    1.8        1
+   todo                                  0.9       1.4       6.2       7.9      1343   |    2.2        2
+
+sin errores de JavaScript
+
+======================================================================================================================
+C. $ ./correr.sh medir_carga.py --veces 3 --red 4g --republicar <v>/actual:actual <v>/huella:huella <v>/todo:todo <v>/todo-huella:todo-huella
+   ("actual" y "todo" son de la mañana, sin huella. "huella" y "todo-huella" son los mismos con la simulación nombrada por su contenido.)
+
+390 × 664 a densidad 3, con toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   actual           primera visita: pintura 1.6 · tablero 3.2 · agua 11.2 · completo 11.5 s · completo en cada visita [11.6, 11.5, 11.5]
+                    baja 1604 kB (visor 794, mapa base 435, biblioteca 288, letras 86) · 9 conexiones · suma de control 105563119
+   actual           segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 5.8 · completo 6.2 s · completo en cada visita [6.2, 6.1, 6.2]
+                    baja 794 kB (visor 794) · 1 conexiones · suma de control 105563119
+   huella           primera visita: pintura 1.6 · tablero 3.1 · agua 11.1 · completo 11.4 s · completo en cada visita [11.4, 11.5, 11.4]
+                    baja 1606 kB (visor 794, mapa base 435, biblioteca 288, letras 88) · 9 conexiones · suma de control 105563119
+   huella           segunda, tras publicar: pintura 0.6 · tablero 0.9 · agua 1.5 · completo 1.9 s · completo en cada visita [1.9, 1.9, 1.9]
+                    baja 34 kB (visor 34) · 1 conexiones · suma de control 105563119
+   todo             primera visita: pintura 0.9 · tablero 1.6 · agua 6.1 · completo 7.7 s · completo en cada visita [7.7, 7.7, 7.7]
+                    baja 1343 kB (visor 907, mapa base 435) · 7 conexiones · suma de control 105563119
+   todo             segunda, tras publicar: pintura 0.9 · tablero 1.6 · agua 5.5 · completo 5.5 s · completo en cada visita [5.5, 5.5, 5.5]
+                    baja 907 kB (visor 907) · 6 conexiones · suma de control 105563119
+   todo-huella      primera visita: pintura 0.9 · tablero 1.3 · agua 6.2 · completo 7.6 s · completo en cada visita [7.6, 7.6, 7.7]
+                    baja 1343 kB (visor 907, mapa base 435) · 7 conexiones · suma de control 105563119
+   todo-huella      segunda, tras publicar: pintura 0.9 · tablero 1.4 · agua 2.8 · completo 3.2 s · completo en cada visita [3.2, 3.2, 3.2]
+                    baja 378 kB (visor 378) · 6 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual                                1.6       3.2      11.2      11.5      1604   |    6.2      794
+   huella                                1.6       3.1      11.1      11.4      1606   |    1.9       34
+   todo                                  0.9       1.6       6.1       7.7      1343   |    5.5      907
+   todo-huella                           0.9       1.3       6.2       7.6      1343   |    3.2      378
+
+sin errores de JavaScript
+
+======================================================================================================================
+D. $ ./correr.sh medir_carga.py --veces 3 --red 4g,3g <v>/actual:actual <v>/webp:webp <v>/paralelo:paralelo \
+       <v>/escalonado:escalonado <v>/paralelo-webp:paralelo-webp <v>/todo:todo
+
+390 × 664 a densidad 3, con toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   actual           primera visita: pintura 1.7 · tablero 3.2 · agua 11.2 · completo 11.5 s · completo en cada visita [11.6, 11.5, 11.5]
+                    baja 1603 kB (visor 794, mapa base 435, biblioteca 288, letras 85) · 9 conexiones · suma de control 98811808826
+   actual           segunda visita: pintura 0.6 · tablero 0.9 · agua 1.8 · completo 2.2 s · completo en cada visita [2.3, 2.2, 2.0]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 98811808826
+   webp             primera visita: pintura 1.6 · tablero 3.1 · agua 10.0 · completo 10.3 s · completo en cada visita [10.2, 10.4, 10.3]
+                    baja 1373 kB (visor 564, mapa base 435, biblioteca 289, letras 85) · 9 conexiones · suma de control 98811808826
+   webp             segunda visita: pintura 0.6 · tablero 0.8 · agua 1.7 · completo 2.0 s · completo en cada visita [2.0, 2.1, 2.0]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 98811808826
+   paralelo         primera visita: pintura 1.6 · tablero 2.1 · agua 9.2 · completo 9.3 s · completo en cada visita [9.3, 9.3, 9.3]
+                    baja 1607 kB (visor 795, mapa base 435, biblioteca 289, letras 90) · 10 conexiones · suma de control 98811808826
+   paralelo         segunda visita: pintura 0.6 · tablero 1.0 · agua 1.3 · completo 1.7 s · completo en cada visita [1.8, 1.7, 1.7]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   escalonado       primera visita: pintura 1.6 · tablero 1.9 · agua 9.4 · completo 9.4 s · completo en cada visita [9.3, 9.7, 9.4]
+                    baja 1602 kB (visor 795, mapa base 435, biblioteca 289, letras 87) · 10 conexiones · suma de control 98811808826
+   escalonado       segunda visita: pintura 0.6 · tablero 0.9 · agua 1.3 · completo 1.5 s · completo en cada visita [1.4, 1.5, 1.5]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   paralelo-webp    primera visita: pintura 1.6 · tablero 2.1 · agua 6.9 · completo 8.1 s · completo en cada visita [8.1, 8.1, 8.1]
+                    baja 1374 kB (visor 564, mapa base 435, biblioteca 289, letras 89) · 10 conexiones · suma de control 98811808826
+   paralelo-webp    segunda visita: pintura 0.6 · tablero 1.0 · agua 1.3 · completo 1.7 s · completo en cada visita [1.7, 1.7, 1.7]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   todo             primera visita: pintura 0.9 · tablero 1.6 · agua 6.1 · completo 7.7 s · completo en cada visita [7.7, 7.6, 7.7]
+                    baja 1343 kB (visor 907, mapa base 435) · 7 conexiones · suma de control 98811808826
+   todo             segunda visita: pintura 0.7 · tablero 1.2 · agua 1.5 · completo 1.8 s · completo en cada visita [1.8, 2.1, 1.8]
+                    baja 2 kB (visor 2) · 6 conexiones · suma de control 98811808826
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual                                1.7       3.2      11.2      11.5      1603   |    2.2        1
+   webp                                  1.6       3.1      10.0      10.3      1373   |    2.0        1
+   paralelo                              1.6       2.1       9.2       9.3      1607   |    1.7        1
+   escalonado                            1.6       1.9       9.4       9.4      1602   |    1.5        1
+   paralelo-webp                         1.6       2.1       6.9       8.1      1374   |    1.7        1
+   todo                                  0.9       1.6       6.1       7.7      1343   |    1.8        2
+
+sin errores de JavaScript
+== 3G lento: ida y vuelta de 400 ms, baja a 50 kB/s, sube a 50 kB/s
+   actual           primera visita: pintura 3.7 · tablero 11.1 · agua 39.1 · completo 39.7 s · completo en cada visita [39.7, 39.7, 39.7]
+                    baja 1607 kB (visor 794, mapa base 435, biblioteca 289, letras 89) · 9 conexiones · suma de control 98811808826
+   actual           segunda visita: pintura 1.3 · tablero 1.8 · agua 3.0 · completo 3.4 s · completo en cada visita [3.5, 3.4, 3.4]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 98811808826
+   webp             primera visita: pintura 3.6 · tablero 11.1 · agua 34.3 · completo 34.9 s · completo en cada visita [34.9, 35.1, 34.9]
+                    baja 1376 kB (visor 564, mapa base 435, biblioteca 289, letras 89) · 9 conexiones · suma de control 98811808826
+   webp             segunda visita: pintura 1.4 · tablero 1.8 · agua 3.0 · completo 3.4 s · completo en cada visita [3.5, 3.4, 3.4]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 98811808826
+   paralelo         primera visita: pintura 3.7 · tablero 4.8 · agua 35.2 · completo 35.4 s · completo en cada visita [35.3, 35.4, 35.4]
+                    baja 1607 kB (visor 795, mapa base 435, biblioteca 289, letras 90) · 10 conexiones · suma de control 98811808826
+   paralelo         segunda visita: pintura 1.4 · tablero 2.3 · agua 2.6 · completo 3.1 s · completo en cada visita [3.1, 3.2, 3.1]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   escalonado       primera visita: pintura 3.7 · tablero 4.3 · agua 35.9 · completo 35.9 s · completo en cada visita [35.6, 35.9, 36.0]
+                    baja 1607 kB (visor 795, mapa base 435, biblioteca 288, letras 89) · 10 conexiones · suma de control 98811808826
+   escalonado       segunda visita: pintura 1.3 · tablero 1.9 · agua 2.4 · completo 2.6 s · completo en cada visita [2.6, 2.5, 2.6]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   paralelo-webp    primera visita: pintura 3.7 · tablero 4.8 · agua 25.8 · completo 30.6 s · completo en cada visita [30.6, 30.6, 30.6]
+                    baja 1378 kB (visor 564, mapa base 435, biblioteca 289, letras 90) · 10 conexiones · suma de control 98811808826
+   paralelo-webp    segunda visita: pintura 1.4 · tablero 2.3 · agua 2.6 · completo 3.1 s · completo en cada visita [3.1, 3.1, 3.1]
+                    baja 1 kB (visor 1) · 2 conexiones · suma de control 98811808826
+   todo             primera visita: pintura 2.5 · tablero 5.1 · agua 24.3 · completo 29.4 s · completo en cada visita [29.4, 29.4, 29.4]
+                    baja 1343 kB (visor 907, mapa base 435) · 7 conexiones · suma de control 98811808826
+   todo             segunda visita: pintura 1.7 · tablero 2.7 · agua 3.0 · completo 3.5 s · completo en cada visita [3.5, 3.5, 3.5]
+                    baja 2 kB (visor 2) · 6 conexiones · suma de control 98811808826
+
+   3G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual                                3.7      11.1      39.1      39.7      1607   |    3.4        1
+   webp                                  3.6      11.1      34.3      34.9      1376   |    3.4        1
+   paralelo                              3.7       4.8      35.2      35.4      1607   |    3.1        1
+   escalonado                            3.7       4.3      35.9      35.9      1607   |    2.6        1
+   paralelo-webp                         3.7       4.8      25.8      30.6      1378   |    3.1        1
+   todo                                  2.5       5.1      24.3      29.4      1343   |    3.5        2
+
+sin errores de JavaScript
+
+   $ ./correr.sh medir_carga.py --veces 3 --red 4g --3d <v>/actual:actual-3d
+
+390 × 664 a densidad 3, sin toque, procesador ÷4, 3 visitas por versión
+
+== 4G lento: ida y vuelta de 150 ms, baja a 205 kB/s, sube a 94 kB/s
+   actual-3d        primera visita: pintura 1.6 · tablero 3.1 · agua 11.4 · completo 15.8 s · completo en cada visita [15.7, 16.2, 15.8]
+                    baja 2402 kB (visor 794, relieve 626, mapa base 604, biblioteca 289, letras 89) · 15 conexiones · suma de control 105563119
+   actual-3d        segunda visita: pintura 0.6 · tablero 0.8 · agua 1.7 · completo 2.2 s · completo en cada visita [2.2, 2.2, 2.2]
+                    baja 1 kB (visor 1) · 1 conexiones · suma de control 105563119
+
+   4G lento, medianas en segundos   pintura   tablero      agua  completo   baja kB   | segunda visita: completo, baja kB
+   actual-3d                             1.6       3.1      11.4      15.8      2402   |    2.2        1
+
+sin errores de JavaScript

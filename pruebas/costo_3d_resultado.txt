@@ -1,0 +1,38 @@
+Costo del 3D en una ventana de teléfono. Salida de `./correr.sh costo_3d.py http://127.0.0.1:8765/ 3`, del 16-12-2026,
+sobre la página con el arranque en 2D para teléfonos y el cartel de carga. Chromium 1255 sin ventana, en una Mac con Apple M1 Pro.
+No es un teléfono: la red y el procesador van frenados (4G lento, procesador ÷4); la placa de video no se puede frenar.
+La memoria de video al terminar de cargar cambia según el momento: en otra corrida del mismo día dio 157,6 MB en 3D.
+OJO: las líneas "baja" y "mapa completo" de abajo salen cortas (2,00 y 1,41 MB; 13,9 y 10,0 s). El freno de red de Chrome
+no alcanza ni cuenta las teselas que el mapa pide desde su hilo de trabajo. Las cifras buenas están en
+medir_carga_resultado.txt: 2,35 y 1,57 MB; 15,8 y 11,5 s. La memoria de video y los cuadros por segundo sí valen.
+Los cuadros por segundo de la regla con el procesador ÷4 dieron, en tres corridas: 17,4, 26,6 y 28,5 en 3D; 32,2, 41,2 y 41,7 en 2D.
+
+http://127.0.0.1:8765/ · ventana 390 × 664 a densidad 3 · 3 repeticiones
+
+== 3D (arranque sin toque)
+   arrancó en 3D · inclinación 54 · relieve True
+   baja: 36 pedidos, 2.00 MB  (visor 5 ped. 835 kB, relieve 11 ped. 607 kB, biblioteca 2 ped. 282 kB, mapa base 7 ped. 262 kB, letras 5 ped. 62 kB, otro 6 ped. 0 kB)
+   memoria de video (texturas y lienzos intermedios): {'objetos': 86, 'de_1024_o_mas': 13, 'mb': 221.6} · memoria de JavaScript: 10 MB
+   baja, en 3 corridas: [2.0, 2.0, 2.0] MB
+   mapa completo con 4G lento y procesador ÷4: [13.9, 13.9, 14.0] s (mediana 13.9 s)
+   procesador ÷1, moviendo regla: {'cuadros': 281, 'por_segundo': 60, 'mediana_ms': 16.7, 'p95_ms': 16.7, 'peor_ms': 16.8, 'lentos': 0}
+   procesador ÷1, moviendo mapa : {'cuadros': 301, 'por_segundo': 60, 'mediana_ms': 16.7, 'p95_ms': 16.7, 'peor_ms': 16.8, 'lentos': 0}
+   procesador ÷1, memoria de video después de moverse: {'objetos': 141, 'de_1024_o_mas': 11, 'mb': 197.8}
+   procesador ÷4, moviendo regla: {'cuadros': 281, 'por_segundo': 28.5, 'mediana_ms': 33.3, 'p95_ms': 50, 'peor_ms': 66.7, 'lentos': 4}
+   procesador ÷4, moviendo mapa : {'cuadros': 300, 'por_segundo': 59.8, 'mediana_ms': 16.7, 'p95_ms': 16.7, 'peor_ms': 33.3, 'lentos': 0}
+   procesador ÷4, memoria de video después de moverse: {'objetos': 138, 'de_1024_o_mas': 11, 'mb': 194.7}
+
+== 2D (arranque de teléfono)
+   arrancó en 2D · inclinación 0 · relieve False
+   baja: 25 pedidos, 1.41 MB  (visor 5 ped. 835 kB, biblioteca 2 ped. 282 kB, mapa base 7 ped. 262 kB, letras 5 ped. 62 kB, otro 6 ped. 0 kB)
+   memoria de video (texturas y lienzos intermedios): {'objetos': 26, 'de_1024_o_mas': 1, 'mb': 8.9} · memoria de JavaScript: 8 MB
+   baja, en 3 corridas: [1.41, 1.41, 1.41] MB
+   mapa completo con 4G lento y procesador ÷4: [10.2, 10.0, 10.0] s (mediana 10.0 s)
+   procesador ÷1, moviendo regla: {'cuadros': 281, 'por_segundo': 60, 'mediana_ms': 16.7, 'p95_ms': 16.8, 'peor_ms': 16.8, 'lentos': 0}
+   procesador ÷1, moviendo mapa : {'cuadros': 301, 'por_segundo': 60, 'mediana_ms': 16.7, 'p95_ms': 16.7, 'peor_ms': 16.8, 'lentos': 0}
+   procesador ÷1, memoria de video después de moverse: {'objetos': 62, 'de_1024_o_mas': 1, 'mb': 9.6}
+   procesador ÷4, moviendo regla: {'cuadros': 281, 'por_segundo': 41.7, 'mediana_ms': 16.7, 'p95_ms': 33.4, 'peor_ms': 49.9, 'lentos': 0}
+   procesador ÷4, moviendo mapa : {'cuadros': 301, 'por_segundo': 60, 'mediana_ms': 16.7, 'p95_ms': 16.7, 'peor_ms': 16.8, 'lentos': 0}
+   procesador ÷4, memoria de video después de moverse: {'objetos': 60, 'de_1024_o_mas': 1, 'mb': 9.5}
+
+sin errores de JavaScript

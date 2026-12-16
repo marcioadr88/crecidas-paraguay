@@ -1,0 +1,9 @@
+// Publicación del visor en Cloudflare Workers (pedido 25). Son solo archivos: no hay código que corra en el servidor.
+// Publicar: `npx wrangler deploy` desde esta carpeta (la primera vez, antes, `npx wrangler login`).
+// Probarlo en la computadora tal como lo serviría Cloudflare: `npx wrangler dev`.
+// Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`.
+{
+  "name": "crecidas-paraguay",
+  "compatibility_date": "2026-12-16",
+  "assets": { "directory": "./visor" }
+}
