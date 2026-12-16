@@ -142,7 +142,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 
 **Las fuentes que cita,** en la misma hoja y con enlace: la DMH, los anuncios del pronóstico y de la proyección, las alertas del Portal Municipal de Emergencia, Sentinel-2 (Copernicus, ESA), Landsat 4, 5 y 8 (USGS y NASA), Microsoft Planetary Computer, quién dio el pico de cada crecida, FABDEM con su licencia, la Municipalidad, los 16 medios de los informes y las fotos, y el mapa base. Cada foto de satélite lleva además el nombre de su satélite al pie, y cada foto de prensa, su crédito.
 
-**Al final de esa hoja, "Código y datos"** enlaza a este repositorio y al formulario para avisar de un lugar con agua.
+**Al final de esa hoja, "Quién lo hizo"** enlaza al perfil de X de quien lo hizo, a este repositorio y al formulario para avisar de un lugar con agua.
 
 **Lo que hay que saber al usarlo:**
 
@@ -203,10 +203,10 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **Safari de iOS 27.0 en el simulador, iPhone 13 mini:** los siete guiones (`ios_recorrido`, `ios_asa`, `ios_foto`, `ios_botones`, `ios_carga`, y los nuevos `ios_hoy` e `ios_cache`, este dos veces: con y sin cambio de fecha de los archivos). El cuadro "Hoy" y las marcas responden al dedo, la simulación se lee igual que en Chromium (misma suma de control) y la segunda visita muestra el dato nuevo sin volver a pedir la simulación.
 - **No se repitió:** Safari de escritorio (ese día no se dejó manejar: "session timed out"), el iPhone 18 Pro y el iPad del simulador, ni Android. La pestaña que quedó abierta se probó solo en Chromium.
 
-**Después de pasar la simulación a WebP** (y de sumar "Código y datos" al final de la hoja) se repitió esto:
+**Después de pasar la simulación a WebP** (y de sumar "Quién lo hizo" al final de la hoja) se repitió esto:
 
 - **Chromium, sobre la página final:** las tres pasadas enteras, los 20 tamaños, el cartel de carga, el cuadro "Hoy" y la caché. Sin errores de JavaScript. La suma de control de la simulación no cambió. Los tres tamaños donde el tablero no entra entero son los de siempre: teléfono acostado, donde se desliza por dentro.
-- **Safari de iOS 27.0 en el simulador, iPhone 13 mini:** los siete guiones, con la simulación en WebP, antes de sumar "Código y datos" y de retocar los tramos de la barra de carga. Safari lee la simulación igual que Chromium. `ios_asa` falló una vez: el arrastre hacia arriba no abrió el tablero y el guion se cortó. Repetido solo, pasó, igual que en la pasada anterior. No se encontró la causa.
+- **Safari de iOS 27.0 en el simulador, iPhone 13 mini:** los siete guiones, con la simulación en WebP, antes de sumar "Quién lo hizo" y de retocar los tramos de la barra de carga. Safari lee la simulación igual que Chromium. `ios_asa` falló una vez: el arrastre hacia arriba no abrió el tablero y el guion se cortó. Repetido solo, pasó, igual que en la pasada anterior. No se encontró la causa.
 - **Como la serviría Cloudflare Workers,** con `wrangler dev` en la computadora, sin publicar: tipos de archivo, compresión, etiqueta y "no cambió" (304). Los scripts y las capturas no se publican. En Chromium, a tamaño de teléfono y de computadora, la simulación se lee igual y la segunda visita no la vuelve a pedir. El ensayo de publicación (`wrangler deploy --dry-run`) deja afuera esos mismos archivos.
 - **Tiempos y megabytes,** de nuevo con `pruebas/medir_carga.py`: son los de la tabla de arriba y los de "Cuánto tarda en cargar".
 - **No se repitió:** Safari de escritorio (el manejador sigue sin abrir sesión), el iPhone 18 Pro y el iPad del simulador, ni Android.
