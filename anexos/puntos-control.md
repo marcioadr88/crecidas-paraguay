@@ -1,6 +1,6 @@
 # Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
 
-Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 38 puntos, 25 `mojado` y 13 `seco`. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 39 puntos, 26 `mojado` y 13 `seco`. PC39 se sumó el 17-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
 
 ## Empezá por acá
 
@@ -12,10 +12,10 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 |---|---|---|---|---|
 | Diciembre 2026 | 14 | 8 | 6 | 5,87 a 7,10 m |
 | 2019 | 7 | 5 | 2 | 6,86 a 7,54 m |
-| 2015-16 | 6 | 2 | 4 | 7,61 y 7,88 m |
+| 2015-16 | 7 | 3 | 4 | 6,78, 7,61 y 7,88 m |
 | 2014 | 2 | 1 | 1 | 7,20 m |
 | 1983 | 9 | 9 | 0 | 9,01 m |
-| **Total** | **38** | **25** | **13** | |
+| **Total** | **39** | **26** | **13** | |
 
 ---
 
@@ -101,6 +101,7 @@ Todas las filas llevan la fecha y la lectura del pico (29-05-1983). Ninguna fuen
 | PC36 | Bartolomé Coronel esq. Tte. Kanonnikoff, ex De la Residenta (Varadero) | mojado | 40 | Nodo 250037955 | Recuerdo de vecinos | Misma nota |
 | PC37 | Club Deportivo de Puerto Sajonia, cancha | mojado | 150 | Predio del club (vía 259352004) | Recuerdo de un historiador | [MSPBS](https://www.mspbs.gov.py/dependencias/portal/adjunto/ae9496-GrandesInundacionesenelParaguay.pdf) |
 | PC38 | Club Mbiguá, punta del Banco San Miguel | mojado | 150 | Centro deportivo **sin nombre** en OSM (vía 278153253), al final del "Camino Club Mbigua" | Nota que cita archivos de prensa | [El Parámetro, 15-12-2026](https://elparametro.com/a-43-anos-de-su-mayor-crecida-el-rio-paraguay-vuelve-a-inundar-asuncion) |
+| PC39 | Alrededores del Club Deportivo Sajonia, junto al Bañado Tacumbú | mojado | 200 | Coordenada del predio del club (Nominatim) | Nota del día | [Última Hora, 13-12-2015](https://www.ultimahora.com/la-inundacion-ya-llega-las-calles-del-barrio-sajonia-n951960) |
 
 ---
 

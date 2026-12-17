@@ -23,9 +23,9 @@ Después entrar a <http://127.0.0.1:8765>.
 
 - **El visor es un simulador:** se elige un nivel del río entre 1,50 y 12 m y pinta hasta dónde llegaría el agua. Va desde un río bajo, sin inundación, hasta 3 m más que el récord. Funciona en teléfono.
 - **Con 5,50 m ya hay inundación.** Es la alerta roja de la Municipalidad; la amarilla es 4,50 m ([Portal Municipal de Emergencia](https://emergencia.asuncion.gov.py/)). La prensa informó agua del río en la Chacarita con 4,53 a 4,75 m ([más abajo](#con-qué-nivel-empieza-la-inundación)).
-- **Sin corregir, el modelo de 30 m acertó a una cuadra en 34 de 38 lugares conocidos (89,5 %).** El criterio fijado de antemano era 90 %.
-- **Corregido con lo observado, acertó en 37 de 38 (97 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 26 de 38.
-- **Se corrigió con 38 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 59 % de lo que las fotos muestran seco; corregido, 98 %.
+- **Sin corregir, el modelo de 30 m acertó a una cuadra en 35 de 39 lugares conocidos (89,7 %).** El criterio fijado de antemano era 90 %.
+- **Corregido con lo observado, acertó en 38 de 39 (97 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 27 de 39.
+- **Se corrigió con 39 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 56 % de lo que las fotos muestran seco; corregido, 98 %.
 - **Hay 38 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 36 a una cuadra o menos.
 - **Entre casas y bajo árboles el satélite no ve el suelo.** Ahí solo corrigen los informes de prensa, y lejos de ellos puede marcar agua de más.
 - **Sirve para orientar por zonas.** No sirve para decir "esta casa se inunda". El visor lo avisa en tres lugares.
@@ -272,6 +272,12 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **Una corrida de `subida.py`,** con el simulador encendido, se cortó esperando el fin de la reproducción. La siguiente pasó. No se encontró la causa.
 - **No se probó:** en un teléfono de verdad, en Safari de escritorio ni en Android.
 
+**Después de sumar la foto del 16-12-2026 y el lugar de Sajonia** (17-12-2026), sobre los datos nuevos:
+
+- **Chromium:** las ocho pasadas de siempre y `subida.py`, sin errores de JavaScript.
+- **La simulación cambió, como se esperaba:** la suma de control de lo que lee la página pasó de 105563119 a 2084583280. Son los mismos 2.167.200 píxeles. Cambiaron los valores porque cambió la corrección del modelo.
+- **No se repitió en Safari:** no se tocó cómo se baja ni cómo se lee la simulación.
+
 **No se probó:** un teléfono ni una tableta de verdad, Firefox, las pantallas acostadas fuera de Chromium y el mapa en Android. El costo del 3D se midió en Chromium de computadora, no en un teléfono. El gesto de dos dedos se probó solo en Chromium: el simulador de iOS apoya un dedo a la vez. En ese simulador tampoco se pudo deslizar la fila de marcas con el dedo automático; sí en Android.
 
 **Cuánto se usa** (pedido 26). Con dos herramientas de Cloudflare, gratis y sin cookies:
@@ -291,17 +297,17 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 
 **El criterio, fijado antes de medir.** Pasa si acierta a una cuadra o menos (100 m) en 9 de cada 10 puntos de control.
 
-### Prueba 1: 38 lugares con nombre
+### Prueba 1: 39 lugares con nombre
 
-Son lugares que la prensa dio por mojados (25) o secos (13) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
+Son lugares que la prensa dio por mojados (26) o secos (13) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
 
 | Variante del modelo, sin ajustar | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 34 de 38 (89,5 %) | 23 de 38 (60,5 %) |
-| FABDEM + Costanera agregada a mano | 34 de 38 (89,5 %) | 23 de 38 (60,5 %) |
-| FABDEM sin tocar | 32 de 38 (84,2 %) | 21 de 38 (55,3 %) |
-| FABDEM con el desfase de altura de +0,79 m | 29 de 38 (76,3 %) | 18 de 38 (47,4 %) |
-| Copernicus GLO-30 sin tocar | 29 de 38 (76,3 %) | 16 de 38 (42,1 %) |
+| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 35 de 39 (89,7 %) | 24 de 39 (61,5 %) |
+| FABDEM + Costanera agregada a mano | 35 de 39 (89,7 %) | 24 de 39 (61,5 %) |
+| FABDEM sin tocar | 33 de 39 (84,6 %) | 22 de 39 (56,4 %) |
+| FABDEM con el desfase de altura de +0,79 m | 30 de 39 (76,9 %) | 18 de 39 (46,2 %) |
+| Copernicus GLO-30 sin tocar | 30 de 39 (76,9 %) | 16 de 39 (41,0 %) |
 
 Con FABDEM sin tocar, por crecida:
 
@@ -309,7 +315,7 @@ Con FABDEM sin tocar, por crecida:
 |---|---|---|---|
 | 1983 (9,01 m) | 9 | 8 | 2 |
 | 2014 (7,20 m) | 2 | 2 | 1 |
-| 2015-16 (7,61 a 7,88 m) | 6 | 5 | 4 |
+| 2015-16 (6,78 a 7,88 m) | 7 | 6 | 5 |
 | 2019 (6,86 a 7,54 m) | 7 | 6 | 6 |
 | Diciembre 2026 (5,87 a 7,10 m) | 14 | 11 | 8 |
 
@@ -317,7 +323,7 @@ Con la base del visor, los 4 lugares donde falla por más de una cuadra son tres
 
 ### Prueba 2: agua vista en fotos de satélite
 
-Hay 42 fotos con el nivel del río de ese día, de 1,69 a 8,96 m: 4 de 1983 y 1992 y 38 desde 2014. La del 04-06-1983 muestra la crecida récord con el río en 8,96 m. La del 29-12-2015 (7,86 m) salió 100 % cubierta de nubes. Las cifras de esta prueba son de las primeras 11 fotos de crecida y del modelo sin el desfase; las de todas las fotos están en la prueba 4.
+Hay 43 fotos con el nivel del río de ese día, de 1,69 a 8,96 m: 4 de 1983 y 1992 y 39 desde 2014. La del 04-06-1983 muestra la crecida récord con el río en 8,96 m. La del 29-12-2015 (7,86 m) salió 100 % cubierta de nubes. Las cifras de esta prueba son de las primeras 11 fotos de crecida y del modelo sin el desfase; las de todas las fotos están en la prueba 4.
 
 ![Crecida de 1983 vista por satélite contra el modelo](validacion/figuras/1983-06-04_mss.png)
 
@@ -348,12 +354,12 @@ Cifras en `datos/validacion_radar.csv`. Más detalle y la comparación con el pr
 El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 1. **Desfase fuera de lo edificado.** Se suma 0,79 m a la lectura que moja cada píxel, salvo entre las casas. Es la diferencia entre las cotas locales y la referencia del modelo, medida en un mojón.
-2. **Escalera de fotos de satélite.** 38 fotos desde 2014, con el río entre 1,69 y 7,88 m. Donde una foto muestra agua unida al río, el modelo no puede pedir más río que ese. Donde muestra suelo abierto y seco, no puede pedir menos. Si dos fotos se contradicen, manda la más nueva.
+2. **Escalera de fotos de satélite.** 39 fotos desde 2014, con el río entre 1,69 y 7,88 m. Donde una foto muestra agua unida al río, el modelo no puede pedir más río que ese. Donde muestra suelo abierto y seco, no puede pedir menos. Si dos fotos se contradicen, manda la más nueva.
 3. **Lugares informados.** En cada lugar la lectura se mueve lo justo para coincidir con el informe. La corrección se reparte a los alrededores y se apaga a 250 m.
 
 **Por qué el desfase va solo fuera de lo edificado.** Las fotos permiten medir el error del modelo en suelo abierto: en 17.889 píxeles vistos secos con un nivel y con agua con otro, el modelo los moja con 1,44 m menos de río que lo visto (mediana; 2,10 m dentro de Asunción). Lo calcula `validacion/sesgo.py`. Entre casas pasa lo contrario: con el desfase, el modelo acierta 18 de 25 informes de agua en vez de 21.
 
-**Qué fotos cuentan para el agua.** Solo las 23 tomadas con el río subiendo o cerca del pico. Cuando el río baja queda agua atrapada en los bajos, y la foto muestra más agua que la que hay con ese nivel en una subida. Para el suelo seco cuentan las 38.
+**Qué fotos cuentan para el agua.** Solo las 24 tomadas con el río subiendo o cerca del pico. Cuando el río baja queda agua atrapada en los bajos, y la foto muestra más agua que la que hay con ese nivel en una subida. Para el suelo seco cuentan las 39.
 
 **Cómo se reconoce el suelo seco.** Suelo abierto según WorldCover (pasto, arbustos, cultivo, suelo desnudo), índice de agua menor que -0,10 y reflectancia en el infrarrojo de onda corta de 0,15 o más, a más de un píxel del agua vista. El agua apaga ese infrarrojo aunque tenga pasto encima. Entre casas y bajo árboles no se usa: se ven techos y copas.
 
@@ -361,7 +367,7 @@ El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 | | Agua vista que el modelo moja | Suelo abierto seco que deja seco |
 |---|---|---|
-| Sin las fotos | 91 % | 59 % |
+| Sin las fotos | 94 % | 56 % |
 | Con las demás fotos | 94 % | 98 % |
 
 - **En la foto de esta crecida** (13-12-2026, 6,63 m) moja 99,4 % del agua vista. Del suelo seco deja seco 86 %; sin las fotos dejaba 29 %.
@@ -370,22 +376,22 @@ El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 Detalle por foto: `datos/validacion_fotos.csv`.
 
-**Prueba con los informes de prensa.** Las fotos no usan los 38 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 38 informes caen en 26 lugares distintos.
+**Prueba con los informes de prensa.** Las fotos no usan los 39 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 39 informes caen en 26 lugares distintos.
 
 | | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| Base del visor, sin corregir | 34 de 38 | 23 de 38 |
-| Solo con las fotos de satélite | 34 de 38 | 24 de 38 |
-| Más los lugares informados, radio de 150 m | 34 de 38 | 26 de 38 |
-| Radio de 250 m, el que usa el visor | 37 de 38 (97 %) | 26 de 38 |
-| Radio de 400 m | 37 de 38 | 27 de 38 |
+| Base del visor, sin corregir | 35 de 39 | 24 de 39 |
+| Solo con las fotos de satélite | 35 de 39 | 25 de 39 |
+| Más los lugares informados, radio de 150 m | 35 de 39 | 27 de 39 |
+| Radio de 250 m, el que usa el visor | 38 de 39 (97 %) | 27 de 39 |
+| Radio de 400 m | 38 de 39 | 28 de 39 |
 
 - **Pasa el criterio de 90 %.**
 - **Los tres informes que mejoran** son dos de la avenida Stella Maris y el de Presidente Franco y Colón.
-- **El radio se eligió con esta misma prueba.** Con 150 m no mejora a una cuadra. Entre los que dan 37, se usó el más chico.
+- **El radio se eligió con esta misma prueba.** Con 150 m no mejora a una cuadra. Entre los que dan 38, se usó el más chico.
 - **Los informes están agrupados** en Stella Maris, el centro y la costa. A más de 250 m de un informe solo corrigen las fotos de satélite.
 
-Con todos los lugares adentro da 38 de 38, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
+Con todos los lugares adentro da 39 de 39, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
 
 ### Prueba 5: 38 fotos de prensa ubicadas
 
@@ -482,7 +488,7 @@ No está publicado en ninguno de los 13 sitios revisados. Hay que pedirlo. Detal
 | Fotos con pocas nubes de las crecidas desde 2014, con el nivel de cada día (143 candidatas) | Planetary Computer y DMH | `datos/escenas_candidatas.csv` |
 | Agua vista por radar, 5 fechas | Sentinel-1 RTC, vía Planetary Computer | `datos/agua/` |
 | Nivel del río en cada fecha y últimos 120 días | DMH | `datos/niveles.csv`, `datos/niveles_diarios.csv` |
-| 38 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
+| 39 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
 | 38 fotos de prensa ubicadas (43 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
 | 5 frases sobre el comienzo de esta crecida | ABC Color, Última Hora, Hoy | `datos/informes_inicio_2026.csv` |
 | Barrios y calles | Municipalidad de Asunción, "Mapa en capas" | `datos/municipalidad/` |
@@ -567,7 +573,7 @@ Los cinco últimos pasos son los que hay que repetir al sumar una fecha, un info
 
 - [anexos/plataformas-satelite.md](anexos/plataformas-satelite.md): qué satélites y servicios tienen imágenes de esta crecida, y cuánto ve el radar.
 - [anexos/obtener-mdt.md](anexos/obtener-mdt.md): cómo pedir el modelo de 1 m, plazos, contactos y textos listos.
-- [anexos/puntos-control.md](anexos/puntos-control.md): los 38 lugares, con cita y fuente.
+- [anexos/puntos-control.md](anexos/puntos-control.md): los 39 lugares, con cita y fuente.
 - [anexos/elevacion-datos.md](anexos/elevacion-datos.md): 10 modelos globales, 15 fuentes locales, referencia de altura de Paraguay.
 - [anexos/estudios-inundacion.md](anexos/estudios-inundacion.md): 10 estudios, cotas de las defensas, crecidas con calles nombradas.
 - [anexos/visualizacion-3d.md](anexos/visualizacion-3d.md): datos de edificios, 5 librerías, visores con slider. Es anterior al visor, que usa MapLibre.
