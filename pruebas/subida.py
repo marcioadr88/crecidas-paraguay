@@ -1,7 +1,7 @@
-"""El gráfico "Cómo subió el río" (pedido 30): la marca que lo abre, la reproducción, el arrastre, el teclado y la vuelta a las marcas.
+"""El gráfico "Cómo subió el río" (pedido 30): el botón que lo abre, la reproducción, el arrastre, el teclado y la vuelta a las marcas.
 
 En teléfonos, teléfono acostado, tableta y computadora comprueba que:
-- la marca "Cómo subió" esté justo después de "Hoy" y a la vista;
+- el botón "Ver cómo subió el río" esté entre la regla y las marcas, fuera de su fila y a la vista;
 - al tocarla se abra el gráfico, se reproduzca la subida y termine en el último dato;
 - arrastrar en el gráfico lleve el mapa y la regla al nivel de ese día, y la fecha grande diga ese día;
 - la flecha izquierda vaya al día anterior;
@@ -9,7 +9,7 @@ En teléfonos, teléfono acostado, tableta y computadora comprueba que:
 - achicar el tablero con el asa durante la reproducción no rompa nada;
 - "‹ Marcas" se vea, tenga lugar para el dedo y vuelva a "Hoy"; en computadora, también la tecla Escape;
 - cada cosa se anote para el contador de uso.
-Además, con menos de dos días de subida la marca no aparece. Dice el alto del tablero con el gráfico abierto.
+Además, con menos de dos días de subida el botón no aparece. Dice el alto del tablero con el gráfico abierto.
 Uso: ./correr.sh subida.py
 """
 import json
@@ -23,11 +23,13 @@ lab = Lab('subida')
 fallas = []
 
 ESTADO = '''() => {
-  const $ = id => document.getElementById(id), entrada = document.querySelector('.marca.entrada');
+  const $ = id => document.getElementById(id), b = $('ver-subida'), entrada = b && !b.hidden ? b : null;
   const caja = e => e && (r => ({ x: r.left, y: r.top, d: r.right, a: r.bottom, w: r.width, h: r.height }))(e.getBoundingClientRect());
   return {
-    entrada: !!entrada, caja_entrada: caja(entrada), despues_de_hoy: !!entrada && entrada.previousElementSibling === marcas[0].boton,
-    abierto: !!$('subida') && !$('subida').hidden, fecha_visible: !!$('fecha-dia') && !$('fecha-dia').hidden,
+    entrada: !!entrada, caja_entrada: caja(entrada), aparte: !!entrada && entrada.nextElementSibling === $('marcas') && !entrada.closest('.marcas') && !entrada.classList.contains('marca'),
+    abierto: !!$('subida') && !$('subida').hidden, fecha_visible: !!$('fecha-dia') && $('fecha-dia').getClientRects().length > 0,
+    contexto: $('contexto').textContent, regla_visible: $('regla').getClientRects().length > 0,
+    cabecera_visible: document.querySelector('.cabecera').getClientRects().length > 0,
     fecha: $('fecha-dia') ? $('fecha-dia').textContent : '', nivel, regla: $('regla').valueAsNumber,
     dia: typeof diaElegido === 'undefined' ? null : diaElegido, n: typeof subida === 'undefined' ? null : subida.length,
     reproduciendo: typeof reproduciendo === 'undefined' ? null : !!reproduciendo,
@@ -35,7 +37,7 @@ ESTADO = '''() => {
     volver: caja($('volver-a-marcas')), ventana: [innerWidth, innerHeight],
     boton: $('texto-reproducir') ? $('texto-reproducir').textContent : '', enlace: location.hash,
     pie: $('pie').getClientRects().length ? $('pie').textContent : null,
-    resumen: $('subida-resumen') ? $('subida-resumen').textContent : '', total: entrada ? entrada.querySelector('b').textContent : '',
+    resumen: $('subida-resumen') ? $('subida-resumen').textContent : '', total: entrada ? entrada.querySelector('b').textContent : '', boton_visible: !!b && !!b.getClientRects().length,
     alto: Math.round($('tablero').getBoundingClientRect().height), plegado: $('tablero').classList.contains('plegado'),
   };
 }'''
@@ -57,15 +59,19 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     tactil = TAMANIOS[tamanio][3]
     tocar = p.tap if tactil else p.click
     e = p.evaluate(ESTADO)
-    esperar(f'{tamanio}: la marca "Cómo subió" está después de "Hoy" y a la vista', e['entrada'] and e['despues_de_hoy'] and dentro(e['caja_entrada'], e['ventana']), e['caja_entrada'])
+    esperar(f'{tamanio}: el botón "Ver cómo subió el río" está entre la regla y las marcas, fuera de su fila y a la vista', e['entrada'] and e['aparte'] and dentro(e['caja_entrada'], e['ventana']), (e['aparte'], e['caja_entrada']))
     if not e['entrada']:
         p.context.close()
         continue
 
-    tocar('.marca.entrada')
+    tocar('#ver-subida')
     p.wait_for_timeout(300)
     e = p.evaluate(ESTADO)
-    esperar(f'{tamanio}: abre el gráfico, la fecha sobre el mapa y reproduce', e['abierto'] and e['fecha_visible'] and e['reproduciendo'], e)
+    # La fecha grande sobre el mapa va solo en computadora: en teléfono y tableta el tablero ya dice el día y el nivel.
+    tarjeta = p.evaluate('disposicion()') == 'tarjeta'
+    esperar(f'{tamanio}: abre el gráfico y reproduce', e['abierto'] and e['reproduciendo'], e)
+    esperar(f'{tamanio}: la fecha grande sobre el mapa ' + ('se ve' if tarjeta else 'no se ve'), e['fecha_visible'] == tarjeta, e['fecha_visible'])
+    esperar(f'{tamanio}: con el gráfico abierto el botón no se ve', not e['boton_visible'], e['boton_visible'])
     esperar(f'{tamanio}: se anota "subida"', 'subida' in e['partes'], e['partes'])
     tocar('#reproducir')
     p.wait_for_timeout(100)
@@ -81,6 +87,10 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     p.wait_for_timeout(600)
     esperar(f'{tamanio}: el enlace no lleva nivel después de la reproducción', p.evaluate('location.hash') == '', p.evaluate('location.hash'))
     print(f'      tablero con el gráfico abierto: {e["alto"]} px de {e["ventana"][1]}')
+    # Con el tablero abajo, el gráfico no puede tapar el mapa: sin el título ni la regla, que repiten lo que dice el gráfico.
+    if p.evaluate('disposicion()') == 'hoja':
+        esperar(f'{tamanio}: con el gráfico abierto se esconden el título y la regla', not e['regla_visible'] and not e['cabecera_visible'], (e['regla_visible'], e['cabecera_visible']))
+        esperar(f'{tamanio}: con el gráfico abierto el tablero deja ver el mapa (60 % o menos; antes, 80 %)', e['alto'] <= e['ventana'][1] * 0.6, (e['alto'], e['ventana'][1]))
     lab.foto(p, f'{tamanio}-final')
 
     # Arrastre: del primer tercio a la mitad del gráfico.
@@ -95,7 +105,7 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     dia_largo = p.evaluate(DIA_LARGO, e['dia'])
     esperar(f'{tamanio}: el arrastre lleva al día de en medio', abs(e['dia'] - (e['n'] - 1) * 0.5) <= 2, e['dia'])
     esperar(f'{tamanio}: el mapa y la regla quedan en el nivel de ese día', abs(e['nivel'] - nivel_del_dia) < 0.001 and abs(e['regla'] - nivel_del_dia) < 0.026, (e['nivel'], e['regla'], nivel_del_dia))
-    esperar(f'{tamanio}: la fecha grande dice ese día', dia_largo in e['fecha'], (dia_largo, e['fecha']))
+    esperar(f'{tamanio}: la fecha grande y el tablero dicen ese día', dia_largo in e['fecha'] and dia_largo in e['contexto'], (dia_largo, e['fecha'], e['contexto']))
     esperar(f'{tamanio}: se anota "subida-grafico"', 'subida-grafico' in e['partes'], e['partes'])
     esperar(f'{tamanio}: después de arrastrar, el botón dice "Seguir"', e['boton'] == 'Seguir', e['boton'])
     p.wait_for_timeout(600)
@@ -113,16 +123,19 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     e = p.evaluate(ESTADO)
     esperar(f'{tamanio}: la flecha izquierda va al día anterior', e['dia'] == antes - 1, (antes, e['dia']))
 
-    # Mover la regla pausa la reproducción.
+    # Mover la regla pausa la reproducción (donde la regla se ve con el gráfico abierto).
     tocar('#reproducir')
     p.wait_for_timeout(500)
     e = p.evaluate(ESTADO)
     esperar(f'{tamanio}: ▶ reproduce y se anota', e['reproduciendo'] and 'subida-reproducir' in e['partes'], e)
-    p.focus('#regla')
-    p.keyboard.press('ArrowRight')
-    p.wait_for_timeout(200)
-    e = p.evaluate(ESTADO)
-    esperar(f'{tamanio}: mover la regla pausa', e['reproduciendo'] is False, e['reproduciendo'])
+    if e['regla_visible']:
+        p.focus('#regla')
+        p.keyboard.press('ArrowRight')
+        p.wait_for_timeout(200)
+        e = p.evaluate(ESTADO)
+        esperar(f'{tamanio}: mover la regla pausa', e['reproduciendo'] is False, e['reproduciendo'])
+    else:
+        tocar('#reproducir')
 
     # Con el tablero abajo: achicarlo durante la reproducción y volver a agrandarlo.
     if p.evaluate('disposicion()') == 'hoja':
@@ -144,7 +157,7 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     esperar(f'{tamanio}: "‹ Marcas" vuelve a "Hoy"', not e['abierto'] and not e['fecha_visible'] and e['elegida'] == p.evaluate('marcas[0].titulo') and abs(e['nivel'] - capas['ultimo_dato']['nivel']) < 0.001, e)
 
     if not tactil:
-        tocar('.marca.entrada')
+        tocar('#ver-subida')
         p.wait_for_timeout(300)
         p.keyboard.press('Escape')
         p.wait_for_timeout(300)
@@ -164,7 +177,7 @@ def un_dia(pagina):
 
 p = lab.abrir('tel', antes=un_dia)
 e = p.evaluate(ESTADO)
-esperar('con un solo día de subida no hay marca', not e['entrada'], e['entrada'])
+esperar('con un solo día de subida no hay botón', not e['entrada'], e['entrada'])
 p.context.close()
 
 
@@ -185,13 +198,13 @@ def bajando(pagina):
 
 
 p = lab.abrir('tel', antes=bajando)
-p.evaluate("document.querySelector('.marca.entrada').click()")
+p.evaluate("document.getElementById('ver-subida').click()")
 p.wait_for_function('() => !reproduciendo', timeout=30000, polling=200)
 e = p.evaluate(ESTADO)
 from datetime import date
 dias_hasta_el_pico = (date.fromisoformat(pico[0]) - date.fromisoformat(serie[0][0])).days
 subio = f'{pico[1] - serie[0][1]:.2f}'.replace('.', ',')
-esperar('río que baja: la marca dice cuánto subió hasta el pico', e['total'] == f'+{subio} m', (e['total'], subio))
+esperar('río que baja: el botón dice cuánto subió hasta el pico', e['total'] == f'+{subio} m', (e['total'], subio))
 esperar('río que baja: el resumen cuenta días de calendario hasta el pico y dice cuánto bajó',
         f'Subió {subio} m en {dias_hasta_el_pico} días' in e['resumen'] and 'bajó 0,40 m' in e['resumen'], e['resumen'])
 barras = p.evaluate('''() => { const g = document.getElementById('grafico'), h = g.clientHeight;

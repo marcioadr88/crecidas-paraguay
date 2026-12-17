@@ -19,7 +19,7 @@ p.context.close()
 p = lab.abrir('tel-alto'); lab.esperar_mapa(p, 1500); lab.foto(p, 'captura-telefono')
 print('teléfono:', p.evaluate('[innerWidth, innerHeight, devicePixelRatio]'))
 # "Cómo subió el río", quieto en un día de en medio de la subida.
-p.evaluate("document.querySelector('.marca.entrada').click()")
+p.evaluate("document.getElementById('ver-subida').click()")
 p.wait_for_function('() => !reproduciendo', timeout=30000, polling=200)
 p.evaluate('irA(Math.round((subida.length - 1) / 2))'); lab.esperar_mapa(p, 1500); lab.foto(p, 'captura-subida')
 print('subida, día de en medio:', p.evaluate('[subida[diaElegido].fecha, subida[diaElegido].nivel]'))

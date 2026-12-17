@@ -12,7 +12,8 @@ s.ir(url); time.sleep(1)
 s.js('localStorage.setItem("aviso-leido", "1"); location.reload()'); time.sleep(2)
 s.esperar_mapa(2)
 ESTADO = '''return { abierto: !document.getElementById('subida').hidden, dia: diaElegido, de: subida.length, nivel, reproduciendo: !!reproduciendo,
-  fecha: document.getElementById('fecha-dia').hidden ? null : document.getElementById('fecha-dia').textContent, marca: marcaElegida && marcaElegida.titulo,
+  fecha_visible: document.getElementById('fecha-dia').getClientRects().length > 0, dice: document.getElementById('contexto').textContent,
+  marca: marcaElegida && marcaElegida.titulo,
   alto: Math.round(document.querySelector('.tablero').getBoundingClientRect().height), arriba: Math.round(scrollY) }'''
 fallas = []
 
@@ -24,9 +25,9 @@ def esperar(que, bien, dato):
 
 
 print('ventana', s.js('return [innerWidth, innerHeight, disposicion()]'))
-print('toque en "Cómo subió":', s.tocar('.marca.entrada')); time.sleep(4)
+print('toque en "Cómo subió":', s.tocar('#ver-subida')); time.sleep(4)
 e = s.js(ESTADO); s.foto(f'{nombre}-subida-1-reproduciendo')
-esperar('se abre y reproduce', e['abierto'] and e['reproduciendo'] and e['fecha'], e)
+esperar('se abre y reproduce, con el día en el tablero y sin la fecha grande sobre el mapa', e['abierto'] and e['reproduciendo'] and not e['fecha_visible'] and 'de ' in e['dice'], e)
 s.esperar('!reproduciendo', 30)
 e = s.js(ESTADO); s.foto(f'{nombre}-subida-2-final')
 esperar('termina en el último día', e['dia'] == e['de'] - 1, e)
@@ -35,11 +36,11 @@ g = s.js('const r = document.getElementById("grafico").getBoundingClientRect(); 
 x, y, ancho, alto = g
 s.arrastrar(x + ancho * 0.85, y + alto * 0.5, x + ancho * 0.45, y + alto * 0.5, 600); time.sleep(1)
 e = s.js(ESTADO); s.foto(f'{nombre}-subida-3-arrastre')
-esperar('el arrastre va hacia la mitad', abs(e['dia'] - (e['de'] - 1) * 0.45) <= 3 and e['fecha'], e)
+esperar('el arrastre va hacia la mitad', abs(e['dia'] - (e['de'] - 1) * 0.45) <= 3, e)
 
 print('toque en "‹ Marcas":', s.tocar('#volver-a-marcas')); time.sleep(1)
 e = s.js(ESTADO)
-esperar('vuelve a "Hoy"', not e['abierto'] and e['fecha'] is None and e['marca'] == s.js('return marcas[0].titulo'), e)
+esperar('vuelve a "Hoy"', not e['abierto'] and e['marca'] == s.js('return marcas[0].titulo'), e)
 if fallas:
     sys.exit(1)
 print('todo bien')

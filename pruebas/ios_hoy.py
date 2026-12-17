@@ -14,7 +14,7 @@ s.esperar_mapa(2)
 ESTADO = '''return { nivel, marca: marcaElegida && marcaElegida.titulo, foto: fotoActiva && fotoActiva.id, enlace: location.hash,
   dice: document.getElementById('contexto').textContent, pines: document.getElementById('de-que-crecida').textContent,
   alto: Math.round(document.querySelector('.tablero').getBoundingClientRect().height) }'''
-MARCAS = '''return [...document.querySelectorAll('.marca:not(.entrada)')].slice(0, 3).map(b => { const r = b.getBoundingClientRect();
+MARCAS = '''return [...document.querySelectorAll('.marca')].slice(0, 3).map(b => { const r = b.getBoundingClientRect();
   return { texto: b.textContent.replace(/\\s+/g, ' ').trim(), ancho: Math.round(r.width), alto: Math.round(r.height),
     cortado: [...b.querySelectorAll('span, b, i, em')].some(e => e.scrollWidth > e.clientWidth + 1), apretada: b.getAttribute('aria-pressed') }; })'''
 SUMA = 'let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return [indices.length, h >>> 0];'
@@ -23,7 +23,7 @@ SUMA = 'let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indi
 def tocar_marca(titulo):
     """Trae la marca al medio de su fila, por script, y la toca con el dedo."""
     s.js('''const b = marcas.find(m => m.titulo === arguments[0]).boton; b.scrollIntoView({ inline: 'center', block: 'nearest' }); b.id = 'm-prueba';
-            for (const otro of document.querySelectorAll('.marca:not(.entrada)')) if (otro !== b) otro.removeAttribute('id');''', titulo)
+            for (const otro of document.querySelectorAll('.marca')) if (otro !== b) otro.removeAttribute('id');''', titulo)
     time.sleep(0.8)
     como = s.tocar('#m-prueba'); time.sleep(1.5)
     return como
