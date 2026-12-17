@@ -8,7 +8,7 @@ Hay tres formas de ayudar:
 2. **Cargar el lugar vos mismo,** con un cambio en el repositorio.
 3. **Hacer el simulador de otra ciudad.**
 
-Para cualquiera de las tres hace falta una cuenta de GitHub, que es gratis.
+Para avisar de un lugar o proponer una ciudad sin cuenta, están los formularios de Google de la página: [avisar de un lugar](https://forms.gle/edvD6J69rE9WjJDM8) y [proponer otra ciudad](https://forms.gle/AEhRvMN3qkUspbpE6). Lo demás se hace en GitHub, con una cuenta gratis.
 
 ## 1. Avisar de un lugar con agua
 

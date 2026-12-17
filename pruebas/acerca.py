@@ -16,8 +16,9 @@ REPO = 'https://github.com/marcioadr88/crecidas-paraguay'
 ENLACES = {
     'enlace-x': 'https://x.com/warxio_',
     'enlace-repo': REPO,
-    'enlace-aviso': REPO + '/issues/new?template=lugar.yml',
-    'enlace-ciudad': REPO + '/issues/new?template=ciudad.yml',
+    # Formularios de Google, que no piden cuenta ("me arrepentí, que sea un form de google y ya"). Los de GitHub quedan en CONTRIBUTING.md.
+    'enlace-aviso': 'https://forms.gle/edvD6J69rE9WjJDM8',
+    'enlace-ciudad': 'https://forms.gle/AEhRvMN3qkUspbpE6',
     'enlace-pasos': REPO + '/blob/main/docs/otra-ciudad.md',
 }
 AVISO = '''() => {
