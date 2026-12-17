@@ -12,6 +12,7 @@ Las capturas quedan en `pruebas/capturas/`, que se puede borrar.
 | `./correr.sh tamanios.py` | Abre los 20 tamaños de `lab.py` (teléfonos, tabletas y computadoras), normal y con foto satelital. Dice qué disposición tomó el tablero, cuánto mide, si desborda y si los botones del mapa quedan libres o tapados |
 | `./correr.sh tamanios.py prueba tel,ipad` | Lo mismo, solo en los tamaños nombrados |
 | `./correr.sh gestos.py` | Aviso inicial, asa, 2D/3D, hoja de explicación, foto de prensa en hoja (teléfono) y en globo (escritorio) |
+| `./correr.sh subida.py` | El gráfico "Cómo subió el río" (pedido 30) en cinco tamaños: la marca al lado de "Hoy", la reproducción hasta el último dato, el arrastre y las flechas (el mapa y la regla quedan en el nivel de ese día), que la regla pause, el asa durante la reproducción, "‹ Marcas" y Escape. Con un solo día de subida, que no aparezca la marca. Dice cuánto mide el tablero con el gráfico abierto |
 | `./correr.sh acerca.py` | El enlace "Acerca de" (pedido 27) en siete tamaños: que quede junto a "Cómo se calcula" sin que se pisen, que abra su hoja con los cinco enlaces, que el toque se anote y que "Cerrar" la cierre. Dice cuánto hay que deslizar la hoja en cada tamaño |
 | `./correr.sh acercar.py` | Acercar y alejar con los botones, con dos dedos y con la rueda, en teléfono, tableta, teléfono acostado y escritorio. También la brújula y que en 2D el mapa siga plano |
 | `./correr.sh regresion.py` | Las 10 marcas, las 7 fotos satelitales, las alertas, el teclado, los enlaces con nivel, una bajada lenta y una fallida, y que las fotos de prensa carguen desde sus sitios |
@@ -41,7 +42,7 @@ Las capturas quedan en `pruebas/capturas/`, que se puede borrar.
 
 1. Arrancar un simulador: `xcrun simctl list devices`, `xcrun simctl boot <UDID>`.
 2. En otra terminal: `/usr/bin/safaridriver -p 4723`.
-3. `uv run ios_recorrido.py <UDID> <nombre>`; después `ios_asa.py <UDID>`, `ios_foto.py <UDID> <nombre>`, `ios_botones.py <UDID> <nombre>` (acercar y alejar con los botones), `ios_carga.py <UDID> <nombre>` (el arranque en 2D y el cartel de carga), `ios_hoy.py <UDID> <nombre>` (el cuadro "Hoy", las marcas de esta crecida y la suma de control de la simulación) e `ios_cache.py <UDID>` (la caché con datos que cambian; no necesita el puerto 8765).
+3. `uv run ios_recorrido.py <UDID> <nombre>`; después `ios_asa.py <UDID>`, `ios_foto.py <UDID> <nombre>`, `ios_botones.py <UDID> <nombre>` (acercar y alejar con los botones), `ios_carga.py <UDID> <nombre>` (el arranque en 2D y el cartel de carga), `ios_hoy.py <UDID> <nombre>` (el cuadro "Hoy", las marcas de esta crecida y la suma de control de la simulación), `ios_subida.py <UDID> <nombre>` ("Cómo subió el río": abrir, reproducir, arrastrar con el dedo y volver) e `ios_cache.py <UDID>` (la caché con datos que cambian; no necesita el puerto 8765).
 
 Lo que hay que saber del manejador de Safari (`ios.py` ya lo resuelve):
 

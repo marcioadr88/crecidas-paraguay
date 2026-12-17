@@ -23,8 +23,8 @@ ESTADO = '''() => {
   return {
     titulo: b.querySelector('span').firstChild.textContent, sello: texto(b.querySelector('em')), extra: texto(b.querySelector('i')), clase: b.className,
     elegida: marcaElegida ? marcaElegida.titulo : null, foto: fotoActiva ? fotoActiva.id : null, contexto: document.getElementById('contexto').textContent,
-    ancla: location.hash, marcas: document.querySelectorAll('.marca').length, mezcla: !document.getElementById('mezcla').hidden,
-    titulos: [...document.querySelectorAll('.marca')].map(m => m.querySelector('span').firstChild.textContent), de: document.getElementById('de-que-crecida').textContent,
+    ancla: location.hash, marcas: document.querySelectorAll('.marca:not(.entrada)').length, mezcla: !document.getElementById('mezcla').hidden,
+    titulos: [...document.querySelectorAll('.marca:not(.entrada)')].map(m => m.querySelector('span').firstChild.textContent), de: document.getElementById('de-que-crecida').textContent,
     caja: (r => [Math.round(r.left), Math.round(r.right)])(b.getBoundingClientRect()),
   };
 }'''

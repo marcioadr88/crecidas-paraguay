@@ -1,4 +1,4 @@
-"""Las cinco capturas del README."""
+"""Las seis capturas del README."""
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from lab import Lab
@@ -18,4 +18,9 @@ p.mouse.click(punto[0], punto[1]); p.wait_for_selector('.maplibregl-popup'); p.w
 p.context.close()
 p = lab.abrir('tel-alto'); lab.esperar_mapa(p, 1500); lab.foto(p, 'captura-telefono')
 print('teléfono:', p.evaluate('[innerWidth, innerHeight, devicePixelRatio]'))
+# "Cómo subió el río", quieto en un día de en medio de la subida.
+p.evaluate("document.querySelector('.marca.entrada').click()")
+p.wait_for_function('() => !reproduciendo', timeout=30000, polling=200)
+p.evaluate('irA(Math.round((subida.length - 1) / 2))'); lab.esperar_mapa(p, 1500); lab.foto(p, 'captura-subida')
+print('subida, día de en medio:', p.evaluate('[subida[diaElegido].fecha, subida[diaElegido].nivel]'))
 p.context.close(); lab.cerrar()

@@ -342,12 +342,72 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 @media (min-width: 1000px) and (min-height: 760px) {
   .carga { top: 16px; left: 16px; }
 }
+
+/* ---------- cómo subió el río ----------
+   Una marca más, al lado de "Hoy", abre un gráfico con el nivel de cada día desde que empezó esta subida. El gráfico ocupa
+   el lugar de las marcas y lleva al mapa: recorrerlo muestra el agua de cada día. */
+.marca.entrada { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 8px; border: 1.5px solid var(--rio); padding: 4.5px 8.5px 5.5px; }
+.marca.entrada span { grid-column: 1 / -1; color: var(--rio); font-weight: 600; }
+.marca.entrada svg { width: 46px; height: 18px; overflow: visible; }
+.marca.entrada i { display: none; margin: 0; }
+.tablero.con-subida > :is(.marcas, .mezcla) { display: none; }   /* el pie queda: lleva el aviso de precisión de cada nivel */
+.tablero.plegado > .subida { display: none; }
+.subida { display: flex; flex-direction: column; gap: 4px; }
+.subida-cabeza { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.subida-cabeza p { margin: 0; font-size: 14px; line-height: 1.2; }
+.subida-cabeza span { color: var(--tinta-suave); }
+/* Vuelve a las marcas. Con texto y borde, como el interruptor 2D/3D: una cruz sola se veía poco. */
+.volver {
+  position: relative; flex: none; min-height: 32px; padding: 6px 12px 5px 10px; background: var(--papel); border: 1.5px solid var(--tinta); border-radius: 8px;
+  color: var(--tinta); font: 600 15px/1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.02em; cursor: pointer;
+}
+.volver::after { content: ""; position: absolute; inset: -6px -4px; }   /* más lugar para el dedo */
+@media (hover: hover) { .volver:hover { background: var(--hundido); } }
+#grafico { display: block; width: 100%; height: 150px; overflow: visible; touch-action: pan-y; cursor: ew-resize; border-radius: 6px; }
+#grafico:focus-visible { outline: 2px solid var(--rio); outline-offset: 3px; }
+#grafico .eje { font: 500 11px Barlow, sans-serif; fill: var(--tinta-suave); }
+#grafico .rec { font: 600 11px Barlow, sans-serif; fill: var(--tinta); }
+#grafico .globito { font: 600 13px Barlow, sans-serif; fill: #fff; }
+.subida-pie { display: flex; align-items: center; gap: 12px; scroll-margin-bottom: 76px; }   /* que no quede bajo el aviso */
+.subida-pie p { margin: 0; font-size: 13px; line-height: 1.3; color: var(--tinta-suave); }
+.reproducir { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px 8px 11px; border: 0; border-radius: 8px; background: var(--rio); color: #fff; font: 600 14px Barlow, sans-serif; cursor: pointer; }
+.reproducir svg { width: 14px; height: 14px; fill: currentColor; }
+@media (hover: hover) { .reproducir:hover { background: #0D4FA9; } }
+/* La fecha del día que se está viendo, grande, sobre el mapa. Atada al documento, como el cartel de carga (regla 11).
+   Con el tablero abajo va debajo de los botones del mapa, que en fila ocupan casi todo el ancho de un teléfono chico. */
+.fecha-dia {
+  position: absolute; z-index: 3; top: calc(var(--sobra) + 62px + env(safe-area-inset-top)); left: var(--mapa-desde); right: 0;
+  width: max-content; max-width: calc(100% - var(--mapa-desde) - 20px); margin: 0 auto;
+  padding: 6px 14px 7px; border-radius: 10px; background: var(--esmalte); box-shadow: 0 0 0 1.5px var(--tinta), 0 4px 14px rgba(16, 22, 29, 0.22);
+  font: 600 22px/1.1 "Barlow Condensed", Barlow, sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none;
+}
+.fecha-dia b { color: var(--rio); font-weight: 600; margin-left: 8px; }
+.fecha-dia small { display: block; font: 500 12px Barlow, sans-serif; color: var(--tinta-suave); }
+/* Donde el tablero es angosto, la leyenda deja lugar al gráfico mientras está abierto. */
+@media (max-width: 999px) { .tablero.con-subida .leyenda { display: none; } }
+@media (max-width: 599px) { #grafico { height: 132px; } }
+@media (min-width: 560px) and (max-height: 659px) and (orientation: landscape), (min-width: 560px) and (max-width: 999px) and (orientation: landscape) {
+  .fecha-dia { top: calc(12px + env(safe-area-inset-top)); }
+  #grafico { height: 120px; }
+}
+@media (min-width: 1000px) and (min-height: 660px) { .fecha-dia { top: 16px; font-size: 26px; } }
+/* Donde las marcas van en grilla, la entrada ocupa una fila entera. "Dense" deja la última foto satelital al lado de "Hoy". */
+@media (min-width: 760px) and (max-width: 999px) and (orientation: portrait), (min-width: 1100px) and (min-height: 580px) and (max-height: 659px), (min-width: 1000px) and (min-height: 660px) {
+  .marcas { grid-auto-flow: row dense; }
+  .marca.entrada { grid-column: 1 / -1; grid-template-columns: auto auto 1fr auto; column-gap: 12px; }
+  .marca.entrada span { grid-column: auto; }
+  .marca.entrada svg { width: 100%; height: 22px; }
+  .marca.entrada i { display: inline; }
+}
 </style>
 </head>
 <body>
 <div id="mapa"></div>
 <!-- Está desde el primer momento, antes de que corra el script: con una conexión lenta, lo primero que se espera es la biblioteca del mapa. -->
 <p class="carga sin-medida" id="carga" role="status"><span id="carga-texto">Cargando…</span><span class="riel" aria-hidden="true"><span class="lleno"></span></span></p>
+
+<!-- La fecha del día que muestra el gráfico "Cómo subió el río". -->
+<p class="fecha-dia" id="fecha-dia" hidden></p>
 
 <section class="tablero" id="tablero" aria-label="Simulador de crecida">
   <button type="button" class="asa" id="asa" aria-expanded="true" aria-label="Achicar el tablero">
@@ -381,6 +441,17 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   </div>
 
   <div class="marcas" id="marcas" role="group" aria-label="El último dato del río, niveles de referencia y fotos de otras crecidas"></div>
+  <div class="subida" id="subida" hidden>
+    <div class="subida-cabeza">
+      <p><strong>Cómo subió el río</strong> <span id="subida-desde"></span></p>
+      <button type="button" class="volver" id="volver-a-marcas" aria-label="Volver a las marcas">‹ Marcas</button>
+    </div>
+    <svg id="grafico" role="slider" tabindex="0" aria-label="Nivel del río día por día. Deslizá para ver el agua de cada día."></svg>
+    <div class="subida-pie">
+      <button type="button" class="reproducir" id="reproducir"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="icono-reproducir" d="M3 1.5v11l9.5-5.5z"/></svg><span id="texto-reproducir">Ver cómo subió</span></button>
+      <p id="subida-resumen"></p>
+    </div>
+  </div>
   <div class="mezcla" id="mezcla" hidden>
     <span>Simulación</span>
     <input type="range" id="opacidad" min="0" max="1" step="0.05" value="0" aria-label="Cuánto se ve la foto satelital sobre la simulación">
@@ -788,10 +859,11 @@ function trabarEn2d() {
 function elegir(n, origen, marca) {
   const { min, max } = capas.regla;
   nivel = Math.min(max, Math.max(min, n));
-  // Dos marcas pueden tener el mismo nivel: el río de hoy y la foto de otra crecida. Vale la que se tocó. Si el nivel lo puso
+  // Dos marcas pueden tener el mismo nivel: el río de hoy y la foto de otra crecida. Vale la que se tocó. Desde el gráfico de la
+  // subida (`origen` 'subida') ninguna: el día lo dice el gráfico. Si el nivel lo puso
   // la regla o el enlace, la que ya estaba elegida o, si no, la primera de la fila, que es el dato de hoy.
   const cerca = m => Math.abs(m.nivel - nivel) < CERCA_DE_FOTO_M;
-  const elegida = marca || (marcaElegida && cerca(marcaElegida) ? marcaElegida : marcas.find(cerca)) || null;
+  const elegida = origen === 'subida' ? null : marca || (marcaElegida && cerca(marcaElegida) ? marcaElegida : marcas.find(cerca)) || null;
   if (elegida && elegida !== marcaElegida) mostrarMarca(elegida.boton);
   marcaElegida = elegida;
   for (const m of marcas) m.boton.setAttribute('aria-pressed', String(m === elegida));
@@ -813,9 +885,11 @@ function elegir(n, origen, marca) {
   if ($('pie').textContent !== pie) $('pie').textContent = pie;   // es una región viva: se toca solo si cambia
   reflejarLugares();
   // El enlace se actualiza cuando la regla queda quieta: Safari limita cuántas veces por segundo se puede.
-  // Con el dato de hoy elegido no lleva nivel: así, quien lo abra otro día ve el dato de ese día.
+  // Con el dato de hoy elegido no lleva nivel: así, quien lo abra otro día ve el dato de ese día. Desde el gráfico de la subida
+  // tampoco: es la subida hasta hoy, y una pestaña que se recarga con datos nuevos tiene que abrir en el dato nuevo.
   clearTimeout(enlacePendiente);
-  enlacePendiente = setTimeout(() => history.replaceState(null, '', elegida && elegida.esElDato ? location.pathname + location.search : '#' + nivel.toFixed(2)), 400);
+  const sinNivel = origen === 'subida' || (elegida && elegida.esElDato);
+  enlacePendiente = setTimeout(() => history.replaceState(null, '', sinNivel ? location.pathname + location.search : '#' + nivel.toFixed(2)), 400);
   if (!pendiente) {
     pendiente = true;
     requestAnimationFrame(() => { pendiente = false; pintarSimulacion(); });
@@ -885,7 +959,8 @@ function marcaDelDato(foto) {
 function prepararRegla() {
   const regla = $('regla'), { min, max, paso } = capas.regla, dato = capas.ultimo_dato;
   Object.assign(regla, { min, max, step: paso });
-  regla.addEventListener('input', () => { anotarUso('regla'); elegir(regla.valueAsNumber, 'regla'); });
+  // El valor se lee antes de soltar el día: al pausar, el gráfico vuelve la regla a su día.
+regla.addEventListener('input', () => { const n = regla.valueAsNumber; anotarUso('regla'); soltarElDia(); elegir(n, 'regla'); });
   $('opacidad').addEventListener('input', () => { anotarUso('foto-satelital'); reflejarMezcla(); });
   // La última foto satelital va en su propia marca, salvo que sea del mismo día que el dato: ahí es la foto de hoy.
   const ultima = capas.fotos.find(f => f.ultima), deHoy = ultima && ultima.fecha === dato.fecha ? ultima : null;
@@ -922,6 +997,221 @@ function prepararRegla() {
   new ResizeObserver(() => { dibujarEscala(); acomodarMapa(); }).observe($('tablero'));
 }
 
+/* ---------- cómo subió el río ---------- */
+
+// `subida`: el nivel de cada día desde que empezó esta subida, con cuánto cambió desde el anterior. Lo arma visor/armar.py.
+// `diaElegido`: el día que muestra el gráfico. `reproduciendo`: el cuadro pedido mientras corre la subida, o 0.
+let subida = [], diaElegido = 0, reproduciendo = 0;
+const MS_POR_DIA = 380;   // 30 días en unos 12 segundos
+const diaCorto = iso => dia(iso, { day: 'numeric', month: 'short' }).replace('.', '');
+const diaLargo = iso => dia(iso, { day: 'numeric', month: 'long' });
+
+function prepararSubida() {
+  // `dia`: cuántos días pasaron desde el primero. La DMH puede saltearse un día: se cuenta con el calendario, no con las filas.
+  subida = (capas.subida || []).map(([fecha, n], i, a) => ({ fecha, nivel: n, cambio: i ? n - a[i - 1][1] : null, dia: diasEntre(a[0][0], fecha) }));
+  if (subida.length < 2) return;   // sin subida que mostrar, no hay marca
+  diaElegido = subida.length - 1;
+  // Lo que subió se cuenta hasta el pico: después de la cresta, el río de hoy diría de menos.
+  const pico = subida.reduce((a, d) => d.nivel > a.nivel ? d : a), total = pico.nivel - subida[0].nivel, dias = pico.dia, bajo = pico.nivel - subida.at(-1).nivel;
+  $('subida-desde').textContent = `desde el ${diaLargo(subida[0].fecha)}`;
+  $('subida-resumen').textContent = bajo > 0
+    ? `Subió ${metros(total)} m en ${cuantosDias(dias)}, hasta el ${diaLargo(pico.fecha)}. Desde entonces bajó ${metros(bajo)} m.`
+    : `Subió ${metros(total)} m en ${cuantosDias(dias)}: ${Math.round(total / dias * 100)} cm por día en promedio.`;
+
+  // La entrada: una marca más, al lado de "Hoy", con cuánto subió y la subida en chico.
+  const entrada = document.createElement('button');
+  entrada.type = 'button';
+  entrada.className = 'marca entrada';
+  entrada.innerHTML = `<span>Cómo subió</span><b>+${metros(total)} m</b>${subidaEnChico()}<i>en ${cuantosDias(dias)}, desde el ${diaLargo(subida[0].fecha)}</i>`;
+  entrada.addEventListener('click', () => { anotarUso('subida'); abrirSubida(); });
+  marcas[0].boton.after(entrada);
+
+  $('volver-a-marcas').addEventListener('click', cerrarSubida);
+  $('reproducir').addEventListener('click', () => { if (reproduciendo) return pausar(); anotarUso('subida-reproducir'); reproducir(); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('subida').hidden && !document.querySelector('dialog[open]')) cerrarSubida();
+  });
+  const g = $('grafico');
+  // El día con dato más cercano a donde está el dedo.
+  const aDia = e => {
+    const r = g.getBoundingClientRect(), { x0, ancho } = medidasDelGrafico(), dia = (e.clientX - r.left - x0) / ancho * subida.at(-1).dia;
+    return subida.reduce((mejor, d, k) => Math.abs(d.dia - dia) < Math.abs(subida[mejor].dia - dia) ? k : mejor, 0);
+  };
+  let arrastrando = false;
+  g.addEventListener('pointerdown', e => { arrastrando = true; anotarUso('subida-grafico'); pausar(); g.setPointerCapture(e.pointerId); irA(aDia(e)); });
+  g.addEventListener('pointermove', e => { if (arrastrando) irA(aDia(e)); });
+  g.addEventListener('pointerup', () => { arrastrando = false; });
+  g.addEventListener('pointercancel', () => { arrastrando = false; });
+  g.addEventListener('keydown', e => {
+    const salto = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -7, PageUp: 7 }[e.key];
+    if (salto) irA(diaElegido + salto);
+    else if (e.key === 'Home') irA(0);
+    else if (e.key === 'End') irA(subida.length - 1);
+    else return;
+    anotarUso('subida-grafico');
+    pausar();
+    e.preventDefault();
+  });
+  new ResizeObserver(() => { if (!$('subida').hidden) dibujarGrafico(); }).observe(g);
+}
+
+const cuantosDias = n => `${n} ${n === 1 ? 'día' : 'días'}`;
+
+function subidaEnChico() {
+  const w = 64, h = 24, niveles = subida.map(d => d.nivel), min = Math.min(...niveles), max = Math.max(...niveles);
+  const puntos = subida.map(d => `${(d.dia / subida.at(-1).dia * w).toFixed(1)},${(h - (d.nivel - min) / (max - min || 1) * h).toFixed(1)}`);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${puntos.join(' ')}" fill="none" stroke="#105CC4" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
+}
+
+// Al abrirse, la subida se reproduce sola: es lo primero que hay que ver.
+function abrirSubida() {
+  $('tablero').classList.add('con-subida');
+  $('subida').hidden = false;
+  irA(subida.length - 1);
+  $('grafico').focus({ preventScroll: true });
+  // Con el tablero al costado, el gráfico puede quedar más abajo de lo que se ve.
+  requestAnimationFrame(() => document.querySelector('.subida-pie').scrollIntoView({ block: 'nearest', behavior: quieto ? 'auto' : 'smooth' }));
+  reproducir();
+}
+
+function cerrarSubida() {
+  pausar();
+  $('tablero').classList.remove('con-subida');
+  $('subida').hidden = true;
+  $('fecha-dia').hidden = true;
+  elegir(marcas[0].nivel, 'marca', marcas[0]);
+  document.querySelector('.marca.entrada').focus({ preventScroll: true });
+}
+
+// La regla se movió con el gráfico abierto: se pausa y la fecha grande se va, porque el agua ya no es la de ese día.
+function soltarElDia() {
+  if ($('subida').hidden) return;
+  pausar();
+  $('fecha-dia').hidden = true;
+}
+
+// Dónde va cada cosa del gráfico, en píxeles. Arriba, el nivel; abajo, cuánto cambió cada día.
+function medidasDelGrafico() {
+  const g = $('grafico'), w = g.clientWidth, h = g.clientHeight, niveles = subida.map(d => d.nivel);
+  const x0 = 30, ancho = w - x0 - 8, arriba = 22, barras = 26, abajo = h - barras - 16;
+  // Desde un poco debajo del más bajo hasta pasar el récord, para que se vea cuánto falta.
+  const min = Math.max(0, Math.floor(Math.min(...niveles) - 0.3)), max = Math.max(Math.ceil(capas.record.nivel + 0.4), Math.ceil(Math.max(...niveles)));
+  // `i` es la posición en la serie, con fracción mientras se reproduce; el eje va por fecha, así un día sin dato deja su hueco.
+  const enDias = i => { const k = Math.min(Math.floor(i), subida.length - 2); return subida[k].dia + (subida[k + 1].dia - subida[k].dia) * (i - k); };
+  const x = i => x0 + enDias(i) / subida.at(-1).dia * ancho, y = n => abajo - (n - min) / (max - min) * (abajo - arriba);
+  return { w, h, x0, ancho, abajo, barras, min, max, x, y };
+}
+
+// Dibuja el gráfico con el día `i`, que puede ser fraccionario mientras se reproduce. Devuelve el nivel de ese momento.
+function dibujarGrafico(i = diaElegido) {
+  const { w, h, x0, ancho, abajo, barras, min, max, x, y } = medidasDelGrafico();
+  const hasta = Math.floor(i), siguiente = subida[Math.min(hasta + 1, subida.length - 1)];
+  const nivelAhora = subida[hasta].nivel + (siguiente.nivel - subida[hasta].nivel) * (i - hasta);
+  if (w < 60) return nivelAhora;   // escondido, con el tablero achicado: no hay dónde dibujar
+  let s = '';
+  // Las franjas de alerta de la Municipalidad, como en la regla.
+  const alertas = capas.alertas.niveles;
+  alertas.forEach((a, k) => {
+    const desde = Math.max(a.desde, min), tope = Math.min(k + 1 < alertas.length ? alertas[k + 1].desde : max, max);
+    if (tope > desde) s += `<rect x="${x0}" y="${y(tope)}" width="${ancho}" height="${y(desde) - y(tope)}" fill="${COLOR_ALERTA[a.clase]}" opacity="${a.clase === 'roja' ? 0.09 : 0.2}"/>`;
+  });
+  for (let n = Math.ceil(min / 2) * 2; n <= max; n += 2) {
+    s += `<line x1="${x0}" x2="${x0 + ancho}" y1="${y(n)}" y2="${y(n)}" stroke="#10161D" stroke-opacity="0.12"/>`;
+    s += `<text class="eje" x="${x0 - 6}" y="${y(n) + 4}" text-anchor="end">${n} m</text>`;
+  }
+  const record = capas.record.nivel;
+  s += `<line x1="${x0}" x2="${x0 + ancho}" y1="${y(record)}" y2="${y(record)}" stroke="#10161D" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  s += `<text class="rec" x="${x0 + 4}" y="${y(record) - 5}">Récord de ${capas.record.fecha.slice(0, 4)}: ${metros(record)} m</text>`;
+  // El agua, llena hasta el día que se está viendo; después, solo la línea, más clara. No se dibuja nada hacia adelante.
+  const puntos = subida.map((d, k) => [x(k), y(d.nivel)]);
+  const xAhora = x(i), yAhora = y(nivelAhora);
+  const recorrido = [...puntos.slice(0, hasta + 1), [xAhora, yAhora]].map(q => q.join(',')).join(' ');
+  s += `<path d="M${x0},${abajo} L${recorrido.replaceAll(' ', ' L')} L${xAhora},${abajo} Z" fill="#105CC4" fill-opacity="0.2"/>`;
+  s += `<polyline points="${puntos.map(q => q.join(',')).join(' ')}" fill="none" stroke="#105CC4" stroke-opacity="0.3" stroke-width="2" stroke-linejoin="round"/>`;
+  s += `<polyline points="${recorrido}" fill="none" stroke="#105CC4" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+  // Cuánto cambió cada día, en barras. La escala la pone el día que más cambió.
+  // Las barras van hacia arriba los días que sube y hacia abajo los que baja, siempre dentro de su franja: debajo van las fechas.
+  const fondo = h - 16, hayBajas = subida.some(d => d.cambio < 0), base = hayBajas ? fondo - barras / 2 : fondo, lugar = (hayBajas ? barras / 2 : barras) - 2;
+  const mayor = Math.max(...subida.map(d => Math.abs(d.cambio || 0))) || 1, paso = ancho / subida.at(-1).dia, visto = Math.round(i);
+  s += `<text class="eje" x="${x0 - 6}" y="${fondo - barras / 2 + 4}" text-anchor="end">cm</text>`;
+  subida.forEach((d, k) => {
+    if (d.cambio === null) return;
+    const alto = Math.max(1.5, Math.abs(d.cambio) / mayor * lugar), grueso = Math.max(2, paso * 0.62);
+    s += `<rect class="barra" x="${x(k) - grueso / 2}" y="${d.cambio >= 0 ? base - alto : base}" width="${grueso}" height="${alto}" rx="1" fill="${k === visto ? '#105CC4' : k <= i ? '#4A5561' : '#A9B0AA'}"/>`;
+  });
+  s += `<line x1="${x0}" x2="${x0 + ancho}" y1="${base}" y2="${base}" stroke="#10161D" stroke-opacity="0.35"/>`;
+  const ultimo = subida.at(-1).fecha;
+  s += `<text class="eje" x="${x0}" y="${h - 2}">${diaCorto(subida[0].fecha)}</text>`;
+  s += `<text class="eje" x="${x0 + ancho}" y="${h - 2}" text-anchor="end">${diasEntre(ultimo, hoyEnParaguay()) === 0 ? 'hoy' : diaCorto(ultimo)}</text>`;
+  // El día que se está viendo: una raya, un punto y un cartelito con la fecha, el nivel y el cambio.
+  const d = subida[visto];
+  s += `<line x1="${xAhora}" x2="${xAhora}" y1="${yAhora}" y2="${base}" stroke="#10161D" stroke-width="1.2"/>`;
+  s += `<circle cx="${xAhora}" cy="${yAhora}" r="5.5" fill="#105CC4" stroke="#fff" stroke-width="2.5"/>`;
+  const texto = `${diaCorto(d.fecha)} · ${metros(d.nivel)} m${d.cambio === null ? '' : ` · ${d.cambio >= 0 ? '+' : '−'}${Math.round(Math.abs(d.cambio) * 100)} cm`}`;
+  const anchoTexto = texto.length * 7 + 16, xt = Math.min(Math.max(xAhora - anchoTexto / 2, 0), w - anchoTexto), yt = Math.max(0, yAhora - 36);
+  s += `<rect x="${xt}" y="${yt}" width="${anchoTexto}" height="22" rx="5" fill="#10161D"/>`;
+  s += `<text class="globito" x="${xt + anchoTexto / 2}" y="${yt + 15.5}" text-anchor="middle">${texto}</text>`;
+  const g = $('grafico');
+  g.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  g.innerHTML = s;
+  g.setAttribute('aria-valuemin', 0);
+  g.setAttribute('aria-valuemax', subida.length - 1);
+  g.setAttribute('aria-valuenow', visto);
+  g.setAttribute('aria-valuetext', `${diaLargo(d.fecha)}: ${metros(d.nivel)} metros`);
+  return nivelAhora;
+}
+
+// Lo que dice el día fuera del gráfico: la fecha grande sobre el mapa y, al lado del nivel, qué día es.
+function mostrarDia(i) {
+  const d = subida[Math.round(i)], hace = diasEntre(d.fecha, hoyEnParaguay());
+  $('contexto').textContent = hace === 0 ? `Hoy, ${diaLargo(d.fecha)}` : hace === 1 ? `Ayer, ${diaLargo(d.fecha)}` : `${diaLargo(d.fecha)}, hace ${hace} días`;
+  $('fecha-dia').innerHTML = `${diaLargo(d.fecha)}<b>${metros(d.nivel)} m</b><small>Simulación con el nivel de ese día</small>`;
+  $('fecha-dia').hidden = false;
+}
+
+function irA(i) {
+  diaElegido = Math.min(subida.length - 1, Math.max(0, i));
+  elegir(dibujarGrafico(), 'subida');
+  mostrarDia(diaElegido);
+  if (!reproduciendo) rotularBoton();
+}
+
+// Quieto, el botón dice qué va a hacer: seguir desde el día elegido o, en el último, empezar de nuevo.
+function rotularBoton() {
+  $('icono-reproducir').setAttribute('d', 'M3 1.5v11l9.5-5.5z');
+  $('texto-reproducir').textContent = diaElegido >= subida.length - 1 ? 'Ver de nuevo' : 'Seguir';
+}
+
+// Recorre la subida de punta a punta. Entre un día y el siguiente el agua sube de a poco; con "menos movimiento", de a un día.
+function reproducir() {
+  if (diaElegido >= subida.length - 1) diaElegido = 0;
+  const desde = performance.now() - diaElegido * MS_POR_DIA;
+  $('icono-reproducir').setAttribute('d', 'M2.5 1.5h3.2v11H2.5zM8.3 1.5h3.2v11H8.3z');
+  $('texto-reproducir').textContent = 'Pausar';
+  const cuadro = ahora => {
+    // La hora del cuadro puede ser un poco anterior a la de la llamada: sin el tope, el primer cuadro caería en el día −1.
+    let i = Math.max(0, (ahora - desde) / MS_POR_DIA);
+    if (quieto) i = Math.floor(i);
+    if (i >= subida.length - 1) { diaElegido = subida.length - 1; pausar(); return; }
+    diaElegido = Math.round(i);   // el mismo día que marcan el gráfico y la fecha grande
+    elegir(dibujarGrafico(i), 'subida');
+    mostrarDia(i);
+    reproduciendo = requestAnimationFrame(cuadro);
+  };
+  reproduciendo = requestAnimationFrame(cuadro);
+}
+
+// Mientras se reproduce, el agua está entre dos días. Al parar se va al día que se estaba mostrando, para que el mapa, la regla,
+// el gráfico y la fecha grande digan lo mismo.
+function pausar() {
+  if (!subida.length) return;
+  const estaba = reproduciendo;
+  cancelAnimationFrame(reproduciendo);
+  reproduciendo = 0;
+  if (estaba) irA(diaElegido);
+  else rotularBoton();
+}
+
 /* ---------- el tablero ---------- */
 
 // En teléfono el tablero se achica para dejar ver más mapa: quedan el nivel, la regla y el aviso.
@@ -929,6 +1219,7 @@ function plegar(si) {
   const tablero = $('tablero'), asa = $('asa');
   if (tablero.classList.contains('plegado') === si) return;
   tablero.classList.toggle('plegado', si);
+  if (si) pausar();
   asa.setAttribute('aria-expanded', String(!si));
   asa.setAttribute('aria-label', si ? 'Agrandar el tablero' : 'Achicar el tablero');
   if (!si && marcaElegida) mostrarMarca(marcaElegida.boton, true);
@@ -1295,6 +1586,7 @@ async function iniciar() {
   nivel = Number(location.hash.slice(1)) || capas.ultimo_dato.nivel;
   if (Number(location.hash.slice(1))) anotarUso('enlace-con-nivel');   // alguien compartió el enlace con un nivel
   prepararRegla();
+  prepararSubida();
   prepararHoja();
   prepararAsa();
   // El tablero ya puede decir el nivel y dejar mover la regla: la simulación, que es lo que más pesa, llega después.

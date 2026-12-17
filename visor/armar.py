@@ -31,7 +31,7 @@ import json
 import math
 import shutil
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -219,6 +219,20 @@ def prueba(informes):
     }
 
 
+def subida(diarios, dias=60) -> list[list]:
+    """El nivel de cada día desde que empezó esta subida: desde el más bajo de los `dias` anteriores al último dato
+    (el último, si hay empate) hasta el último dato. La página la muestra en "Cómo subió". Con menos de dos días, nada."""
+    con_dato = [(f["fecha"], float(f["nivel_m"])) for f in diarios if f["nivel_m"]]
+    if not con_dato:
+        return []
+    # Días de calendario, no filas: si a la DMH le falta un día, la ventana no se estira.
+    desde = (date.fromisoformat(con_dato[-1][0]) - timedelta(days=dias)).isoformat()
+    ultimos = [d for d in con_dato if d[0] >= desde]
+    inicio = max(range(len(ultimos)), key=lambda i: (-ultimos[i][1], i))
+    serie = [list(d) for d in ultimos[inicio:]]
+    return serie if len(serie) >= 2 else []
+
+
 def main():
     malla = malla_web()
     t, forma, _ = malla
@@ -263,6 +277,7 @@ def main():
             "fecha": hoy["fecha"], "nivel": float(hoy["nivel_m"]), "fuente": DMH, "consultado": consulta.strftime("%Y-%m-%dT%H:%M"),
             "anterior": {"fecha": ayer["fecha"], "nivel": float(ayer["nivel_m"])},
         },
+        "subida": subida(diarios),
         "referencias": REFERENCIAS,
         "record": RECORD,
         "alertas": ALERTAS,

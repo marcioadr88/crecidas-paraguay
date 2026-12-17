@@ -58,6 +58,23 @@ El cero de la regla del Puerto de Asunción está en 54,04 msnm; una medición d
 
 **Mientras carga,** un cartel arriba a la izquierda del mapa dice qué falta: la simulación, el mapa, el relieve (solo en 3D) o la foto satelital.
 
+**Cómo subió el río.** Al lado de "Hoy" hay una marca más, "Cómo subió", con cuánto subió el río desde que empezó esta crecida y la subida en chico.
+
+- **Al tocarla,** el gráfico ocupa el lugar de las marcas:
+  - el nivel de cada día desde el más bajo de los 60 días anteriores (el 17-11-2026, con 1,71 m);
+  - una barra por día con cuántos centímetros cambió;
+  - las franjas de alerta y la raya del récord de 1983.
+- **El gráfico se reproduce solo:** el agua del mapa sube día por día hasta el último dato, en unos 12 segundos, con la fecha grande arriba del mapa.
+- **Deslizando el dedo por el gráfico** (o con las flechas del teclado), el mapa muestra el agua con el nivel de cada día.
+- **"‹ Marcas"** (o la tecla Escape) vuelve a las marcas.
+- **No dibuja nada hacia adelante:** los pronósticos siguen siendo marcas.
+- **Cuando el río empiece a bajar,** cuenta lo que subió hasta el pico y dice cuánto bajó desde entonces. Los días se cuentan con el calendario: si a la DMH le falta un día, queda el hueco.
+- **El aviso de precisión de cada nivel** (por ejemplo, el de menos de 5,87 m) se sigue viendo con el gráfico abierto.
+- **El agua de cada día es la simulación con el nivel de ese día,** no lo que se vio ese día.
+- **Los niveles** son los diarios de la DMH, los mismos de "Hoy": `visor/armar.py` los pone en `capas.json` (`subida`).
+
+!["Cómo subió el río" en un teléfono, quieto en el 2 de diciembre, con 4,25 m](visor/captura-subida.webp)
+
 - **Tiene una barra** que se llena con lo que ya llegó. Para la foto satelital y para el primer instante, cuando todavía no se puede medir, la barra va y viene.
 - **Al entrar está desde el principio.** Después aparece solo si una carga dura más de un segundo, para no parpadear cada vez que se mueve el mapa.
 - **Si el mapa de base no carga,** lo dice y pide recargar la página.
@@ -233,6 +250,28 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **La hoja creció unos 32 px.** Ahora hay que deslizarla también en 390 × 664, 8 px; en 360 × 560 y 375 × 548, 147 y 136 px; en el teléfono acostado, 209 px. Desde 390 × 844 entra entera.
 - **Publicado:** `acerca.py` pasa también contra <https://crecidasparaguay.app>, en los siete tamaños, con las mismas medidas y sin errores, sin mandar envíos al contador ni a Web Analytics.
 - **No se probó:** en Safari.
+
+**Después de sumar "Cómo subió el río"** (pedido 30), sobre la página final:
+
+- **Chromium:**
+  - el guion nuevo `subida.py` en cinco tamaños (360 × 560, 390 × 664, 844 × 390, 768 × 1024 y 1440 × 900): la marca al lado de "Hoy", la reproducción hasta el último dato, el arrastre, las flechas, la regla que pausa, el asa durante la reproducción, "‹ Marcas" y Escape;
+  - con un solo día de subida no aparece la marca;
+  - las ocho pasadas de siempre;
+  - sin errores de JavaScript.
+- **Con el gráfico abierto el tablero mide más:** 448 px en 360 × 560, 447 en 390 × 664, 466 en 768 × 1024 y 529 en la computadora. Sin el gráfico, lo mismo que antes. En el teléfono acostado ocupa la altura entera, como siempre, y se desliza.
+- **Safari de iOS 27.0 en el simulador, iPhone 13 mini,** con el dedo:
+  - con `ios_subida.py`: abrir, reproducir, arrastrar y volver, con el mapa detrás de la hora;
+  - con `ios_hoy.py`, la suma de control de la simulación: da igual que antes.
+- **Después, una revisión del código encontró cinco cosas, ya arregladas y con su prueba en `subida.py`:**
+  - al pausar a mitad de camino, el mapa y la fecha grande podían decir días distintos;
+  - el enlace quedaba con el nivel del gráfico, y una pestaña que se recargaba con datos nuevos abría en el dato viejo;
+  - con el río bajando, el resumen y las barras iban a decir de menos o salirse de lugar;
+  - un día sin dato de la DMH se contaba mal;
+  - el aviso de precisión del nivel se escondía, y el contador anotaba "reprodujo" al pausar.
+  
+  Sobre eso se repitieron `subida.py` y las ocho pasadas de Chromium, sin errores. La pasada del simulador de iOS es de antes de estos arreglos.
+- **Una corrida de `subida.py`,** con el simulador encendido, se cortó esperando el fin de la reproducción. La siguiente pasó. No se encontró la causa.
+- **No se probó:** en un teléfono de verdad, en Safari de escritorio ni en Android.
 
 **No se probó:** un teléfono ni una tableta de verdad, Firefox, las pantallas acostadas fuera de Chromium y el mapa en Android. El costo del 3D se midió en Chromium de computadora, no en un teléfono. El gesto de dos dedos se probó solo en Chromium: el simulador de iOS apoya un dedo a la vez. En ese simulador tampoco se pudo deslizar la fila de marcas con el dedo automático; sí en Android.
 
