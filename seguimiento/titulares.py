@@ -44,7 +44,8 @@ MEDIOS = {
     "NPY": {"mapas": ["https://www.npy.com.py/news-sitemap-latest.xml", "https://www.npy.com.py/sitemap-latest.xml"]},
     "Monumental": {"mapas": ["https://www.monumental.com.py/news-sitemap-latest.xml", "https://www.monumental.com.py/sitemap-latest.xml"]},
     "Extra": {"mapas": ["https://www.extra.com.py/news-sitemap-latest.xml", "https://www.extra.com.py/sitemap-latest.xml"]},
-    "Telefuturo": {"mapas": ["https://www.telefuturo.com.py/news-sitemap-latest.xml", "https://www.telefuturo.com.py/sitemap-latest.xml"]},
+    # Desde el 17-12-2026 "news-sitemap-latest" llega vacío y las notas están en "news-sitemap-content".
+    "Telefuturo": {"mapas": ["https://www.telefuturo.com.py/news-sitemap-content.xml", "https://www.telefuturo.com.py/news-sitemap-latest.xml"]},
     "Crónica": {"mapas": ["https://www.cronica.com.py/arc/outboundfeeds/sitemap-news-index/?outputType=xml"]},
     "El Nacional": {"mapas": ["https://elnacional.com.py/sitemapNews.xml"]},
     "SNT": {"mapas": ["https://www.snt.com.py/sitemap-news.xml"], "canales": ["https://www.snt.com.py/feed/"]},
