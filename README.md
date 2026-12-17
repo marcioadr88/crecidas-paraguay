@@ -58,16 +58,16 @@ El cero de la regla del Puerto de Asunción está en 54,04 msnm; una medición d
 
 **Mientras carga,** un cartel arriba a la izquierda del mapa dice qué falta: la simulación, el mapa, el relieve (solo en 3D) o la foto satelital.
 
-**Cómo subió el río.** Al lado de "Hoy" hay una marca más, "Cómo subió", con cuánto subió el río desde que empezó esta crecida y la subida en chico.
+**Cómo subió el río.** Entre la regla y las marcas, un botón aparte, "Ver cómo subió el río", dice cuánto subió desde que empezó esta crecida y la muestra en chico. Primero era una marca más, y en el teléfono se confundía con las marcas.
 
 - **Al tocarla,** el gráfico ocupa el lugar de las marcas:
   - el nivel de cada día desde el más bajo de los 60 días anteriores (el 17-11-2026, con 1,71 m);
   - una barra por día con cuántos centímetros cambió;
   - las franjas de alerta y la raya del récord de 1983.
-- **El gráfico se reproduce solo:** el agua del mapa sube día por día hasta el último dato, en unos 12 segundos, con la fecha grande arriba del mapa.
+- **El gráfico se reproduce solo:** el agua del mapa sube día por día hasta el último dato, en unos 12 segundos. En computadora, la fecha y el nivel van también en grande arriba del mapa. En el teléfono y la tableta no: el tablero ya los dice, y además esconde el título y la regla mientras el gráfico está abierto, para que se vea el mapa.
 - **Deslizando el dedo por el gráfico** (o con las flechas del teclado), el mapa muestra el agua con el nivel de cada día.
 - **"‹ Marcas"** (o la tecla Escape) vuelve a las marcas.
-- **No dibuja nada hacia adelante:** los pronósticos siguen siendo marcas.
+- **No dibuja nada hacia adelante:** la proyección municipal sigue siendo una marca.
 - **Cuando el río empiece a bajar,** cuenta lo que subió hasta el pico y dice cuánto bajó desde entonces. Los días se cuentan con el calendario: si a la DMH le falta un día, queda el hueco.
 - **El aviso de precisión de cada nivel** (por ejemplo, el de menos de 5,87 m) se sigue viendo con el gráfico abierto.
 - **El agua de cada día es la simulación con el nivel de ese día,** no lo que se vio ese día.
@@ -145,7 +145,6 @@ Al tocar un punto rojo lleno se ve la foto de prensa de ese lugar:
 | 7,30 m | Crecida de 2014 (pico: 7,38 m) | 19-07-2014 |
 | 7,36 m | Crecida de 2019 (pico: 7,58 m) | 06-06-2019 |
 | 7,50 m | Crecida de 2016 (pico: 7,88 m) | 14-01-2016 |
-| 7,72 m | Pronóstico de la DMH | — |
 | 8,01 m | Crecida de 1992 (pico: 8,55 m) | 19-05-1992 |
 | 8,20 m | Proyección municipal | — |
 | 8,96 m | Crecida de 1983 (récord: 9,01 m) | 04-06-1983 |
@@ -158,7 +157,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - Una línea fija al pie del tablero, que no se esconde ni con el tablero achicado: "Simulación aproximada, no oficial. No sirve para saber si una casa se inunda".
 - La hoja "Cómo se calcula", que se abre desde esa línea: las cifras de acierto, lo que no tiene en cuenta y los enlaces a la SEN y a la Municipalidad.
 
-**Las fuentes que cita,** en la misma hoja y con enlace: la DMH, los anuncios del pronóstico y de la proyección, las alertas del Portal Municipal de Emergencia, Sentinel-2 (Copernicus, ESA), Landsat 4, 5 y 8 (USGS y NASA), Microsoft Planetary Computer, quién dio el pico de cada crecida, FABDEM con su licencia, la Municipalidad, los 16 medios de los informes y las fotos, y el mapa base. Cada foto de satélite lleva además el nombre de su satélite al pie, y cada foto de prensa, su crédito.
+**Las fuentes que cita,** en la misma hoja y con enlace: la DMH, el anuncio de la proyección municipal, las alertas del Portal Municipal de Emergencia, Sentinel-2 (Copernicus, ESA), Landsat 4, 5 y 8 (USGS y NASA), Microsoft Planetary Computer, quién dio el pico de cada crecida, FABDEM con su licencia, la Municipalidad, los 16 medios de los informes y las fotos, y el mapa base. Cada foto de satélite lleva además el nombre de su satélite al pie, y cada foto de prensa, su crédito.
 
 **"Acerca de",** el otro enlace de esa línea, abre su propia hoja: dice quién es el autor, con enlace a su perfil de X, y enlaza a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (son de Google y no piden cuenta) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies ni nada que identifique a quien entra.
 
@@ -258,7 +257,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
   - con un solo día de subida no aparece la marca;
   - las ocho pasadas de siempre;
   - sin errores de JavaScript.
-- **Con el gráfico abierto el tablero mide más:** 448 px en 360 × 560, 447 en 390 × 664, 466 en 768 × 1024 y 529 en la computadora. Sin el gráfico, lo mismo que antes. En el teléfono acostado ocupa la altura entera, como siempre, y se desliza.
+- **Con el gráfico abierto, el tablero mide** 325 px en 360 × 560 y en 390 × 664, 352 en 768 × 1024 y 529 en la computadora. La primera versión medía 448 y 447 en teléfono y tapaba casi todo el mapa. Cerrado, en 390 × 664 mide 382 px en vez de 336: el botón ocupa una fila. Sin el gráfico, lo mismo que antes. En el teléfono acostado ocupa la altura entera, como siempre, y se desliza.
 - **Safari de iOS 27.0 en el simulador, iPhone 13 mini,** con el dedo:
   - con `ios_subida.py`: abrir, reproducir, arrastrar y volver, con el mapa detrás de la hora;
   - con `ios_hoy.py`, la suma de control de la simulación: da igual que antes.

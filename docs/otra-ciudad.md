@@ -84,7 +84,7 @@ Esta tabla reúne las constantes y archivos de datos que asumen Asunción. "Dón
 | `visor/armar.py` | `REGLA` | Rango y paso de la regla del visor | 1,50 a 12 m, paso 0,05 m | Un rango que vaya desde el río sin inundación hasta bien por encima del récord local |
 | `visor/armar.py` | `CRECIDA_ACTUAL` | Año que identifica la crecida en curso | `"2026"` | El año de tu crecida actual |
 | `visor/armar.py` | `DMH` | URL de la fuente del nivel, citada en el visor | la misma de `agua_satelite.py` | Tu fuente |
-| `visor/armar.py` | `REFERENCIAS` | Lista de pronósticos o proyecciones oficiales a marcar en la regla | pronóstico DMH (7,72 m) y proyección municipal (8,20 m) | Los pronósticos que publiquen tus organismos, cada uno con su fuente |
+| `visor/armar.py` | `REFERENCIAS` | Lista de pronósticos o proyecciones oficiales a marcar en la regla | proyección municipal (8,20 m) | Los pronósticos que publiquen tus organismos, cada uno con su fuente |
 | `visor/armar.py` | `RECORD` | Nivel, fecha y fuente del récord histórico | 9,01 m, 29-05-1983, DMH | El récord de tu ciudad |
 | `visor/armar.py` | `ALERTAS` | Umbrales y fuente de las alertas | amarilla 4,50 m, roja 5,50 m, Portal Municipal de Emergencia | Los umbrales oficiales de tu ciudad |
 | `visor/armar.py` | `MEDIOS` | Mapa de dominio de medio → nombre, para mostrar la fuente de cada informe | 13 medios y organismos paraguayos | Los medios que efectivamente cites |

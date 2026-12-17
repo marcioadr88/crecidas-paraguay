@@ -63,9 +63,8 @@ CALIDAD_WEBP = 80
 PARAGUAY = timezone(timedelta(hours=-3))  # la misma hora todo el año desde octubre de 2024
 
 DMH = "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
+# El pronóstico de la DMH (7,72 m para el 28-12, boletín del 14-12) se sacó el 17-12-2026 a pedido del usuario: "no me aporta mucho".
 REFERENCIAS = [
-    {"nivel": 7.72, "corto": "Pronóstico DMH", "nombre": "Pronóstico de la DMH para el 28 de diciembre de 2026, ±0,20 m",
-     "fuente": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_hidrologico_14dic2026.pdf"},
     {"nivel": 8.20, "corto": "Proyección municipal", "nombre": "Proyección de la Municipalidad para fin de diciembre de 2026",
      "fuente": "https://www.asuncion.gov.py/dggrrd/rio-paraguay-sigue-en-ascenso-y-podria-alcanzar-los-820-metros-a-finales-de-diciembre-en-asuncion"},
 ]

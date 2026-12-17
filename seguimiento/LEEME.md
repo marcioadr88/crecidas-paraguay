@@ -66,7 +66,7 @@ Además:
 - **No responden** desde esta conexión (16-12-2026): la agencia IP (`ip.gov.py`) y la SEN (`sen.gov.py`). Mirarlas a mano si hace falta una cifra oficial.
 - **A veces no responden:** Crónica, Hoy y el MOPC. El script avisa al final cuáles quedaron sin leer.
 - **Videos y audios** sin texto: el título puede nombrar un lugar que la nota no describe.
-- **Pronósticos.** Las dos marcas "Pronóstico DMH" y "Proyección municipal" están en `REFERENCIAS`, en `visor/armar.py`. Se cambian solo si el mismo organismo publica un número nuevo, con su enlace.
+- **Pronósticos.** La marca "Proyección municipal" está en `REFERENCIAS`, en `visor/armar.py`. Se cambia solo si la Municipalidad publica un número nuevo, con su enlace. El pronóstico de la DMH se sacó el 17-12-2026 porque no aportaba; no se vuelve a sumar sin que lo pida el usuario.
 
 ## Qué se encontró el 16-12-2026 (primera pasada)
 

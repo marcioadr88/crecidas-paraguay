@@ -4,11 +4,11 @@ sys.path.insert(0, str(pathlib.Path(__file__).parent))
 from lab import Lab
 lab = Lab('regresion')
 p = lab.abrir('escritorio'); lab.esperar_mapa(p)
-# las diez marcas, y en las que tienen foto, el control hasta "Foto satelital"
-marcas = p.evaluate('''() => [...document.querySelectorAll('.marca:not(.entrada)')].map(b => b.textContent.trim().replace(/\\s+/g, ' '))''')
+# todas las marcas, y en las que tienen foto, el control hasta "Foto satelital"
+marcas = p.evaluate('''() => [...document.querySelectorAll('.marca')].map(b => b.textContent.trim().replace(/\\s+/g, ' '))''')
 bien = 0; fotos = []
 for i, texto in enumerate(marcas):
-    p.locator('.marca:not(.entrada)').nth(i).click(); p.wait_for_timeout(250)
+    p.locator('.marca').nth(i).click(); p.wait_for_timeout(250)
     e = p.evaluate('({ nivel, activa: fotoActiva ? fotoActiva.id || fotoActiva.archivo || true : null, opacidad, apretada: document.querySelector(".marca[aria-pressed=true]")?.textContent.trim().replace(/\\s+/g, " "), mezcla: !document.getElementById("mezcla").hidden })')
     bien += e['apretada'] == texto
     if e['mezcla']:

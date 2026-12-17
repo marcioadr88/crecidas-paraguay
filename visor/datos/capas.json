@@ -169,12 +169,6 @@
  ],
  "referencias": [
   {
-   "nivel": 7.72,
-   "corto": "Pronóstico DMH",
-   "nombre": "Pronóstico de la DMH para el 28 de diciembre de 2026, ±0,20 m",
-   "fuente": "https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_hidrologico_14dic2026.pdf"
-  },
-  {
    "nivel": 8.2,
    "corto": "Proyección municipal",
    "nombre": "Proyección de la Municipalidad para fin de diciembre de 2026",
