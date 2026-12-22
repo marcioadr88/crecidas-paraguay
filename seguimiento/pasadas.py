@@ -25,7 +25,7 @@ import pystac_client
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "validacion"))
 import agua_satelite as satelite  # noqa: E402
-from ciudades import CIUDADES, RAIZ  # noqa: E402
+from ciudades import CIUDADES, carpeta  # noqa: E402
 
 COLECCIONES = {"sentinel-2-l2a": "Sentinel-2 (foto, 10 m)", "landsat-c2-l2": "Landsat (foto, 30 m)", "sentinel-1-rtc": "Sentinel-1 (radar)"}
 
@@ -38,7 +38,7 @@ def main():
     catalogo = pystac_client.Client.open(satelite.STAC, modifier=planetary_computer.sign_inplace)
     for ciudad in CIUDADES:
         # Las que ya se usan: las que muestra su página y, en Asunción, también las que corrigen el modelo
-        capas = RAIZ / ciudad["pagina"] / "datos/capas.json"
+        capas = carpeta(ciudad) / "datos/capas.json"
         ya = {f["fecha"] for f in json.loads(capas.read_text())["fotos"]} if capas.exists() else set()
         if ciudad["pagina"] == "visor":
             ya |= {fecha for fecha, _, _ in satelite.FECHAS}

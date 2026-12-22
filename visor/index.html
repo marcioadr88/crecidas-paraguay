@@ -8,7 +8,7 @@
 <meta name="darkreader-lock">
 <meta name="theme-color" content="#F7F8F5">
 <title>Crecida del río Paraguay en Asunción: simulador</title>
-<meta name="description" content="Elegí un nivel del río Paraguay y mirá hasta dónde llegaría el agua en Asunción. Simulación aproximada, no oficial, con fotos de satélite y de prensa de esta crecida y de las anteriores.">
+<meta name="description" content="Elegí un nivel del río Paraguay y mirá hasta dónde llegaría el agua en Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta. Simulación aproximada, no oficial, con fotos de satélite y de prensa de esta crecida y de las anteriores.">
 <!-- El ícono va dentro de la página: para publicarla alcanza con este archivo y la carpeta de datos. -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAP1BMVEX///8ZX8AQW8EQXMQjacgZYsYvccpWi9O4zejW4exvnNgrS3bz9fPS09IVOGZDR0xma24fJSwjKC6gsMO+w8cek+N8AAAAAXRSTlMAQObYZgAAAKxJREFUOMvVk9sSgyAMRCGUm5Vao///rS0gEqdEZhxfep4U12TdcYWISFA/gBSFR+NxYpNIxQLp/XqvTeY4o863zifcoPezJ1mg3bjhDVlSBxhfBKOtS0S9NCHO5wXwmiJvzwtmRJynwK9YQuTEQ9fkmmPomEw2GQFmvjY5k2siXDfpbkkS/zNJoCZbSUoSVNMkcTmUz1g0LQb5743N6GO1gK+e6pQT9nqflPsDficV6qUuxUAAAAAASUVORK5CYII=">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23105CC4'/%3E%3Crect x='11' y='4' width='10' height='24' rx='2' fill='%23F7F8F5'/%3E%3Cpath d='M11 9h5M11 14h7M11 19h5M11 24h7' stroke='%2310161D' stroke-width='2'/%3E%3C/svg%3E">
@@ -20,6 +20,7 @@
 :root {
   --sobra: 140px;
   --botones: row;
+  --cartel: 62px;   /* a qué altura va el cartel de carga: debajo del botón de la ciudad */
   --mapa-desde: env(safe-area-inset-left, 0px);   /* hasta dónde tapa el tablero el mapa, desde la izquierda */
   --esmalte: #F7F8F5;
   --papel: #FFFFFF;
@@ -81,10 +82,21 @@ p { margin: 0; }
 
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { min-width: 0; font: 600 18px/1.15 "Barlow Condensed", Barlow, sans-serif; margin: 0; letter-spacing: 0.01em; }
+@media (max-width: 374px), (max-height: 420px) { h1.largo { font-size: 16px; } }   /* "Roque Alonso", en una línea */
 /* El nombre de la ciudad abre la lista. Se ve como un enlace, con la flecha de "hay más para elegir". */
 .ciudad { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--rio); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
 .ciudad::after { content: ""; position: absolute; inset: 0 -8px -20px; }   /* más lugar para el dedo, solo hacia abajo: arriba está el asa */
-.ciudad svg { width: 10px; height: 7px; margin-left: 5px; vertical-align: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+/* Con el tablero abajo, la ciudad está además sobre el mapa: el título se esconde al achicar el tablero, y así se ve siempre que hay otras. */
+.ciudad-mapa {
+  position: absolute; z-index: 3; top: calc(var(--sobra) + 10px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
+  min-height: 44px; padding: 5px 12px 6px; border: 1.5px solid var(--tinta); border-radius: 9px; background: var(--esmalte); box-shadow: 0 4px 14px rgba(16, 22, 29, 0.22);
+  text-align: left; white-space: nowrap; cursor: pointer; touch-action: manipulation;
+}
+.ciudad-mapa strong { display: block; font: 600 17px/1.05 "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.01em; }
+.ciudad-mapa small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.1; font-weight: 500; color: var(--rio); }
+.ciudad-mapa:active { background: var(--hundido); }
+@media (max-height: 600px) { :root { --cartel: 10px; } }   /* no hay lugar para los dos: mientras carga, el cartel tapa el botón */
+:is(.ciudad, .ciudad-mapa) svg { width: 10px; height: 7px; margin-left: 5px; vertical-align: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 2D o 3D: una casilla de verificación dibujada como dos mitades, con la elegida en tinta. */
 .vista {
@@ -196,7 +208,7 @@ input[type="range"]::-moz-range-thumb {
    Arriba a la izquierda del mapa que queda a la vista. Dice qué se está cargando y, cuando se puede medir, cuánto va.
    Va atado al documento, no a la ventana, igual que el mapa: ver el CSS de body. */
 .carga {
-  position: absolute; z-index: 3; top: calc(var(--sobra) + 10px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
+  position: absolute; z-index: 3; top: calc(var(--sobra) + var(--cartel) + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
   max-width: min(172px, 100% - 200px);   /* con el tablero abajo, los botones del mapa van en fila y ocupan 182 px desde la derecha */
   padding: 7px 10px 9px; border-radius: 9px; background: var(--esmalte); box-shadow: 0 0 0 1.5px var(--tinta), 0 4px 14px rgba(16, 22, 29, 0.22);
   font-size: 13px; font-weight: 600; line-height: 1.25; pointer-events: none; transition: opacity 0.2s, visibility 0.2s;
@@ -239,6 +251,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 }
 .ciudades small { font-size: 13.5px; font-weight: 400; color: var(--tinta-suave); }
 .ciudades a[aria-current] { border: 1.5px solid var(--tinta); }
+.ciudades a:not([aria-current], .otra) small { display: none; }   /* "Estás acá", solo en la que se está */
 .ciudades a.otra { border-style: dashed; border-color: var(--tinta-suave); color: var(--rio); }
 @media (hover: hover) { .ciudades a:hover { border-color: var(--tinta); } }
 .zonas { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -313,7 +326,8 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
 /* Pantalla acostada, baja o angosta: el tablero va a la izquierda, de arriba abajo, y se desliza si no entra. */
 @media (min-width: 560px) and (max-height: 659px) and (orientation: landscape), (min-width: 560px) and (max-width: 999px) and (orientation: landscape) {
-  :root { --sobra: 0px; --botones: column; --mapa-desde: calc(clamp(300px, 40vw, 360px) + env(safe-area-inset-left)); }
+  .ciudad-mapa { display: none; }
+  :root { --sobra: 0px; --botones: column; --cartel: 10px; --mapa-desde: calc(clamp(300px, 40vw, 360px) + env(safe-area-inset-left)); }
   .tablero {
     --disposicion: lateral; --lado-izquierdo: max(var(--lado), env(safe-area-inset-left));
     top: 0; right: auto; width: var(--mapa-desde); max-height: none;
@@ -337,7 +351,8 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
 /* Computadora y tableta acostada: el tablero flota sobre el mapa. */
 @media (min-width: 1000px) and (min-height: 660px) {
-  :root { --sobra: 0px; --botones: column; --mapa-desde: 486px; }
+  .ciudad-mapa { display: none; }
+  :root { --sobra: 0px; --botones: column; --cartel: 10px; --mapa-desde: 486px; }
   .tablero {
     --disposicion: tarjeta; --lado: 18px;
     left: 16px; bottom: 16px; right: auto; width: 470px; max-height: calc(100% - 32px); gap: 9px;
@@ -435,6 +450,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 </head>
 <body>
 <div id="mapa"></div>
+<button type="button" class="ciudad-mapa" id="ciudad-mapa" aria-haspopup="dialog" data-uso="ciudades-mapa"><strong>Asunción<svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1.5 1.5 5 5l3.5-3.5"/></svg></strong><small>Ver otras ciudades</small></button>
 <!-- Está desde el primer momento, antes de que corra el script: con una conexión lenta, lo primero que se espera es la biblioteca del mapa. -->
 <p class="carga sin-medida" id="carga" role="status"><span id="carga-texto">Cargando…</span><span class="riel" aria-hidden="true"><span class="lleno"></span></span></p>
 
@@ -505,11 +521,12 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 <dialog id="bienvenida" aria-labelledby="titulo-bienvenida">
   <div class="hoja">
     <h2 id="titulo-bienvenida">Antes de usarlo</h2>
-    <p>Esto es una simulación aproximada. Muestra hasta dónde llegaría el agua del río Paraguay en Asunción con el nivel que elijas.</p>
+    <p>Esto es una simulación aproximada. Muestra hasta dónde llegaría el agua del río Paraguay en Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta con el nivel que elijas.</p>
     <ul>
       <li>No es un pronóstico ni un mapa oficial.</li>
       <li>Puede errar por una cuadra o más.</li>
-      <li>Para decidir qué hacer, seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y a la <a href="https://emergencia.asuncion.gov.py/" rel="noopener">Municipalidad</a>.</li>
+      <li>No muestra el agua de la lluvia ni la de los arroyos.</li>
+      <li>Para decidir qué hacer, seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y a tu municipalidad. La de Asunción tiene un <a href="https://emergencia.asuncion.gov.py/" rel="noopener">portal de emergencia</a>.</li>
     </ul>
     <form method="dialog"><button class="boton" id="entendido" autofocus>Entendido</button></form>
   </div>
@@ -532,6 +549,25 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
       <li>El celeste es el margen de una cuadra alrededor del borde del agua.</li>
     </ul>
 
+    <h3>En Mariano Roque Alonso y Limpio</h3>
+    <ul>
+      <li>No tienen regla propia. Usa la de Asunción y le suma 3,6 cm por cada kilómetro de río, porque el agua está más alta río arriba. Esa diferencia sale de comparar las reglas de Asunción y Concepción.</li>
+      <li id="norte-fotos"></li>
+      <li id="norte-prensa"></li>
+      <li>El Salado y el Itay se ven crecidos solo por el agua que les entra del río Paraguay. El 21 de diciembre, la Municipalidad de Limpio dijo que <a href="https://www.ultimahora.com/piquete-cue-canoas-se-desplazan-sobre-la-ruta-y-250-familias-ya-dejaron-sus-casas" rel="noopener">también presionaban con agua propia</a> en Piquete Cué. Con lluvia fuerte <a href="https://www.hoy.com.py/nacionales/2024/04/24/limpio-bajo-agua-tras-intensas-lluvias-y-desborde-de-arroyo" rel="noopener">los arroyos desbordan solos</a>, como en abril de 2024.</li>
+      <li>En Costa Azul, con más de 8 m, marca mucha agua entre las casas. No encontramos informes para saber si es así.</li>
+      <li id="norte-rellenos"></li>
+    </ul>
+
+    <h3>En San Antonio y Villeta</h3>
+    <ul>
+      <li id="sur-reglas"></li>
+      <li id="sur-fotos"></li>
+      <li id="sur-prensa"></li>
+      <li id="sur-costanera"></li>
+      <li id="sur-argentina"></li>
+    </ul>
+
     <h3>La regla</h3>
     <ul>
       <li id="regla-alertas"></li>
@@ -544,20 +580,20 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
       <li>La lluvia, los raudales y los arroyos. Solo el río.</li>
       <li>Desagües, bombas y filtraciones. Supone que la Costanera aguanta entera hasta su cresta.</li>
       <li>Las obras y rellenos de la costa posteriores a 2010, salvo la Costanera.</li>
-      <li>Fuera de Asunción (Chaco'i, Lambaré, Mariano Roque Alonso) nunca se probó.</li>
+      <li>En Chaco'i y Lambaré nunca se probó.</li>
       <li>Fuera del recuadro de rayas no hay simulación.</li>
     </ul>
 
     <h3>Las fotos satelitales</h3>
     <p>Las marcas que dicen "foto satelital" tienen una imagen real de ese día. Al tocar una aparece un control: movelo hacia "Foto satelital" para verla encima de la simulación y comparar.</p>
-    <p>En la foto el río se ve marrón. Entre casas y bajo árboles el agua no se ve desde arriba. Por eso ahí el azul llega más lejos que el agua de la foto, igual que donde la simulación marca de más.</p>
+    <p>En la foto el río se ve marrón, o gris claro si refleja el sol. Entre casas y bajo árboles el agua no se ve desde arriba. Por eso ahí el azul llega más lejos que el agua de la foto, igual que donde la simulación marca de más.</p>
 
     <h3>Las fotos de prensa</h3>
     <p>Los puntos rojos llenos tienen una foto de ese lugar con agua. Sirven para comparar la simulación con lo que pasó. En cada crecida se muestran solo sus fotos e informes.</p>
     <p>La foto se carga desde el sitio del medio, con su crédito y el enlace a la nota. El lugar se ubicó con el pie de foto o el texto de la nota: puede estar corrido una o dos cuadras.</p>
 
     <h3>Para decidir qué hacer</h3>
-    <p>Seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y al <a href="https://emergencia.asuncion.gov.py/" rel="noopener">Portal de Emergencia de la Municipalidad</a>.</p>
+    <p>Seguí a la <a href="https://www.sen.gov.py/" rel="noopener">Secretaría de Emergencia Nacional</a> y a tu municipalidad. La de Asunción tiene un <a href="https://emergencia.asuncion.gov.py/" rel="noopener">portal de emergencia</a>.</p>
 
     <h3>Ir a una zona</h3>
     <div class="zonas" id="zonas"></div>
@@ -570,15 +606,19 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   </div>
 </dialog>
 
-<!-- La lista de ciudades, desde el nombre en el título. Cada ciudad tiene su dirección: Asunción, la principal, y el resto en su carpeta. -->
+<!-- La lista de ciudades, desde el nombre en el título o, con el tablero abajo, desde el botón del mapa. Las que llevan data-lugar están en este mismo mapa: elegirlas mueve la cámara y
+     cambia la dirección, sin cargar nada (ver LUGARES_DEL_MAPA). Las otras tienen su propia página, en su carpeta. -->
 <dialog id="ciudades" class="inferior" aria-labelledby="titulo-ciudades">
   <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
   <div class="hoja">
     <h2 id="titulo-ciudades">Elegí una ciudad</h2>
     <ul class="ciudades">
-      <li><a href="./" aria-current="page">Asunción <small>Estás acá</small></a></li>
+      <li><a href="./" data-lugar="" aria-current="page">Asunción <small>Estás acá</small></a></li>
+      <li><a href="mariano-roque-alonso" data-lugar="mariano-roque-alonso">Mariano Roque Alonso <small>Estás acá</small></a></li>
+      <li><a href="limpio" data-lugar="limpio">Limpio <small>Estás acá</small></a></li>
+      <li><a href="san-antonio" data-lugar="san-antonio">San Antonio <small>Estás acá</small></a></li>
+      <li><a href="villeta" data-lugar="villeta">Villeta <small>Estás acá</small></a></li>
       <li><a href="concepcion/">Concepción</a></li>
-      <li><a href="villeta/">Villeta</a></li>
       <li><a class="otra" href="https://forms.gle/AEhRvMN3qkUspbpE6" rel="noopener" data-uso="enlace-ciudad">+ Proponé otra ciudad <small>Es un formulario corto, sin cuenta</small></a></li>
     </ul>
   </div>
@@ -613,7 +653,10 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
     <h3><time datetime="2026-12-22">22 de diciembre de 2026</time></h3>
     <ul>
-      <li><strong>Dos ciudades más, Concepción y Villeta:</strong> ya tienen su simulador. Se eligen tocando el nombre de la ciudad, en el título.</li>
+      <li><strong>Mariano Roque Alonso, Limpio, San Antonio y Villeta:</strong> ya están en este mapa. Se eligen tocando el nombre de la ciudad, y cada una tiene su enlace para compartir.</li>
+      <li><strong>Una ciudad más, Concepción:</strong> tiene su propio simulador, en la misma lista.</li>
+      <li><strong>Última foto satelital:</strong> ahora es la del 18 de diciembre, con el río en 7,70 m.</li>
+      <li><strong>Dos rellenos sin simular:</strong> el del puerto de Mariano Roque Alonso y el de enfrente, en el Chaco. Son más nuevos que el mapa de alturas y la simulación los mojaba de más.</li>
       <li><strong>Tres lugares más con agua:</strong> la Biblioteca del Congreso, el Centro Comunal de Loma San Jerónimo y el paseo costero de Villa Elisa.</li>
     </ul>
 
@@ -653,9 +696,20 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
 <script>
 const VISTA = { center: [-57.632, -25.288], zoom: 12.2, pitch: 54, bearing: 15 };
+// Las ciudades de este mapa. Todas van con la regla de Asunción y cada una tiene su dirección: /limpio abre esta misma página, ya ubicada ahí
+// (visor/_redirects). `titulo` es el nombre corto, para que entre arriba en un teléfono.
+// `vista` es la cámara en 3D. En 2D se encuadra `costa` en el mapa que deja a la vista el tablero, que en un teléfono es poco.
+// `vecina`: no es Asunción. La alerta es de otra ciudad y hay muchos menos datos para comprobar.
+const LUGARES_DEL_MAPA = {
+  '': { titulo: 'Asunción', vista: VISTA, costa: [[-57.665, -25.299], [-57.607, -25.262]] },
+  'mariano-roque-alonso': { titulo: 'Roque Alonso', vista: { ...VISTA, center: [-57.549, -25.206], zoom: 12.6 }, costa: [[-57.585, -25.225], [-57.525, -25.176]], vecina: true },
+  'limpio': { titulo: 'Limpio', vista: { ...VISTA, center: [-57.496, -25.132], zoom: 12.4 }, costa: [[-57.528, -25.165], [-57.462, -25.093]], vecina: true },
+  'san-antonio': { titulo: 'San Antonio', vista: { ...VISTA, center: [-57.576, -25.418], zoom: 12.9 }, costa: [[-57.600, -25.438], [-57.556, -25.396]], vecina: true },
+  'villeta': { titulo: 'Villeta', vista: { ...VISTA, center: [-57.5665, -25.5125], zoom: 13 }, costa: [[-57.590, -25.532], [-57.552, -25.492]], vecina: true },
+};
 const CERCA = { zoom: 14.5, pitch: 60, bearing: 15 };
 const ZONAS = [
-  ['Toda la ciudad', VISTA],
+  ['Toda la ciudad', null],   // la vista del lugar en el que se está
   ['Bañado Norte', { center: [-57.596, -25.252], ...CERCA }],
   ['Chacarita y centro', { center: [-57.628, -25.281], ...CERCA }],
   ['Sajonia', { center: [-57.667, -25.296], ...CERCA }],
@@ -695,7 +749,9 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Dónde va el tablero lo decide la hoja de estilos según la pantalla: 'hoja' (abajo), 'lateral' (a la izquierda) o 'tarjeta' (flotando).
 const disposicion = () => getComputedStyle($('tablero')).getPropertyValue('--disposicion').trim();
 
-let capas, mapa, mapaListo = false, nivel, marcas, indices, lienzo, pincel, salida, pixeles, pendiente = false, enlacePendiente = 0;
+let capas, mapa, mapaListo = false, nivel, marcas, pendiente = false, enlacePendiente = 0;
+// En qué ciudad se está, y la simulación, que va por pedazos: se baja cada uno cuando hace falta (ver `prepararPedazos`).
+let lugar = '', pedazos = [];
 // La foto satelital del nivel elegido, cuánto se la ve sobre la simulación (de 0 a 1) y cuál tiene cargada el mapa.
 let fotoActiva = null, opacidad = 0, enMapa = '', opacidadEdificios = 1;
 // La marca elegida (una de `marcas`) y la disposición del tablero la última vez que se acomodó el mapa.
@@ -776,29 +832,109 @@ async function bajar(direccion, comoPedir, alAvanzar) {
 
 /* ---------- la simulación: un lienzo que se repinta con cada nivel ---------- */
 
-async function cargarSimulacion() {
-  // Es lo más pesado de la página: se baja por partes para poder mostrar cuánto va.
-  const tramo = HASTA_LA_SIMULACION - HASTA_EL_SCRIPT;
-  const archivo = await bajar(`datos/${capas.simulacion}`, GUARDADA, parte => avisarCarga('inicio', 'Cargando la simulación', parte === null ? null : HASTA_EL_SCRIPT + tramo * parte));
-  const imagen = new Image();
-  imagen.src = URL.createObjectURL(archivo);
-  await imagen.decode();
-  const [ancho, alto] = capas.tamanio;
-  const lector = Object.assign(document.createElement('canvas'), { width: ancho, height: alto }).getContext('2d', { willReadFrequently: true });
-  lector.drawImage(imagen, 0, 0);
-  const datos = lector.getImageData(0, 0, ancho, alto).data;
-  URL.revokeObjectURL(imagen.src);   // recién acá, con los píxeles ya leídos
-  // Por píxel: lectura que lo moja (rojo) y la más baja a menos de una cuadra (verde), juntas en un número.
-  indices = new Uint16Array(ancho * alto);
-  for (let i = 0; i < indices.length; i++) indices[i] = datos[4 * i] << 8 | datos[4 * i + 1];
-  lienzo = Object.assign(document.createElement('canvas'), { width: ancho, height: alto });
-  pincel = lienzo.getContext('2d');
-  salida = pincel.createImageData(ancho, alto);
-  pixeles = new Uint32Array(salida.data.buffer);
+// El mapa cubre Asunción y las ciudades vecinas, en pedazos. Quien mira Asunción baja solo el suyo: cada uno de los otros se trae cuando
+// el mapa se acerca a él (`traerCercanos`). Todos usan la misma cuadrícula y se tocan sin pisarse (visor/vecinas.py).
+// De cada uno: `nombre` ('' es el de Asunción), sus esquinas y su archivo; `bajando`; `indices`, cuando ya se leyó; `pintado`, el nivel
+// que tiene pintado; `foto`, la foto satelital que tiene puesta.
+function prepararPedazos() {
+  pedazos = [{ nombre: '', ...capas }, ...(capas.pedazos || [])].map(({ nombre, esquinas, simulacion, tamanio }) => ({ nombre, esquinas, simulacion, tamanio, bajando: false, parte: 0, indices: null, pintado: null, foto: '' }));
+}
+
+// Baja y lee esos pedazos a la vez. `avisar` recibe cuánto va entre todos, o null si no se puede medir.
+async function cargarSimulacion(cuales, avisar) {
+  const partes = cuales.map(() => 0);
+  await Promise.all(cuales.map(async (p, i) => {
+    // Es lo más pesado de la página: se baja por partes para poder mostrar cuánto va.
+    const archivo = await bajar(`datos/${p.simulacion}`, GUARDADA, parte => {
+      partes[i] = parte;
+      avisar(partes.includes(null) ? null : partes.reduce((a, b) => a + b) / partes.length);
+    });
+    const imagen = new Image();
+    imagen.src = URL.createObjectURL(archivo);
+    await imagen.decode();
+    const [width, height] = p.tamanio, lienzo = () => Object.assign(document.createElement('canvas'), { width, height });
+    const lector = lienzo().getContext('2d', { willReadFrequently: true });
+    lector.drawImage(imagen, 0, 0);
+    const datos = lector.getImageData(0, 0, width, height).data;
+    URL.revokeObjectURL(imagen.src);   // recién acá, con los píxeles ya leídos
+    // Por píxel: lectura que lo moja (rojo) y la más baja a menos de una cuadra (verde), juntas en un número.
+    const indices = new Uint16Array(width * height);
+    for (let k = 0; k < indices.length; k++) indices[k] = datos[4 * k] << 8 | datos[4 * k + 1];
+    p.lienzo = lienzo();
+    p.pincel = p.lienzo.getContext('2d');
+    p.salida = p.pincel.createImageData(width, height);
+    p.pixeles = new Uint32Array(p.salida.data.buffer);
+    p.indices = indices;
+  }));
+}
+
+// Los pedazos que hacen falta para mirar una ciudad: los que tocan su costa. Asunción es el primero.
+function pedazosDe(id) {
+  const { costa } = LUGARES_DEL_MAPA[id];
+  return costa ? pedazos.filter(p => sePisan(p, costa)) : pedazos.slice(0, 1);
+}
+
+// Baja esos pedazos, si faltan, y los suma al mapa. Lo que ya está sigue andando mientras tanto, y también si alguno falla.
+// Los que bajan a la vez comparten la barra. `parte` es cuánto llegó de cada uno, o null si no se puede medir.
+function traerPedazos(cuales) {
+  const enCamino = () => pedazos.filter(p => p.bajando && p.parte !== 1);
+  for (const p of cuales.filter(p => !p.indices && !p.bajando)) {
+    Object.assign(p, { bajando: true, parte: 0 });
+    cargarSimulacion([p], parte => {
+      p.parte = parte;
+      const partes = pedazos.filter(q => q.bajando).map(q => q.parte);
+      if (enCamino().some(aLaVista)) avisarCarga('zonas', 'Cargando esta parte del mapa', partes.includes(null) ? null : partes.reduce((a, b) => a + b) / partes.length);
+    })
+      .then(() => {
+        p.bajando = false;
+        if (!mapaListo) return;   // eligieron la ciudad antes de que el mapa termine de cargar: ahí se ponen todos los que llegaron
+        ponerPedazo(p);
+        mapa.getSource('afuera').setData(fueraDelArea());
+        pintarSimulacion();
+        reflejarFoto();
+      })
+      .catch(error => {
+        console.error(error);
+        p.parte = 1;   // no cuenta más para la barra
+        setTimeout(() => { p.bajando = false; traerCercanos(); }, 10e3);   // si sigue haciendo falta, se vuelve a intentar
+      })
+      .finally(() => { if (!enCamino().length) terminarCarga('zonas'); });
+  }
+}
+
+// Los que ya se ven o están a una pantalla de verse: así, casi siempre, el agua ya está cuando el mapa llega. En 2D, "pantalla" es lo
+// que deja libre el tablero, que en un teléfono tapa la mitad. Mientras se carga lo primero no se pide nada más, para no demorarlo.
+function traerCercanos() {
+  if (!uso.completo) return;
+  const [[x0, y0], [x1, y1]] = mapa.getBounds().toArray(), { top, bottom, left } = mapa.getPadding(), { clientWidth, clientHeight } = $('mapa');
+  const tapa = mapa.getPitch() < 1 ? 1 : 0, porAncho = (x1 - x0) / clientWidth, porAlto = (y1 - y0) / clientHeight;
+  const oeste = x0 + tapa * left * porAncho, sur = y0 + tapa * bottom * porAlto, norte = y1 - tapa * top * porAlto;
+  const dx = tapa * (x1 - oeste), dy = tapa * (norte - sur);   // en 3D la vista ya llega hasta el horizonte
+  traerPedazos(pedazos.filter(p => sePisan(p, [[oeste - dx, sur - dy], [x1 + dx, norte + dy]])));
+}
+
+// Pone un pedazo ya leído en el mapa, debajo de todo lo demás.
+function ponerPedazo(p) {
+  const id = `simulacion${p.nombre}`;
+  mapa.addSource(id, { type: 'canvas', canvas: p.lienzo, coordinates: p.esquinas, animate: false });
+  mapa.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 0 } }, 'afuera');
+}
+
+// Si ese pedazo toca un rectángulo, que va de una esquina, la de abajo a la izquierda, a la otra.
+function sePisan(p, [[x0, y0], [x1, y1]]) {
+  const [[oeste, norte], , [este, sur]] = p.esquinas;
+  return x0 < este && x1 > oeste && y0 < norte && y1 > sur;
+}
+
+// Si una parte de ese pedazo cae en lo que muestra el mapa. Lo que no se ve no se pinta, y tampoco se bajan sus fotos.
+function aLaVista(p) {
+  return !mapaListo || sePisan(p, mapa.getBounds().toArray());
 }
 
 function pintarSimulacion() {
-  if (!indices) return;   // la simulación todavía está bajando: se pinta cuando llegue
+  // Los que todavía están bajando se pintan cuando lleguen, y los que no se ven, cuando el mapa se mueva hasta ellos.
+  const faltan = pedazos.filter(p => p.indices && p.pintado !== nivel && aLaVista(p));
+  if (!faltan.length) return;
   const q = (nivel - capas.lectura.desde) / capas.lectura.paso;
   const mojado = new Float32Array(256);
   for (let v = 0; v < 256; v++) mojado[v] = Math.min(1, Math.max(0, (q - v) / BORDE + 0.5));
@@ -814,14 +950,18 @@ function pintarSimulacion() {
       tabla[t << 8 | m] = (Math.round(opacidad * 255) << 24 | canal(2) << 16 | canal(1) << 8 | canal(0)) >>> 0;
     }
   }
-  for (let i = 0; i < pixeles.length; i++) pixeles[i] = tabla[indices[i]];
-  pincel.putImageData(salida, 0, 0);
-  if (mapaListo) {
-    const fuente = mapa.getSource('simulacion');
-    fuente.play();
-    fuente.pause();   // al pausar, MapLibre vuelve a leer el lienzo una vez
-    mapa.triggerRepaint();
+  for (const p of faltan) {
+    const { indices, pixeles } = p;
+    for (let i = 0; i < pixeles.length; i++) pixeles[i] = tabla[indices[i]];
+    p.pincel.putImageData(p.salida, 0, 0);
+    p.pintado = nivel;
+    const fuente = mapaListo && mapa.getSource(`simulacion${p.nombre}`);
+    if (fuente) {
+      fuente.play();
+      fuente.pause();   // al pausar, MapLibre vuelve a leer el lienzo una vez
+    }
   }
+  if (mapaListo) mapa.triggerRepaint();
 }
 
 /* ---------- estado: el nivel elegido ---------- */
@@ -841,11 +981,11 @@ function desdeLaFoto(foto) {
   return foto.ultima && Math.abs(d) >= 0.05 ? ` Desde ese día el río ${d > 0 ? 'subió' : 'bajó'} ${cuanto(d)}.` : '';
 }
 
-// La alerta que la Municipalidad fija para ese nivel del río.
+// La alerta que la Municipalidad de Asunción fija para ese nivel del río. Es para su ciudad: en las otras se aclara.
 function reflejarAlerta() {
   const alerta = capas.alertas.niveles.findLast(a => nivel >= a.desde), chapa = $('alerta');
   chapa.className = `alerta ${alerta ? alerta.clase : ''}`;
-  chapa.textContent = alerta ? alerta.nombre : 'Sin alerta';
+  chapa.textContent = (alerta ? alerta.nombre : 'Sin alerta') + (LUGARES_DEL_MAPA[lugar].vecina ? ' en Asunción' : '');
 }
 
 // En la marca de otra crecida se ven sus fotos e informes; en el resto, los de esta, hasta el nivel elegido.
@@ -859,50 +999,77 @@ function reflejarLugares() {
 
 // Con menos río que el del informe de prensa más bajo no hay con qué corregir entre las casas.
 function avisoDeNivel() {
+  if (LUGARES_DEL_MAPA[lugar].vecina) return `${enVilleta()}Acá hay pocos lugares comprobados: puede errar más.`;
   const desde = capas.prueba.informes_desde;
   if (nivel < capas.alertas.niveles[0].desde || nivel > desde - CERCA_DE_FOTO_M) return '';
   return `Con menos de ${metros(desde)} m no hay informes de prensa para corregir: entre las casas puede marcar agua de más.`;
 }
 
+// Villeta tiene su propia regla: ahí se dice cuánto marcó ese día o, si no hay dato, cuánto marcaría. Con el gráfico de la subida no,
+// porque el nivel cambia todo el tiempo.
+function enVilleta() {
+  if (lugar !== 'villeta' || !$('subida').hidden) return '';
+  const { base, por_metro, medidas } = capas.villeta, dato = capas.ultimo_dato;
+  if (marcaElegida && marcaElegida.esElDato && medidas[dato.fecha]) return `La regla de Villeta marcó ${metros(medidas[dato.fecha])} m ${cuandoFue(dato.fecha)}. `;
+  if (fotoActiva && medidas[fotoActiva.fecha]) return `La regla de Villeta marcó ${metros(medidas[fotoActiva.fecha])} m ese día. `;
+  return `En la regla de Villeta serían unos ${metros(base + por_metro * nivel)} m. `;
+}
+
 // La foto se ve solo en su nivel. Los edificios en 3D se apagan a medida que aparece: tapan justo lo que se quiere mirar.
 function aplicarCapas() {
   const cuanto = fotoActiva && enMapa === fotoActiva.id ? opacidad : 0;
-  if (mapa.getLayer('imagen')) mapa.setPaintProperty('imagen', 'raster-opacity', cuanto);
+  // Un pedazo que no se ve puede tener puesta todavía la foto de otra crecida: esa queda apagada.
+  for (const p of pedazos) if (p.foto) mapa.setPaintProperty(`imagen${p.nombre}`, 'raster-opacity', fotoActiva && p.foto === fotoActiva.id ? cuanto : 0);
+  // Las rayas de lo que no se simula también se apagan.
+  if (mapa.getLayer('rellenos')) {
+    mapa.setPaintProperty('rellenos', 'fill-opacity', 1 - cuanto);
+    mapa.setPaintProperty('rellenos-carteles', 'text-opacity', 1 - cuanto);
+  }
   if (!mapa.getLayer('building-3d')) return;
   mapa.setLayoutProperty('building-3d', 'visibility', $('ver-3d').checked ? 'visible' : 'none');
   mapa.setPaintProperty('building-3d', 'fill-extrusion-opacity', opacidadEdificios * (1 - cuanto));
 }
 
-// La foto satelital se baja recién cuando se la pide y queda encima de la simulación.
+// La foto satelital se baja recién cuando se la pide y queda encima de la simulación. Va en los mismos pedazos: se traen los que se ven.
 async function reflejarFoto() {
   if (!mapaListo) return;
   const foto = fotoActiva, cartel = $('extremo-foto');
-  if (foto && opacidad > 0 && enMapa !== foto.id) {
-    const url = `datos/fotos/${foto.id}.webp`;
-    if (!bajadas.has(url)) bajadas.set(url, Object.assign(new Image(), { src: url }).decode());
+  const faltan = foto && opacidad > 0 ? pedazos.filter(p => p.indices && p.foto !== foto.id && aLaVista(p)) : [];
+  if (faltan.length) {
     cartel.textContent = 'Cargando…';
-    avisarCarga(url, 'Cargando la foto', null);
-    const bajo = await bajadas.get(url).then(() => true, () => false);
-    terminarCarga(url);
+    avisarCarga(foto.id, 'Cargando la foto', null);
+    const bajaron = await Promise.all(faltan.map(async p => {
+      const url = direccionDeFoto(foto, p);
+      if (!bajadas.has(url)) bajadas.set(url, Object.assign(new Image(), { src: url }).decode());
+      const bajo = await bajadas.get(url).then(() => true, () => false);
+      if (!bajo) bajadas.delete(url);  // el próximo intento la vuelve a pedir
+      return bajo;
+    }));
+    terminarCarga(foto.id);
     if (fotoActiva !== foto) return;   // se eligió otro nivel mientras bajaba
-    if (!bajo) {
-      bajadas.delete(url);             // el próximo intento la vuelve a pedir
+    if (!bajaron.every(Boolean)) {
       cartel.textContent = 'No cargó';
       return;
     }
-    if (enMapa !== foto.id) {
-      // Se cambia la capa entera: así nunca queda a la vista la foto de otra crecida mientras llega la nueva.
-      if (mapa.getLayer('imagen')) { mapa.removeLayer('imagen'); mapa.removeSource('imagen'); }
-      mapa.addSource('imagen', { type: 'image', url, coordinates: foto.esquinas });
-      mapa.addLayer({
-        id: 'imagen', type: 'raster', source: 'imagen',
-        paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 },
-      }, 'afuera');
-      enMapa = foto.id;
-    }
+    for (const p of faltan) if (p.foto !== foto.id) ponerFoto(p, foto);
+    enMapa = foto.id;
   }
   cartel.textContent = 'Foto satelital';
   aplicarCapas();
+}
+
+const direccionDeFoto = (foto, p) => `datos/fotos/${foto.id}${p.nombre}.webp`;
+
+// Se cambia la capa entera: así nunca queda a la vista la foto de otra crecida mientras llega la nueva.
+function ponerFoto(p, foto) {
+  const id = `imagen${p.nombre}`;
+  if (p.foto) { mapa.removeLayer(id); mapa.removeSource(id); }
+  mapa.addSource(id, { type: 'image', url: direccionDeFoto(foto, p), coordinates: p.nombre ? p.esquinas : foto.esquinas });
+  mapa.addLayer({
+    id, type: 'raster', source: id,
+    paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 },
+  }, 'afuera');
+  p.foto = foto.id;
 }
 
 // Cuánto se ve la foto satelital sobre la simulación: lo dice su control, de 0 a 1.
@@ -958,7 +1125,7 @@ function elegir(n, origen, marca) {
     $('opacidad').value = 0;
     reflejarMezcla();
   }
-  const pie = foto ? `Foto satelital de ${foto.satelite} (${foto.operador}), ${fechaLarga(foto.fecha)}, en ${foto.color}. ${foto.nota}${desdeLaFoto(foto)}` : avisoDeNivel();
+  const pie = foto ? `Foto satelital de ${foto.satelite} (${foto.operador}), ${fechaLarga(foto.fecha)}, en ${foto.color}. ${foto.nota}${desdeLaFoto(foto)} ${enVilleta()}`.trim() : avisoDeNivel();
   if ($('pie').textContent !== pie) $('pie').textContent = pie;   // es una región viva: se toca solo si cambia
   reflejarLugares();
   // El enlace se actualiza cuando la regla queda quieta: Safari limita cuántas veces por segundo se puede.
@@ -970,6 +1137,48 @@ function elegir(n, origen, marca) {
   if (!pendiente) {
     pendiente = true;
     requestAnimationFrame(() => { pendiente = false; pintarSimulacion(); });
+  }
+}
+
+/* ---------- las ciudades de este mapa ---------- */
+
+// Lleva el mapa a una de sus ciudades: el título, la lista, la dirección y la cámara. La regla es la misma; si falta bajar esa parte de la simulación, se trae.
+function irALugar(id) {
+  const { titulo } = LUGARES_DEL_MAPA[id];
+  lugar = id;
+  $('abrir-ciudades').firstChild.data = $('ciudad-mapa').firstChild.firstChild.data = titulo;
+  $('abrir-ciudades').parentElement.classList.toggle('largo', titulo.length > 10);
+  $('abrir-ciudades').setAttribute('aria-label', `${titulo}. Cambiar de ciudad`);
+  for (const a of document.querySelectorAll('#ciudades [data-lugar]')) {
+    if (a.dataset.lugar === id) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  }
+  document.title = `Crecida del río Paraguay en ${titulo}: simulador`;
+  if (id) anotarUso(`ciudad-${id}`);
+  if (!mapa) return;   // al entrar por el enlace de una ciudad, el mapa se crea ya ubicado ahí
+  history.replaceState(null, '', (id || './') + location.search + location.hash);
+  traerPedazos(pedazosDe(id));
+  elegir(nivel, $('subida').hidden ? 'lugar' : 'subida');   // la alerta y el aviso dependen de la ciudad
+  acomodarMapa();   // el tablero pudo cambiar de alto: se le dice al mapa antes de volar
+  const destino = camaraDe(id);
+  quieto ? mapa.jumpTo(destino) : mapa.flyTo({ ...destino, duration: 1400 });
+}
+
+// Desde dónde se mira una ciudad, en 2D o en 3D según el interruptor.
+function camaraDe(id) {
+  const { vista, costa } = LUGARES_DEL_MAPA[id];
+  if ($('ver-3d').checked) return vista;
+  return { ...vista, ...(costa && mapa.cameraForBounds(costa, { padding: 10, maxZoom: vista.zoom })), ...PLANO };
+}
+
+function prepararLugares() {
+  for (const a of document.querySelectorAll('#ciudades [data-lugar]')) {
+    a.addEventListener('click', e => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !mapa) return;   // en otra pestaña, o si el mapa no llegó a cargar, es un enlace como cualquiera
+      e.preventDefault();
+      $('ciudades').close();
+      irALugar(a.dataset.lugar);
+    });
   }
 }
 
@@ -1321,6 +1530,7 @@ function prepararAsa() {
 
 // El tablero tapa parte del mapa: el centro se corre a lo que queda a la vista y los créditos se apartan.
 // sobra() y correrDocumento() están en el script de más arriba, el que corre antes de que llegue la biblioteca del mapa.
+let huecoPuesto = '';
 function acomodarMapa() {
   const tablero = $('tablero'), forma = disposicion();
   correrDocumento();
@@ -1328,7 +1538,15 @@ function acomodarMapa() {
   const abajo = forma === 'hoja' ? tablero.offsetHeight : 0;
   const izquierda = forma === 'hoja' ? 0 : tablero.offsetLeft + tablero.offsetWidth;
   $('mapa').style.setProperty('--hueco-abajo', `${abajo}px`);
-  if (mapa) mapa.setPadding({ top: sobra(), right: 0, bottom: abajo, left: izquierda });
+  // Con el tablero abajo, la franja de arriba es de los botones: el mapa encuadra debajo, salvo que quede demasiado poco lugar.
+  const boton = $('ciudad-mapa'), botones = boton.offsetTop + boton.offsetHeight;
+  const arriba = forma === 'hoja' && document.body.offsetHeight - abajo - botones > 150 ? botones : sobra();
+  const hueco = { top: arriba, right: 0, bottom: abajo, left: izquierda };
+  // Solo si cambió: `setPadding` corta el vuelo que esté en curso, y al ir a otra ciudad el tablero cambia de alto.
+  if (mapa && JSON.stringify(hueco) !== huecoPuesto) {
+    huecoPuesto = JSON.stringify(hueco);
+    mapa.setPadding(hueco);
+  }
   if (forma !== ultimaDisposicion && marcaElegida) mostrarMarca(marcaElegida.boton, true);
   ultimaDisposicion = forma;
 }
@@ -1427,6 +1645,7 @@ function seguirCargaDelMapa(conRelieve) {
     llegadas.clear();
     terminarCarga('inicio');
     terminarCarga('mapa');
+    traerCercanos();   // en una pantalla grande ya se ve parte de las ciudades vecinas
   });
   mapa.once('styledata', () => { conEstilo = true; });
   mapa.on('error', e => {
@@ -1437,17 +1656,48 @@ function seguirCargaDelMapa(conRelieve) {
   });
 }
 
+// Lo que queda fuera de la simulación. Mientras falta bajar un pedazo, su parte también se aclara: sin agua pintada parecería seca.
+function fueraDelArea() {
+  const borde = capas.contorno || capas.esquinas, zona = (properties, ...coordinates) => ({ type: 'Feature', properties, geometry: { type: 'Polygon', coordinates } });
+  const cerrado = anillo => [...anillo, anillo[0]];
+  return { type: 'FeatureCollection', features: [
+    zona({ borde: true }, [[-62, -29], [-53, -29], [-53, -21], [-62, -21], [-62, -29]], cerrado(borde)),
+    ...pedazos.filter(p => !p.indices).map(p => zona({}, cerrado(p.esquinas))),
+  ] };
+}
+
+// Los rellenos más nuevos que el modelo de terreno: rayas en diagonal, ni el azul del agua ni el mapa limpio de lo seco.
+function ponerRellenos(antes) {
+  const lado = 16, dibujo = Object.assign(document.createElement('canvas'), { width: lado, height: lado }).getContext('2d');
+  Object.assign(dibujo, { fillStyle: 'rgba(247, 248, 245, 0.55)', strokeStyle: 'rgba(120, 126, 134, 0.7)', lineWidth: 3 });
+  dibujo.fillRect(0, 0, lado, lado);
+  for (const x of [-lado, 0, lado]) { dibujo.beginPath(); dibujo.moveTo(x - 2, lado + 2); dibujo.lineTo(x + lado + 2, -2); dibujo.stroke(); }
+  mapa.addImage('rayas', dibujo.getImageData(0, 0, lado, lado), { pixelRatio: 2 });
+  mapa.addSource('rellenos', { type: 'geojson', data: 'datos/sin-simular.geojson' });
+  mapa.addLayer({
+    id: 'rellenos', type: 'fill', source: 'rellenos', filter: ['!', ['has', 'texto']],
+    // Sin transición: en 3D el relieve guarda un cuadro del medio y las rayas quedaban dibujadas sobre la foto satelital.
+    paint: { 'fill-pattern': 'rayas', 'fill-opacity-transition': { duration: 0 } },
+  }, antes);
+  mapa.addLayer({
+    id: 'rellenos-carteles', type: 'symbol', source: 'rellenos', filter: ['has', 'texto'], minzoom: 11.5,
+    layout: { 'text-field': ['get', 'texto'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 12 },
+    paint: { 'text-color': '#10161D', 'text-halo-color': '#F7F8F5', 'text-halo-width': 2 },
+  });
+}
+
 function prepararMapa() {
   const en3d = $('ver-3d').checked;   // en teléfono arranca en 2D: lo decide el script que está junto al interruptor
   mapa = new maplibregl.Map({
-    container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', ...VISTA, ...(en3d ? {} : PLANO),
+    container: 'mapa', style: 'https://tiles.openfreemap.org/styles/liberty', ...LUGARES_DEL_MAPA[lugar].vista, ...(en3d ? {} : PLANO),
     maxPitch: en3d ? INCLINACION_MAXIMA : 0, minZoom: 10, attributionControl: false, locale: TEXTOS_DEL_MAPA,
-    maxBounds: [[-58.05, -25.62], [-57.2, -24.98]],
+    maxBounds: [[-58.05, -25.82], [-57.12, -24.88]],
     // Por los lugares, que los pide el mapa, también se pregunta siempre. Por las fotos satelitales no: cada una lleva su
     // fecha en el nombre y no cambia; una foto nueva es un archivo nuevo, que nombra `capas.json`.
     transformRequest: direccion => (new URL(direccion, location.href).href === LUGARES ? { url: direccion, ...SIN_DATO_VIEJO } : undefined),
   });
   acomodarMapa();
+  if (!en3d) mapa.jumpTo(camaraDe(lugar));   // recién acá se sabe cuánto mapa deja a la vista el tablero
   seguirCargaDelMapa(en3d);
   // Acercar y alejar van siempre, también en teléfono: no todos conocen el gesto de dos dedos.
   mapa.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
@@ -1480,15 +1730,12 @@ function prepararMapa() {
       attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>',
     });
     mapa.setSky({ 'sky-color': '#C9DAE8', 'horizon-color': '#EEF1EC', 'fog-color': '#EEF1EC', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.3 });
-    mapa.addSource('simulacion', { type: 'canvas', canvas: lienzo, coordinates: capas.esquinas, animate: false });
-    mapa.addLayer({ id: 'simulacion', type: 'raster', source: 'simulacion', paint: { 'raster-fade-duration': 0 } }, antes);
     // Fuera del área simulada el mapa se aclara y un recuadro de rayas marca el límite: el corte recto no es una orilla.
-    const [no, ne, se, so] = capas.esquinas;
-    mapa.addSource('afuera', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: {
-      type: 'Polygon', coordinates: [[[-62, -29], [-53, -29], [-53, -21], [-62, -21], [-62, -29]], [no, ne, se, so, no]],
-    } } });
-    mapa.addLayer({ id: 'afuera', type: 'fill', source: 'afuera', paint: { 'fill-color': '#F7F8F5', 'fill-opacity': 0.6 } }, antes);
-    mapa.addLayer({ id: 'afuera-borde', type: 'line', source: 'afuera', paint: { 'line-color': '#4A5561', 'line-width': 1.2, 'line-dasharray': [3, 3] } }, antes);
+    mapa.addSource('afuera', { type: 'geojson', data: fueraDelArea() });
+    mapa.addLayer({ id: 'afuera', type: 'fill', source: 'afuera', paint: { 'fill-color': '#F7F8F5', 'fill-opacity': 0.6, 'fill-antialias': false } }, antes);
+    mapa.addLayer({ id: 'afuera-borde', type: 'line', source: 'afuera', filter: ['has', 'borde'], paint: { 'line-color': '#4A5561', 'line-width': 1.2, 'line-dasharray': [3, 3] } }, antes);
+    pedazos.filter(p => p.indices).forEach(ponerPedazo);
+    if (capas.pedazos) ponerRellenos(antes);
     mapa.addSource('lugares', { type: 'geojson', data: LUGARES });
     // Lleno: hay foto de prensa del lugar. Aro: solo un informe escrito. Las fotos van encima.
     const conFoto = ['has', 'imagen'];
@@ -1516,6 +1763,12 @@ function prepararMapa() {
     // El relieve se pide recién acá, y solo en 3D: en 2D no se baja. Si movieron el interruptor mientras el mapa cargaba, se acomoda todo.
     if ($('ver-3d').checked !== en3d) reflejarVista(true);
     else if (en3d) mapa.setTerrain(RELIEVE);
+    mapa.on('move', e => {   // lo que entra en la vista puede tener pintado otro nivel, o faltar
+      pintarSimulacion();
+      if (e.originalEvent) traerCercanos();   // solo si lo mueve la persona: al volar a una ciudad pasa por encima de otras
+    });
+    mapa.on('moveend', traerCercanos);
+    mapa.on('moveend', reflejarFoto);
   });
 }
 
@@ -1529,8 +1782,22 @@ function prepararHoja() {
   $('prueba-ajustada').textContent = `Corregida, y probando cada lugar sin usarlo en la corrección, acertó a una cuadra en ${p.a_una_cuadra} de ${p.informes}. En el punto exacto, en ${p.en_el_punto} de ${p.informes}.`;
   $('prueba-fotos').textContent = `Contra las fotos de satélite, probando cada una sin usarla: marca ${p.pct_agua_vista} % del agua que se ve y deja seco ${p.pct_suelo_seco} % del suelo abierto que se ve seco. Sin corregir dejaba seco ${p.pct_suelo_seco_modelo} %.`;
   $('prueba-prensa').textContent = `Las ${p.fotos_prensa} fotos de prensa ubicadas no se usan para corregir. La simulación coincide con ${p.fotos_prensa_a_una_cuadra} a una cuadra o menos. De las ${p.fotos_prensa_lejos} que están lejos de todo informe, con ${p.fotos_prensa_lejos_a_una_cuadra}.`;
-  $('regla-alertas').textContent = `La franja de color es la alerta de la Municipalidad: amarilla desde ${metros(amarilla.desde)} m y roja desde ${metros(roja.desde)} m. Con menos, el río está en niveles normales.`;
+  $('regla-alertas').textContent = `La franja de color es la alerta de la Municipalidad de Asunción, para su ciudad: amarilla desde ${metros(amarilla.desde)} m y roja desde ${metros(roja.desde)} m. Con menos, el río está en niveles normales.`;
   $('regla-record').textContent = `Por encima de ${metros(capas.record.nivel)} m nunca se registró: ahí es solo el cálculo, sin nada con qué compararlo.`;
+  if (p.norte) {
+    const n = p.norte;
+    $('norte-fotos').textContent = `Contra ${n.crecidas} fotos de satélite con el río entre ${metros(n.crecidas_desde)} y ${metros(n.fotos_max)} m: marca ${n.costa_agua} % del agua que se ve y deja seco ${n.costa_seco} % del suelo abierto que se ve seco. En el valle del Salado, ${n.salado_agua} % y ${n.salado_seco} %.`;
+    $('norte-prensa').textContent = `Hay solo ${n.informes} informes de prensa que dicen el lugar: las pescaderías de Remanso y el puerto de Piquete Cué. Acertó a una cuadra en ${n.a_una_cuadra}, pero son muy pocos para medir cuánto se equivoca.`;
+    $('norte-rellenos').textContent = `Los dos rellenos rayados, el puerto y los depósitos de Roque Alonso y el de enfrente, en el Chaco, no se simulan: son más nuevos que el mapa de alturas. El ${fechaLarga(n.rellenos_foto)}, con ${metros(n.rellenos_nivel)} m, el satélite vio agua en ${n.rellenos_agua} % del primero.`;
+  }
+  if (p.sur) {
+    const { reglas, costanera, ...n } = p.sur;
+    $('sur-reglas').textContent = `Villeta tiene su propia regla y San Antonio no, pero todo este mapa va con la de Asunción. En Villeta el agua se pone a la altura que suele tener su regla con ese nivel en Asunción, y en el medio la diferencia se reparte a lo largo del río. En ${reglas.dias} días con más de ${reglas.desde} m y dato en las dos, la de Villeta se apartó de esa cuenta ${cuanto(reglas.peor)} como mucho.`;
+    $('sur-fotos').textContent = `Contra ${n.crecidas} fotos de satélite con el río entre ${metros(n.crecidas_desde)} y ${metros(n.fotos_max)} m: en Villeta marca ${n.villeta_agua} % del agua que se ve y deja seco ${n.villeta_seco} % del suelo abierto que se ve seco. En San Antonio marca ${n.san_antonio_agua} % del agua, pero hay muy poco suelo bajo y seco a la vista para saber si marca de más.`;
+    $('sur-prensa').textContent = `Hay solo ${n.informes} informes de prensa que dicen el lugar: el Paseo Costero de San Antonio y cinco puntos de la costa de Villeta. Acertó a una cuadra en ${n.a_una_cuadra} y en el punto exacto en ${n.en_el_punto}, pero son muy pocos para medir cuánto se equivoca.`;
+    $('sur-costanera').textContent = `En la Costanera de Villeta se queda corta: el 2 de diciembre ya tenía agua con ${metros(costanera.informado)} m en Asunción, y la simulación la moja recién con ${metros(costanera.simulado)} m.`;
+    $('sur-argentina').textContent = `En la orilla argentina marca agua de más: deja seco solo ${n.argentina_seco} % del suelo abierto que el satélite vio seco.`;
+  }
   const enlace = (texto, href) => Object.assign(document.createElement('a'), { textContent: texto, href, rel: 'noopener' });
   const fuente = (...partes) => { const li = document.createElement('li'); li.append(...partes); $('fuentes').append(li); };
   const lista = nombres => new Intl.ListFormat('es').format(nombres);
@@ -1549,13 +1816,19 @@ function prepararHoja() {
   fuente('Terreno: ', enlace('FABDEM V1-2', 'https://data.bris.ac.uk/datasets/s5hqmjcdj8yo2ibzi9b4ew3sn/readme.txt'),
     ' (Hawker y otros, 2022, Universidad de Bristol), con licencia CC BY-NC-SA 4.0. La simulación deriva de ese modelo y se comparte con la misma licencia: se puede copiar y adaptar citando la fuente, sin fines comerciales.',
     letraChica('FABDEM is produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.'));
+  if (capas.pedazos) {
+    fuente('Rellenos y comprobación del borde del agua en Mariano Roque Alonso y Limpio: imagen del 14 de diciembre de 2026, © Planet Labs PBC, ',
+      enlace('Planet Crisis Response', 'https://source.coop/planet/disasterdata'), ', con licencia ', enlace('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.es'), '.');
+    fuente('Trazado del río, para medir los kilómetros: ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'), '.');
+  }
+  if (capas.villeta) fuente('Nivel del río en Villeta: ', enlace('Dirección de Meteorología e Hidrología (DMH)', 'https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086211'), ', regla del puerto de Villeta. Su altura sobre el nivel del mar sale de un ', enlace('informe de la Universidad Católica', 'https://rioparaguay.uc.edu.py/wp-content/uploads/2019/03/Informe-de-Avance-14-IINV-280-30MARZO17.pdf'), ' de 2017.');
   fuente('Costanera y límite de Asunción: Municipalidad de Asunción, "Mapa en capas".');
   fuente(`Informes y fotos de prensa: ${lista(capas.medios)}. Cada punto del mapa enlaza a su nota. Las fotos son de cada medio y se muestran desde su sitio.`);
   fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
     '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
 
   // Los enlaces del aviso abren su hoja desde el principio.
-  for (const [boton, hoja] of [['abrir-info', 'info'], ['abrir-acerca', 'acerca'], ['abrir-novedades', 'novedades'], ['abrir-ciudades', 'ciudades']]) {
+  for (const [boton, hoja] of [['abrir-info', 'info'], ['abrir-acerca', 'acerca'], ['abrir-novedades', 'novedades'], ['abrir-ciudades', 'ciudades'], ['ciudad-mapa', 'ciudades']]) {
     $(boton).addEventListener('click', () => { $(hoja).showModal(); $(hoja).scrollTop = 0; });
   }
   prepararNovedades();
@@ -1564,7 +1837,7 @@ function prepararHoja() {
     boton.addEventListener('click', () => {
       anotarUso('zona');
       $('info').close();
-      const destino = $('ver-3d').checked ? vista : { ...vista, ...PLANO };
+      const destino = !vista ? camaraDe(lugar) : $('ver-3d').checked ? vista : { ...vista, ...PLANO };
       quieto ? mapa.jumpTo(destino) : mapa.flyTo({ ...destino, duration: 1400 });
     });
     $('zonas').append(boton);
@@ -1681,16 +1954,22 @@ async function iniciar() {
   capasComoLlegaron = await respuesta.text();
   capas = JSON.parse(capasComoLlegaron);
   nivel = Number(location.hash.slice(1)) || capas.ultimo_dato.nivel;
+  const pedido = location.pathname.split('/').pop();   // /limpio
+  if (pedido && LUGARES_DEL_MAPA[pedido]) irALugar(pedido);
   if (Number(location.hash.slice(1))) anotarUso('enlace-con-nivel');   // alguien compartió el enlace con un nivel
+  prepararPedazos();
   prepararRegla();
   prepararSubida();
   prepararHoja();
   prepararAsa();
+  prepararLugares();
   // El tablero ya puede decir el nivel y dejar mover la regla: la simulación, que es lo que más pesa, llega después.
   elegir(nivel);
   dibujarEscala();
   document.fonts.ready.then(dibujarEscala);   // el rótulo de la escala se mide con la letra ya cargada
-  await cargarSimulacion();
+  // Se espera solo lo de la ciudad por la que se entró.
+  const tramo = HASTA_LA_SIMULACION - HASTA_EL_SCRIPT;
+  await cargarSimulacion(pedazosDe(lugar), parte => avisarCarga('inicio', 'Cargando la simulación', parte === null ? null : HASTA_EL_SCRIPT + tramo * parte));
   pintarSimulacion();
   prepararMapa();
 }

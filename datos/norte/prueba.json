@@ -1,0 +1,19 @@
+{
+ "fotos": 23,
+ "fotos_desde": "1983",
+ "fotos_min": 4.11,
+ "fotos_max": 8.96,
+ "pct_agua_vista": 99,
+ "pct_suelo_seco": 92,
+ "crecidas": 14,
+ "crecidas_desde": 6.55,
+ "costa_agua": 99,
+ "costa_seco": 92,
+ "chaco_agua": 99,
+ "chaco_seco": 94,
+ "salado_agua": 100,
+ "salado_seco": 92,
+ "rellenos_foto": "2026-12-18",
+ "rellenos_nivel": 7.7,
+ "rellenos_agua": 14
+}

@@ -12,7 +12,8 @@ píxel del satélite. El 0 queda para "sin dato".
   a gris: la corrección atmosférica las deja con colores falsos.
 - Landsat 4 (MSS): no tiene banda azul. El color se aproxima con verde, rojo e infrarrojo.
 
-Se puede volver a correr: saltea las que ya están.
+Cubre Asunción y las ciudades vecinas. Se puede volver a correr: saltea las que ya están. Con fechas al final, baja solo esas:
+uv run visor/bajar_fotos.py 2019-06-06 2026-12-18
 """
 import json
 import math
@@ -29,10 +30,12 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "validacion"))
 import agua_satelite as satelite  # noqa: E402
 import grilla  # noqa: E402
+import vecinas  # noqa: E402
 from fotos import FOTOS, SENSOR  # noqa: E402
 
 SALIDA = grilla.DATOS / "fotos"
-COLECCION = {(fecha, sensor): coleccion for fecha, coleccion, sensor in satelite.FECHAS}
+COLECCION_DE = {"s2": "sentinel-2-l2a", "oli": "landsat-c2-l2", "tm": "landsat-c2-l2", "mss": "landsat-c2-l1"}
+COLECCION = {(fecha, sensor): COLECCION_DE[sensor] for fecha, sensor, *_ in FOTOS}
 BLANCO = 0.30  # reflectancia que se pinta como blanco
 GAMA = 2.0  # aclara los tonos oscuros, que es donde está el agua
 QA_RELLENO = 1
@@ -103,7 +106,7 @@ def main():
         GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", GDAL_HTTP_MERGE_CONSECUTIVE_RANGES="YES",
         GDAL_HTTP_MULTIPLEX="YES", GDAL_HTTP_MAX_RETRY=4, GDAL_HTTP_RETRY_DELAY=2,
     ):
-        for fecha, sensor, *_ in FOTOS:
+        for fecha, sensor, *_ in [f for f in FOTOS if not sys.argv[1:] or f[0] in sys.argv[1:]]:
             tif = SALIDA / f"{fecha}_{sensor}.tif"
             if tif.exists():
                 print(f"{fecha} {sensor}: ya estaba")
@@ -119,4 +122,5 @@ def main():
 
 
 if __name__ == "__main__":
+    grilla.BBOX = vecinas.TODO  # las fotos cubren también las ciudades vecinas
     main()

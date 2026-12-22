@@ -1,6 +1,6 @@
 """Las fotos de satélite que muestra el visor: una por crecida, la más cercana al pico que salió sin nubes.
 
-De la crecida en curso va la más nueva sin nubes: el visor la muestra como "Última foto satelital", al lado del dato de hoy.
+De la crecida en curso va la más nueva con las tres ciudades sin nubes: el visor la muestra como "Última foto satelital", al lado del dato de hoy.
 Cuando sale otra, se reemplaza su fecha acá.
 """
 
@@ -11,7 +11,7 @@ DMH_NIVELES = "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
 # (fecha, sensor, crecida, nota, de dónde sale el pico que cita la nota: (quién, enlace) o None)
 FOTOS = [
     ("2026-11-13", "s2", "Antes de la crecida", "El río estaba bajo: así se ve sin inundación.", None),
-    ("2026-12-13", "s2", "Esta crecida", "Es la única foto sin nubes de esta crecida.", None),
+    ("2026-12-18", "s2", "Esta crecida", "El agua se ve gris claro: es el reflejo del sol.", None),
     ("2014-07-19", "oli", "Crecida de 2014", f"El pico fue de 7,38 m, nueve días antes. {OBRAS}",
      ("Última Hora", "https://www.ultimahora.com/el-rio-paraguay-baja-16-cm-su-pico-maximo-asuncion-n813848")),
     ("2019-06-06", "s2", "Crecida de 2019", f"El pico fue de 7,58 m, en mayo. {OBRAS}",

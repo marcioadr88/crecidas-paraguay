@@ -17,7 +17,9 @@ Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos seis pas
 
 - **Asunción** (`/`) sale de `visor/index.html` y `visor/armar.py`. Lo que sigue en este archivo es de Asunción, salvo donde se aclara.
 - **Las demás** usan la misma página, con sus textos y sus datos, cada una en su carpeta de `visor/`. Un cambio en `visor/index.html` les llega solo. Esas carpetas no se editan a mano.
-- **Para sumar una:** su entrada en `CIUDADES` (`seguimiento/ciudades.py`), que dice con qué se arma, su recuadro y sus palabras para los titulares, y su enlace en la lista de `visor/index.html` (`#ciudades`). Si falta uno de los dos, no se publica.
+- **Mariano Roque Alonso, Limpio, San Antonio y Villeta van en el mapa de Asunción,** no aparte. Sus notas salen en el informe de Asunción y sus lugares van en `datos/norte/lugares.json` y `datos/sur/lugares.json`, siempre con el nivel de la regla de Asunción de ese día. Después, `uv run visor/armar.py`. El nivel de la regla de Villeta lo trae el mismo paso que el de Asunción.
+- **Para sumar una:** su entrada en `CIUDADES` (`seguimiento/ciudades.py`), que dice con qué se arma, su recuadro y sus palabras para los titulares. La lista del título (`#ciudades`) sale de ahí.
+- **Para esconder una:** `"oculta": True` en esa entrada. Se sigue armando con el nivel de cada día, pero en `prototipos/ocultas/`, que no se publica. Para mostrarla: sacar esa línea y `npx wrangler deploy`.
 - **Para comprobarlas todas:** `pruebas/correr.sh ciudades.py http://127.0.0.1:8787/`, con `npx wrangler dev --ip 127.0.0.1 --port 8787` corriendo.
 
 ## Criterios: qué entra al mapa

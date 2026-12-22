@@ -6,3 +6,16 @@
 /asunci%C3%B3n/ / 302
 /concepci%C3%B3n /concepcion/ 302
 /concepci%C3%B3n/ /concepcion/ 302
+# Las ciudades vecinas están en el mapa de Asunción: con 200 se sirve esa misma página sin cambiar la dirección, y la página
+# mira la dirección para saber dónde ubicarse (LUGARES_DEL_MAPA, en index.html). Sin barra al final: con barra no encontraría datos/.
+/limpio / 200
+/mariano-roque-alonso / 200
+/san-antonio / 200
+/villeta / 200
+/limpio/ /limpio 302
+/mariano-roque-alonso/ /mariano-roque-alonso 302
+/san-antonio/ /san-antonio 302
+/villeta/ /villeta 302
+/roque-alonso /mariano-roque-alonso 302
+/mariano /mariano-roque-alonso 302
+/mra /mariano-roque-alonso 302

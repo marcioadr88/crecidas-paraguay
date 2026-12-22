@@ -1,0 +1,19 @@
+{
+ "crecidas": 12,
+ "crecidas_desde": 6.55,
+ "fotos_max": 8.96,
+ "san_antonio_agua": 99,
+ "san_antonio_seco": 39,
+ "villeta_agua": 95,
+ "villeta_seco": 89,
+ "argentina_agua": 100,
+ "argentina_seco": 47,
+ "reglas": {
+  "dias": 41,
+  "desde": 4.0,
+  "por_metro": 0.8856,
+  "base": 0.959,
+  "peor": 0.25,
+  "desvio": 0.13
+ }
+}

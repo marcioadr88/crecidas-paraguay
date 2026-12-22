@@ -31,14 +31,14 @@ p.evaluate("document.getElementById('zonas').scrollIntoView({block: 'center'})")
 p.evaluate("document.getElementById('info').close()")
 # un pin con foto: se abre en la hoja
 p.evaluate('document.querySelector(".marca.dato").click()'); lab.esperar_mapa(p, 500)
-punto = p.evaluate('''() => { const f = mapa.queryRenderedFeatures({ layers: ['lugares'] }).find(f => f.properties.imagen); const q = mapa.project(f.geometry.coordinates), r = document.getElementById('mapa').getBoundingClientRect(); return [q.x + r.left, q.y + r.top]; }''')
+punto = p.evaluate('''() => { const r = document.getElementById('mapa').getBoundingClientRect(); return mapa.queryRenderedFeatures({ layers: ['lugares'] }).filter(f => f.properties.imagen).map(f => { const q = mapa.project(f.geometry.coordinates); return [q.x + r.left, q.y + r.top]; }).find(([x, y]) => document.elementFromPoint(x, y)?.matches('.maplibregl-canvas')); }''')
 p.touchscreen.tap(punto[0], punto[1]); p.wait_for_selector('#ficha[open]'); p.wait_for_timeout(2500); lab.foto(p, 'tel-5-ficha')
 p.context.close()
 
 # --- escritorio
 p = lab.abrir('escritorio')
 p.evaluate('document.querySelector(".marca.dato").click()'); lab.esperar_mapa(p, 500)
-punto = p.evaluate('''() => { const f = mapa.queryRenderedFeatures({ layers: ['lugares'] }).find(f => f.properties.imagen); const q = mapa.project(f.geometry.coordinates), r = document.getElementById('mapa').getBoundingClientRect(); return [q.x + r.left, q.y + r.top]; }''')
+punto = p.evaluate('''() => { const r = document.getElementById('mapa').getBoundingClientRect(); return mapa.queryRenderedFeatures({ layers: ['lugares'] }).filter(f => f.properties.imagen).map(f => { const q = mapa.project(f.geometry.coordinates); return [q.x + r.left, q.y + r.top]; }).find(([x, y]) => document.elementFromPoint(x, y)?.matches('.maplibregl-canvas')); }''')
 p.mouse.click(punto[0], punto[1]); p.wait_for_selector('.maplibregl-popup'); p.wait_for_timeout(3000); lab.foto(p, 'esc-1-globo')
 print('globo', p.evaluate('''() => { const r = document.querySelector('.maplibregl-popup').getBoundingClientRect(); return [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)]; }'''))
 p.click('.maplibregl-popup-close-button')

@@ -27,7 +27,7 @@ QUEDA_ATRAS = '''() => {
   document.dispatchEvent(new Event('visibilitychange'));
   Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true });
 }'''
-PUNTO_CON_FOTO = '''() => { const f = mapa.queryRenderedFeatures({ layers: ['lugares'] }).find(f => f.properties.imagen); const q = mapa.project(f.geometry.coordinates), r = document.getElementById('mapa').getBoundingClientRect(); return [q.x + r.left, q.y + r.top]; }'''
+PUNTO_CON_FOTO = '''() => { const r = document.getElementById('mapa').getBoundingClientRect(); return mapa.queryRenderedFeatures({ layers: ['lugares'] }).filter(f => f.properties.imagen).map(f => { const q = mapa.project(f.geometry.coordinates); return [q.x + r.left, q.y + r.top]; }).find(([x, y]) => document.elementFromPoint(x, y)?.matches('.maplibregl-canvas')); }'''
 
 
 def dedos(p, pasos_de_puntos, pausa=30):

@@ -6,6 +6,8 @@ contexto/
 
 # Datos crudos y pesados (131 MB). Los bajan y los arman los scripts: ver "Cómo repetir todo" en el README.
 datos/*.tif
+datos/norte/*.tif
+datos/sur/*.tif
 datos/agua/
 datos/fotos/
 # La cartografía de la Municipalidad de Asunción no es de este proyecto: se baja de su sitio.

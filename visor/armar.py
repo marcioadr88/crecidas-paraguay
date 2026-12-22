@@ -17,7 +17,10 @@ llegaría el agua. Para eso este paso deja escrito:
                                   de bytes.
                                   La huella sale de los píxeles: si la simulación cambia, cambia el
                                   nombre, y el navegador puede guardar el archivo para siempre.
-- visor/datos/fotos/<id>.webp     la foto de satélite de cada crecida, en color.
+                                  Son cuatro archivos: el de Asunción y tres para las ciudades vecinas
+                                  (ver vecinas.py). La página baja cada uno cuando el mapa se acerca a él.
+- visor/datos/fotos/<id>.webp     la foto de satélite de cada crecida, en color, en los mismos pedazos.
+- visor/datos/sin-simular.geojson los rellenos nuevos, donde el modelo de terreno no sirve.
 - visor/datos/lugares.geojson     lugares donde la prensa informó o fotografió agua, con cita, fuente y
                                   el enlace a la foto en el sitio del medio. Las fotos no se copian.
 - visor/datos/capas.json          marcas de la regla, el último dato del río y cuándo se lo consultó, fotos,
@@ -31,6 +34,7 @@ import json
 import math
 import shutil
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
@@ -45,6 +49,7 @@ from skimage.morphology import disk
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "validacion"))
 import grilla  # noqa: E402
+import vecinas  # noqa: E402
 from fotos import FOTOS, SENSOR  # noqa: E402
 
 DATOS = grilla.DATOS
@@ -121,20 +126,8 @@ def codificar(lectura):
     return np.clip(np.rint((lectura - LECTURA_DESDE) / LECTURA_PASO), 0, 255).astype("uint8")
 
 
-def simulacion(malla, pixel_m):
-    """Imagen de dos canales: lectura que moja cada punto, y la más baja a menos de una cuadra.
-    Devuelve el radio de ajuste del modelo y el nombre del archivo que escribió."""
-    with rasterio.open(DATOS / "modelo_lectura.tif") as ds:
-        etiquetas = ds.tags()
-    if etiquetas["VARIANTE"] != VARIANTE:
-        raise RuntimeError(f"modelo_lectura.tif es de otra variante: {etiquetas['VARIANTE']}")
-    tope = LECTURA_DESDE + 256 * LECTURA_PASO
-    # Se interpola entre los píxeles de 30 m del modelo: por eso el borde del agua sale liso.
-    lectura = a_web(DATOS / "modelo_lectura.tif", malla, "float32", tope, Resampling.bilinear, (LECTURA_DESDE - 1, tope))
-    # La Costanera mide un píxel de ancho en el modelo y al interpolar se afina: se le repone la cresta.
-    costanera = a_web(DATOS / "costanera.tif", malla, "float32", 0.0, Resampling.bilinear) >= 0.5
-    lectura = np.where(costanera, np.maximum(lectura, grilla.CRESTA_COSTANERA), lectura)
-    margen = ndimage.minimum_filter(lectura, footprint=disk(round(CUADRA_M / pixel_m)))
+def guardar_simulacion(lectura, margen):
+    """Escribe un pedazo de la simulación y devuelve el nombre del archivo."""
     rgb = np.dstack([codificar(lectura), codificar(margen), np.zeros(lectura.shape, "uint8")])
     # El nombre lleva una huella de los píxeles. El visor guarda este archivo sin volver a preguntar por él:
     # tiene que cambiar de nombre cada vez que cambia lo que dice, y solo entonces.
@@ -145,16 +138,64 @@ def simulacion(malla, pixel_m):
     with Image.open(SALIDA / archivo) as escrita:
         if not np.array_equal(np.asarray(escrita.convert("RGB")), rgb):
             raise RuntimeError(f"{archivo} no guardó los mismos valores que se calcularon")
-    return float(etiquetas["RADIO_AJUSTE_M"]), archivo
+    return archivo
 
 
-def imagen_de_foto(ident, pixel_satelite):
-    """Escribe la foto en color como WebP y devuelve sus esquinas. Se le estira el contraste, igual en los tres colores."""
+def simulacion(malla, pixel_m):
+    """Calcula la lectura que moja cada punto y la más baja a menos de una cuadra, y las escribe por pedazos.
+    Devuelve el radio de ajuste del modelo, los pedazos, el borde de todos juntos y las cifras de las vecinas."""
+    with rasterio.open(DATOS / "modelo_lectura.tif") as ds:
+        etiquetas = ds.tags()
+    if etiquetas["VARIANTE"] != VARIANTE:
+        raise RuntimeError(f"modelo_lectura.tif es de otra variante: {etiquetas['VARIANTE']}")
+    tope = LECTURA_DESDE + 256 * LECTURA_PASO
+    # Se interpola entre los píxeles de 30 m del modelo: por eso el borde del agua sale liso.
+    lectura = a_web(DATOS / "modelo_lectura.tif", malla, "float32", tope, Resampling.bilinear, (LECTURA_DESDE - 1, tope))
+    # La Costanera mide un píxel de ancho en el modelo y al interpolar se afina: se le repone la cresta.
+    costanera = a_web(DATOS / "costanera.tif", malla, "float32", 0.0, Resampling.bilinear) >= 0.5
+    lectura = np.where(costanera, np.maximum(lectura, grilla.CRESTA_COSTANERA), lectura)
+    # Los pedazos se calculan sobre una sola malla: el margen de error pasa de uno a otro sin cortarse.
+    grande, pedazos = vecinas.cuadricula(malla)
+    # Cada modelo vale `tope` fuera de su zona, y el del norte y el del sur no se tocan
+    toda = np.minimum(*(a_web(carpeta / "lectura.tif", grande, "float32", tope, Resampling.bilinear, (LECTURA_DESDE - 1, tope)) for carpeta in vecinas.DATOS.values()))
+    _, filas, columnas = pedazos[0]
+    # Donde se pisan vale la de Asunción. Su ráster termina medio píxel antes que la malla: en esa última fila vale la de la vecina, o quedaría una raya seca
+    llega = a_web(DATOS / "modelo_lectura.tif", malla, "float32", -1.0, Resampling.bilinear, (0, tope)) >= 0
+    toda[filas, columnas] = np.where(llega, lectura, np.minimum(lectura, toda[filas, columnas]))
+    toda = vecinas.sin_rellenos(toda, grande)
+    margen = ndimage.minimum_filter(toda, footprint=disk(round(CUADRA_M / pixel_m)))
+    escritos = []
+    for nombre, filas, columnas in pedazos:
+        suya = vecinas.recorte(grande, filas, columnas)
+        escritos.append({"nombre": nombre, "esquinas": esquinas(suya), "simulacion": guardar_simulacion(toda[filas, columnas], margen[filas, columnas]),
+                         "tamanio": [suya[1][1], suya[1][0]], "malla": suya})
+    return float(etiquetas["RADIO_AJUSTE_M"]), escritos, vecinas.contorno([p["esquinas"] for p in escritos]), {zona: vecinas.prueba(zona, toda, grande) for zona in vecinas.DATOS}
+
+
+def foto_en(ident, malla):
+    return np.dstack([a_web(DATOS / "fotos" / f"{ident}.tif", malla, "uint8", 0, Resampling.bilinear, banda=b) for b in (1, 2, 3)])
+
+
+def imagen_de_foto(ident, pixel_satelite, pedazos=()):
+    """Escribe la foto en color como WebP y devuelve sus esquinas. Se le estira el contraste, igual en los tres colores.
+    `pedazos`: los que van aparte, con el mismo contraste para que no se note dónde se tocan."""
     malla = malla_web(ANCHO_FOTO[pixel_satelite])
-    rgb = np.dstack([a_web(DATOS / "fotos" / f"{ident}.tif", malla, "uint8", 0, Resampling.bilinear, banda=b) for b in (1, 2, 3)])
+    rgb = foto_en(ident, malla)
     negro, blanco = np.percentile(rgb[rgb.max(axis=2) > 0], REALCE)
-    realzada = np.clip((rgb.astype("float32") - negro) / (blanco - negro), 0, 1)
-    Image.fromarray(np.rint(realzada * 255).astype("uint8"), "RGB").save(SALIDA / "fotos" / f"{ident}.webp", quality=CALIDAD_WEBP, method=6)
+
+    def escribir(rgb, nombre):
+        realzada = np.rint(np.clip((rgb.astype("float32") - negro) / (blanco - negro), 0, 1) * 255).astype("uint8")
+        vacio = rgb.max(axis=2) == 0
+        if vacio.mean() > 0.01:   # donde la pasada no llega, que se vea el mapa y no una franja negra
+            realzada = np.dstack([realzada, np.where(vacio, 0, 255).astype("uint8")])
+        Image.fromarray(realzada).save(SALIDA / "fotos" / f"{ident}{nombre}.webp", quality=CALIDAD_WEBP, method=6)
+
+    escribir(rgb, "")
+    for p in pedazos:
+        t, (alto, ancho), crs = p["malla"]
+        escala = malla[0].a / t.a   # del píxel de la simulación al de la foto
+        forma = (round(alto / escala), round(ancho / escala))
+        escribir(foto_en(ident, (rasterio.Affine(t.a * ancho / forma[1], 0, t.c, 0, t.e * alto / forma[0], t.f), forma, crs)), p["nombre"])
     return esquinas(malla)
 
 
@@ -190,6 +231,13 @@ def lugares(informes, fotos_prensa):
                       fecha_aprox=p["fecha_aprox"] == "si")
                 for p in fotos_prensa if p["estado"] == "mojado"]
     return {"type": "FeatureCollection", "features": de_informes + de_fotos}
+
+
+def lugares_vecinos():
+    """Los de las ciudades vecinas, con la misma forma. No entran en las pruebas de Asunción."""
+    return [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]},
+             "properties": {"crecida": crecida_de(p["fecha"])} | {k: p[k] for k in ("lugar", "fecha", "nivel", "cita", "fuente", "medio", "imagen", "credito") if p.get(k)}}
+            for p in vecinas.lugares()]
 
 
 def prueba(informes):
@@ -237,25 +285,30 @@ def main():
     t, forma, _ = malla
     lat_media = (grilla.BBOX[1] + grilla.BBOX[3]) / 2
     pixel_m = t.a * math.cos(math.radians(lat_media))
-    nivel = {f["fecha"]: float(f["nivel_m"]) for f in leer_csv(DATOS / "niveles.csv") if f["nivel_m"]}
     diarios = leer_csv(DATOS / "niveles_diarios.csv")
+    nivel = {f["fecha"]: float(f["nivel_m"]) for f in [*diarios, *leer_csv(DATOS / "niveles.csv")] if f["nivel_m"]}
     informes = leer_csv(DATOS / "puntos_control.csv")
     fotos_prensa = leer_csv(DATOS / "fotos_prensa.csv")
 
     shutil.rmtree(SALIDA, ignore_errors=True)  # todo lo que hay ahí lo genera este paso
     (SALIDA / "fotos").mkdir(parents=True)
-    radio, archivo_simulacion = simulacion(malla, pixel_m)
-    print(f"{archivo_simulacion}: {forma[1]} x {forma[0]} px de {pixel_m:.1f} m, {(SALIDA / archivo_simulacion).stat().st_size / 1e6:.2f} MB")
+    radio, pedazos, borde, prueba_de_las_vecinas = simulacion(malla, pixel_m)
+    for p in pedazos:
+        print(f"{p['simulacion']}: {p['tamanio'][0]} x {p['tamanio'][1]} px de {pixel_m:.1f} m, {(SALIDA / p['simulacion']).stat().st_size / 1e6:.2f} MB")
+    principal, *otros = pedazos
 
+    por_nivel = sorted(FOTOS, key=lambda f: nivel[f[0]])
+    with ThreadPoolExecutor() as tanda:   # cada foto son cuatro archivos y comprimirlos es lo que más tarda
+        lados = list(tanda.map(lambda f: imagen_de_foto(f"{f[0]}_{f[1]}", SENSOR[f[1]][2], otros), por_nivel))
     fotos = []
-    for fecha, sensor, crecida, nota, pico in sorted(FOTOS, key=lambda f: nivel[f[0]]):
+    for (fecha, sensor, crecida, nota, pico), lado in zip(por_nivel, lados):
         ident = f"{fecha}_{sensor}"
         satelite, operador, pixel, color = SENSOR[sensor]
         fotos.append({
             "id": ident, "fecha": fecha, "nivel": nivel[fecha], "satelite": satelite, "operador": operador, "pixel_m": pixel,
             "color": color, "crecida": crecida, "crecida_id": crecida_de(fecha), "nota": nota,
             "pico": pico and {"quien": pico[0], "enlace": pico[1]},
-            "esquinas": imagen_de_foto(ident, pixel),
+            "esquinas": lado,
         })
         print(f"{nivel[fecha]:5.2f} m  {ident:16} foto {(SALIDA / 'fotos' / f'{ident}.webp').stat().st_size / 1e3:5.0f} kB")
 
@@ -265,11 +318,14 @@ def main():
     consulta = datetime.fromisoformat((DATOS / "niveles_consulta.txt").read_text().strip()).astimezone(PARAGUAY)
     hoy, ayer = diarios[-1], diarios[-2]
 
-    (SALIDA / "lugares.geojson").write_text(json.dumps(lugares(informes, fotos_prensa), ensure_ascii=False))
+    puntos = lugares(informes, fotos_prensa)
+    puntos["features"] = lugares_vecinos() + puntos["features"]
+    (SALIDA / "lugares.geojson").write_text(json.dumps(puntos, ensure_ascii=False))
+    (SALIDA / "sin-simular.geojson").write_text(json.dumps(vecinas.sin_simular(), ensure_ascii=False))
     capas = {
-        "esquinas": esquinas(malla),
-        "simulacion": archivo_simulacion,
-        "tamanio": [forma[1], forma[0]],
+        **{k: principal[k] for k in ("esquinas", "simulacion", "tamanio")},
+        "pedazos": [{k: p[k] for k in ("nombre", "esquinas", "simulacion", "tamanio")} for p in otros],
+        "contorno": borde,
         "lectura": {"desde": LECTURA_DESDE, "paso": LECTURA_PASO},
         "regla": REGLA,
         "ultimo_dato": {
@@ -277,13 +333,14 @@ def main():
             "anterior": {"fecha": ayer["fecha"], "nivel": float(ayer["nivel_m"])},
         },
         "subida": subida(diarios),
+        "villeta": vecinas.regla_de_villeta({hoy["fecha"], *(d[0] for d in subida(diarios)), *(f["fecha"] for f in fotos)}),
         "referencias": REFERENCIAS,
         "record": RECORD,
         "alertas": ALERTAS,
         "crecida_actual": CRECIDA_ACTUAL,
         "fotos": fotos,
-        "medios": sorted({medio(p["fuente_url"]) for p in informes} | {p["medio"] for p in fotos_prensa}),
-        "prueba": prueba(informes) | {"radio_m": radio},
+        "medios": sorted({medio(p["fuente_url"]) for p in informes} | {p["medio"] for p in fotos_prensa} | {p["medio"] for p in vecinas.lugares()}),
+        "prueba": prueba(informes) | {"radio_m": radio, **prueba_de_las_vecinas},
         "tolerancia_lugar_m": TOLERANCIA_LUGAR_M,
     }
     (SALIDA / "capas.json").write_text(json.dumps(capas, ensure_ascii=False, indent=1))

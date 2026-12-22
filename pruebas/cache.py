@@ -20,7 +20,7 @@ LUGAR = LUGAR_DE_PRUEBA
 VISTO = '''() => ({
   nivel, cuadro: document.querySelector('.marca.dato').textContent.replace(/\\s+/g, ' ').trim(),
   lugar: mapa.querySourceFeatures('lugares').some(f => f.properties.lugar === %s),
-  suma: indices.reduce((a, b) => a + b, 0),
+  suma: (pedazos[0].indices || []).reduce((a, b) => a + b, 0),   // la de Asunción: las otras zonas llegan después
 })''' % json.dumps(LUGAR)
 
 

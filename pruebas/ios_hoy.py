@@ -17,7 +17,7 @@ ESTADO = '''return { nivel, marca: marcaElegida && marcaElegida.titulo, foto: fo
 MARCAS = '''return [...document.querySelectorAll('.marca')].slice(0, 3).map(b => { const r = b.getBoundingClientRect();
   return { texto: b.textContent.replace(/\\s+/g, ' ').trim(), ancho: Math.round(r.width), alto: Math.round(r.height),
     cortado: [...b.querySelectorAll('span, b, i, em')].some(e => e.scrollWidth > e.clientWidth + 1), apretada: b.getAttribute('aria-pressed') }; })'''
-SUMA = 'let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return [indices.length, h >>> 0];'
+SUMA = 'return pedazos.filter(p => p.indices).map(({ indices }) => { let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return [indices.length, h >>> 0]; });'
 
 
 def tocar_marca(titulo):

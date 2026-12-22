@@ -17,10 +17,132 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-1085d6c137.webp",
+ "simulacion": "simulacion-4df2cb8884.webp",
  "tamanio": [
   1400,
   1548
+ ],
+ "pedazos": [
+  {
+   "nombre": "-norte",
+   "esquinas": [
+    [
+     -57.640014,
+     -25.069879
+    ],
+    [
+     -57.3999,
+     -25.069879
+    ],
+    [
+     -57.3999,
+     -25.18
+    ],
+    [
+     -57.640014,
+     -25.18
+    ]
+   ],
+   "simulacion": "simulacion-4053b61dca.webp",
+   "tamanio": [
+    1528,
+    774
+   ]
+  },
+  {
+   "nombre": "-este",
+   "esquinas": [
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.3999,
+     -25.18
+    ],
+    [
+     -57.3999,
+     -25.249947
+    ],
+    [
+     -57.5,
+     -25.249947
+    ]
+   ],
+   "simulacion": "simulacion-0ba12c28ad.webp",
+   "tamanio": [
+    637,
+    492
+   ]
+  },
+  {
+   "nombre": "-sur",
+   "esquinas": [
+    [
+     -57.660129,
+     -25.399943
+    ],
+    [
+     -57.5,
+     -25.399943
+    ],
+    [
+     -57.5,
+     -25.579946
+    ],
+    [
+     -57.660129,
+     -25.579946
+    ]
+   ],
+   "simulacion": "simulacion-8aa8787f82.webp",
+   "tamanio": [
+    1019,
+    1269
+   ]
+  }
+ ],
+ "contorno": [
+  [
+   -57.72,
+   -25.18
+  ],
+  [
+   -57.640014,
+   -25.18
+  ],
+  [
+   -57.640014,
+   -25.069879
+  ],
+  [
+   -57.3999,
+   -25.069879
+  ],
+  [
+   -57.3999,
+   -25.249947
+  ],
+  [
+   -57.5,
+   -25.249947
+  ],
+  [
+   -57.5,
+   -25.579946
+  ],
+  [
+   -57.660129,
+   -25.579946
+  ],
+  [
+   -57.660129,
+   -25.399943
+  ],
+  [
+   -57.72,
+   -25.399943
+  ]
  ],
  "lectura": {
   "desde": 1.5,
@@ -35,7 +157,7 @@
   "fecha": "2026-12-22",
   "nivel": 8.68,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-22T11:49",
+  "consultado": "2026-12-22T18:41",
   "anterior": {
    "fecha": "2026-12-21",
    "nivel": 8.5
@@ -187,6 +309,57 @@
    8.68
   ]
  ],
+ "villeta": {
+  "dias": 41,
+  "desde": 4.0,
+  "por_metro": 0.8856,
+  "base": 0.959,
+  "peor": 0.25,
+  "desvio": 0.13,
+  "medidas": {
+   "1983-06-04": 8.92,
+   "1992-05-19": 7.9,
+   "2014-07-19": 7.5,
+   "2016-01-14": 7.75,
+   "2019-06-06": 7.73,
+   "2026-11-13": 2.51,
+   "2026-11-17": 2.3,
+   "2026-11-18": 2.3,
+   "2026-11-19": 2.31,
+   "2026-11-20": 2.32,
+   "2026-11-21": 2.37,
+   "2026-11-22": 2.41,
+   "2026-11-23": 2.52,
+   "2026-11-24": 2.7,
+   "2026-11-25": 2.96,
+   "2026-11-26": 3.19,
+   "2026-11-27": 3.43,
+   "2026-11-28": 3.67,
+   "2026-11-29": 3.89,
+   "2026-11-30": 4.09,
+   "2026-12-01": 4.28,
+   "2026-12-02": 4.59,
+   "2026-12-03": 4.83,
+   "2026-12-04": 5.02,
+   "2026-12-05": 5.23,
+   "2026-12-06": 5.39,
+   "2026-12-07": 5.57,
+   "2026-12-08": 5.75,
+   "2026-12-10": 6.13,
+   "2026-12-11": 6.3,
+   "2026-12-12": 6.58,
+   "2026-12-13": 6.74,
+   "2026-12-14": 6.9,
+   "2026-12-15": 7.15,
+   "2026-12-16": 7.32,
+   "2026-12-17": 7.5,
+   "2026-12-18": 7.67,
+   "2026-12-19": 7.96,
+   "2026-12-20": 8.15,
+   "2026-12-21": 8.36,
+   "2026-12-22": 8.53
+  }
+ },
  "referencias": [
   {
    "nivel": 8.2,
@@ -248,38 +421,6 @@
      -25.399999
     ]
    ]
-  },
-  {
-   "id": "2026-12-13_s2",
-   "fecha": "2026-12-13",
-   "nivel": 6.63,
-   "satelite": "Sentinel-2",
-   "operador": "programa Copernicus, ESA",
-   "pixel_m": 10,
-   "color": "color real",
-   "crecida": "Esta crecida",
-   "crecida_id": "2026",
-   "nota": "Es la única foto sin nubes de esta crecida.",
-   "pico": null,
-   "esquinas": [
-    [
-     -57.72,
-     -25.18
-    ],
-    [
-     -57.5,
-     -25.18
-    ],
-    [
-     -57.5,
-     -25.399999
-    ],
-    [
-     -57.72,
-     -25.399999
-    ]
-   ],
-   "ultima": true
   },
   {
    "id": "2014-07-19_oli",
@@ -384,6 +525,38 @@
    ]
   },
   {
+   "id": "2026-12-18_s2",
+   "fecha": "2026-12-18",
+   "nivel": 7.7,
+   "satelite": "Sentinel-2",
+   "operador": "programa Copernicus, ESA",
+   "pixel_m": 10,
+   "color": "color real",
+   "crecida": "Esta crecida",
+   "crecida_id": "2026",
+   "nota": "El agua se ve gris claro: es el reflejo del sol.",
+   "pico": null,
+   "esquinas": [
+    [
+     -57.72,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.18
+    ],
+    [
+     -57.5,
+     -25.399999
+    ],
+    [
+     -57.72,
+     -25.399999
+    ]
+   ],
+   "ultima": true
+  },
+  {
    "id": "1992-05-19_tm",
    "fecha": "1992-05-19",
    "nivel": 8.01,
@@ -458,10 +631,12 @@
   "BioBioChile",
   "Clarín",
   "EFE",
+  "El Independiente",
   "El Parámetro",
   "El País",
   "Hoy",
   "Imagoteca Paraguaya",
+  "La Nación",
   "Megacadena",
   "Ministerio de Salud Pública",
   "Monumental",
@@ -486,7 +661,61 @@
   "pct_agua_vista": 94,
   "pct_suelo_seco": 98,
   "pct_suelo_seco_modelo": 56,
-  "radio_m": 250.0
+  "radio_m": 250.0,
+  "norte": {
+   "informes": 4,
+   "lugares": 2,
+   "informes_desde": 4.73,
+   "informes_hasta": 8.5,
+   "en_el_punto": 3,
+   "a_una_cuadra": 4,
+   "fotos": 23,
+   "fotos_desde": "1983",
+   "fotos_min": 4.11,
+   "fotos_max": 8.96,
+   "pct_agua_vista": 99,
+   "pct_suelo_seco": 92,
+   "crecidas": 14,
+   "crecidas_desde": 6.55,
+   "costa_agua": 99,
+   "costa_seco": 92,
+   "chaco_agua": 99,
+   "chaco_seco": 94,
+   "salado_agua": 100,
+   "salado_seco": 92,
+   "rellenos_foto": "2026-12-18",
+   "rellenos_nivel": 7.7,
+   "rellenos_agua": 14
+  },
+  "sur": {
+   "costanera": {
+    "informado": 4.25,
+    "simulado": 5.96
+   },
+   "informes": 7,
+   "lugares": 6,
+   "informes_desde": 3.95,
+   "informes_hasta": 8.26,
+   "en_el_punto": 5,
+   "a_una_cuadra": 7,
+   "crecidas": 12,
+   "crecidas_desde": 6.55,
+   "fotos_max": 8.96,
+   "san_antonio_agua": 99,
+   "san_antonio_seco": 39,
+   "villeta_agua": 95,
+   "villeta_seco": 89,
+   "argentina_agua": 100,
+   "argentina_seco": 47,
+   "reglas": {
+    "dias": 41,
+    "desde": 4.0,
+    "por_metro": 0.8856,
+    "base": 0.959,
+    "peor": 0.25,
+    "desvio": 0.13
+   }
+  }
  },
  "tolerancia_lugar_m": 0.1
 }

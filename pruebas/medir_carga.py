@@ -12,7 +12,8 @@ Qué anota de cada visita, en segundos desde que se pide la página:
 - pintura:  lo primero que se ve (el tablero vacío y el cartel de carga);
 - tablero:  el tablero ya dice el nivel y deja mover la regla;
 - agua:     el agua de la simulación ya está en el mapa;
-- completo: llegó todo: el mapa de base entero y la simulación.
+- completo: llegó todo lo de Asunción: el mapa de base entero y la simulación.
+- resto: llegó también lo que se baja después, si baja algo: las partes vecinas que ya se ven o están por verse.
 Los bytes son los que pasaron por la red (con su cifrado), contados en el proxy, por servidor.
 """
 import os, statistics, sys, pathlib
@@ -25,7 +26,8 @@ FRENO_CPU = 4
 TELEFONO = dict(viewport={'width': 390, 'height': 664}, device_scale_factor=3, has_touch=True, is_mobile=True)      # arranca en 2D
 TABLETA = dict(viewport={'width': 768, 'height': 1024}, device_scale_factor=2, has_touch=True, is_mobile=True)     # arranca en 3D
 # La suma de control de la simulación, igual que en carga.py: tiene que dar lo mismo en todas las versiones.
-SUMA = '(() => { let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return h >>> 0; })()'
+PEDAZOS = "(typeof pedazos === 'undefined' ? [{ indices }] : pedazos)"   # las versiones de antes del 22-12-2026 tenían uno solo
+SUMA = PEDAZOS + '.filter(p => p.indices).map(({ indices }) => { let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return h >>> 0; })'
 
 # Corre dentro de la página desde antes que sus scripts y anota cuándo pasa cada cosa.
 MARCAS = '''(() => {
@@ -40,16 +42,17 @@ MARCAS = '''(() => {
       if (document.querySelector('.marca')) anotar('tablero');
       if (typeof mapa !== 'undefined' && mapa) {
         const entero = mapa.loaded() && mapa.areTilesLoaded();
-        const conAgua = mapaListo && !!indices;
+        const conAgua = mapaListo && !!PEDAZOS[0].indices;   // el de Asunción: los otros llegan después
         if (conAgua) anotar('agua');
         if (conAgua && entero && !mapa.isMoving()) anotar('completo');
+        if (m.completo && (PEDAZOS.every(p => p.indices) || (typeof traerCercanos === 'function' && uso.completo && !PEDAZOS.some(p => p.bajando)))) anotar('resto');
       }
     } catch (e) {}
-    if (!m.completo) requestAnimationFrame(mirar);
+    if (!m.resto) requestAnimationFrame(mirar);
   };
   requestAnimationFrame(mirar);
-})();'''
-PASOS = ('pintura', 'tablero', 'agua', 'completo')
+})();'''.replace('PEDAZOS', PEDAZOS)
+PASOS = ('pintura', 'tablero', 'agua', 'completo', 'resto')
 
 
 def grupo(servidor):
@@ -68,7 +71,7 @@ def visitar(lab, red, contexto, url):
     cdp = contexto.new_cdp_session(pagina)
     cdp.send('Emulation.setCPUThrottlingRate', {'rate': FRENO_CPU})
     pagina.goto(url, wait_until='commit', timeout=120000)
-    pagina.wait_for_function('window.__marcas && __marcas.completo', timeout=400000, polling=250)
+    pagina.wait_for_function('window.__marcas && __marcas.resto', timeout=400000, polling=250)
     pagina.wait_for_timeout(2500)   # lo que el mapa todavía pide cuando ya parece listo
     marcas = pagina.evaluate('__marcas')
     suma = pagina.evaluate(SUMA)

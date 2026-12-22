@@ -11,7 +11,7 @@ URL = 'http://127.0.0.1:8765/'
 lab = Lab(sys.argv[1] if len(sys.argv) > 1 else 'carga')
 # El perfil "móvil" de Lighthouse: 4G lento y un procesador 4 veces más lento que el de esta computadora.
 RED_4G_LENTA = {'offline': False, 'latency': 150, 'downloadThroughput': 1.6 * 1024 * 1024 / 8, 'uploadThroughput': 750 * 1024 / 8}
-LISTO = 'typeof mapaListo !== "undefined" && mapaListo && mapa.loaded() && mapa.areTilesLoaded() && !mapa.isMoving()'
+LISTO = 'typeof mapaListo !== "undefined" && mapaListo && mapa.loaded() && mapa.areTilesLoaded() && !mapa.isMoving() && uso.completo && !pedazos.some(p => p.bajando)'
 CARTEL = '''() => { const c = document.getElementById('carga'); if (!c) return null; const e = getComputedStyle(c);
   return [e.visibility === 'visible' && +e.opacity > 0.5, document.getElementById('carga-texto').textContent,
           c.classList.contains('sin-medida') ? 'va y viene' : c.classList.contains('fallo') ? 'falla' : Math.round(100 * (parseFloat(c.style.getPropertyValue('--avance')) || 0))]; }'''
@@ -54,11 +54,12 @@ def seguir(p, hasta, tope=60, fotos=None):
 
 def contar(titulo, cambios):
     print(f'== {titulo}')
-    medidas = [c[2] for _, c in cambios if c and c[0] and isinstance(c[2], int)]
+    # Las partes del mapa que llegan después de la carga inicial tienen su propia barra: se miran aparte.
+    medidas = [[c[2] for _, c in cambios if c and c[0] and isinstance(c[2], int) and (c[1] == 'Cargando esta parte del mapa') == resto] for resto in (False, True)]
     textos = list(dict.fromkeys(c[1] for _, c in cambios if c and c[0]))
     for t, c in cambios:
         print(f'   {t:5.1f} s  {"a la vista" if c and c[0] else "oculto    "}  {c[1] if c else "(sin página)":34s} {c[2] if c else ""}')
-    print('   textos:', textos, '· la barra nunca retrocede:', medidas == sorted(medidas), '· termina oculto:', bool(cambios[-1][1]) and not cambios[-1][1][0])
+    print('   textos:', textos, '· la barra nunca retrocede:', all(m == sorted(m) for m in medidas), '· termina oculto:', bool(cambios[-1][1]) and not cambios[-1][1][0])
 
 
 TEL, ESCRITORIO = (390, 664, 3, True), (1440, 900, 1, False)
@@ -75,6 +76,13 @@ p.evaluate('''() => { const o = document.getElementById('opacidad'); o.value = 0
 contar('teléfono, foto satelital de 2014 con 4G lento', seguir(p, LISTO + ' && enMapa !== ""', fotos={'tel-4-foto': 1.2}))
 p.context.close()
 
+# 3b. Ir a otra ciudad del mapa, que todavía no se bajó
+p, cdp = abrir(TEL)
+seguir(p, LISTO)
+p.evaluate("irALugar('villeta')")
+contar('teléfono, ir de Asunción a Villeta con 4G lento', seguir(p, LISTO + " && pedazos.filter(p => aLaVista(p)).every(p => p.indices)", fotos={'tel-5-villeta': 1.5}))
+p.context.close()
+
 # 4. Carga inicial en computadora (arranca en 3D) con 4G lento
 p, cdp = abrir(ESCRITORIO)
 contar('computadora, carga inicial con 4G lento', seguir(p, LISTO, fotos={'esc-1-simulacion': 3.0, 'esc-2-relieve': 9.5}))
@@ -87,7 +95,8 @@ contar('teléfono, carga inicial sin frenar la red', seguir(p, LISTO))
 p.evaluate('void mapa.easeTo({ zoom: 13.4, duration: 600 })')
 contar('teléfono, acercar el mapa sin frenar la red', seguir(p, LISTO))
 # la simulación tiene que quedar igual que cuando la imagen se pedía directo: mismo largo y misma suma
-print('   simulación leída [píxeles, suma]:', p.evaluate('''() => { let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return [indices.length, h >>> 0]; }'''))
+p.evaluate('traerPedazos(pedazos)'); p.wait_for_function('pedazos.every(p => p.indices)', timeout=20000)
+print('   simulación leída [píxeles, suma] de cada pedazo:', p.evaluate('''() => pedazos.map(({ indices }) => { let h = 2166136261; for (let i = 0; i < indices.length; i++) { h ^= indices[i]; h = Math.imul(h, 16777619); } return [indices.length, h >>> 0]; })'''))
 p.context.close()
 
 # 6. Antes de que corra el script: la biblioteca del mapa tarda. Se la retiene, se mira el cartel y se la suelta.

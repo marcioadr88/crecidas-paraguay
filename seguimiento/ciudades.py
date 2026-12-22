@@ -10,11 +10,15 @@
 `npx wrangler deploy` corre lo segundo antes de subir (`build`, en wrangler.jsonc): cada ciudad sale de `visor/index.html` y de sus
 datos, así que lo que se publica siempre tiene los últimos cambios de las dos cosas. Si una ciudad no se pudo armar, no se publica nada.
 
-Para sumar una ciudad: su entrada en CIUDADES y su enlace en la lista de `visor/index.html` (`#ciudades`).
+Para sumar una ciudad: su entrada en CIUDADES. La lista del título (`#ciudades`, en `visor/index.html`) sale de acá.
+
+Para esconder una: `"oculta": True` en su entrada. Se sigue armando con el nivel de cada día, pero en `prototipos/ocultas/`, que no se
+publica: no está en la lista ni tiene dirección en el sitio. Para mostrarla, sacar esa línea y publicar con `npx wrangler deploy`.
 """
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -28,8 +32,9 @@ CIUDADES = [
         "nombre": "Asunción", "pagina": "visor",
         "nivel": ["validacion/agua_satelite.py"], "armar": ["visor/armar.py"],
         "necesita": "datos/modelo_lectura.tif",   # sin esto no se puede armar: pasa en una copia recién bajada del repositorio
-        "bbox": (-57.72, -25.40, -57.50, -25.18), "revisadas": "seguimiento/revisadas.csv",
+        "bbox": (-57.72, -25.58, -57.40, -25.07), "revisadas": "seguimiento/revisadas.csv",
         "palabras": None,                         # las de titulares.py
+        "buscar": ["Mariano Roque Alonso", "Limpio", "Piquete Cué", "Remanso", "San Antonio", "Villeta"],   # van en el mismo mapa (visor/vecinas.py)
     },
     {
         "nombre": "Concepción", "pagina": "visor/concepcion",
@@ -39,13 +44,42 @@ CIUDADES = [
         "palabras": ["concepcion", "calaverita", "zanja leon", "san jose olero"],
     },
     {
-        "nombre": "Villeta", "pagina": "visor/villeta",
-        "nivel": ["prototipos/villeta/modelo/armar_visor.py", "--solo-nivel"], "armar": ["prototipos/villeta/modelo/armar_visor.py", "--sin-red"],
-        "necesita": "prototipos/villeta/modelo/lectura.tif",
-        "bbox": (-57.66, -25.58, -57.50, -25.43), "revisadas": "prototipos/villeta/modelo/revisadas.csv",
-        "palabras": ["villeta", "guyrati", "pechugon"],
+        "nombre": "Alberdi", "pagina": "visor/alberdi",
+        "oculta": True,                           # la ciudad depende de un muro con una compuerta rota: anexos/ciudades/alberdi.md
+        "nivel": ["prototipos/alberdi/modelo/armar_visor.py", "--solo-nivel"], "armar": ["prototipos/alberdi/modelo/armar_visor.py", "--sin-red"],
+        "necesita": "prototipos/alberdi/modelo/lectura.tif",
+        "bbox": (-58.23, -26.26, -58.06, -26.11), "revisadas": "prototipos/alberdi/modelo/revisadas.csv",
+        "palabras": ["alberdi", "alberden"],
+    },
+    {
+        "nombre": "Pilar", "pagina": "visor/pilar",
+        "oculta": True,                           # armada el 22-12-2026: falta que el usuario la vea y diga si se publica
+        "nivel": ["prototipos/pilar/modelo/armar_visor.py", "--solo-nivel"], "armar": ["prototipos/pilar/modelo/armar_visor.py", "--sin-red"],
+        "necesita": "prototipos/pilar/modelo/lectura.tif",
+        "bbox": (-58.42, -26.99, -58.20, -26.79), "revisadas": "prototipos/pilar/modelo/revisadas.csv",
+        "palabras": ["pilar", "pilarense", "neembucu", "valle apu"],
     },
 ]
+RENGLON = re.compile(r'      <li><a href="[^"/.]+/">[^<]+</a></li>\n')
+
+
+def carpeta(c):
+    """Dónde queda armada: en el sitio o, si está oculta, afuera."""
+    return RAIZ / "prototipos/ocultas" / Path(c["pagina"]).name if c.get("oculta") else RAIZ / c["pagina"]
+
+
+def acomodar():
+    """Lleva `oculta` a lo que se publica: la lista de la página principal y las carpetas. Va antes de armar, que parte de esa lista."""
+    principal = RAIZ / "visor/index.html"
+    s = principal.read_text()
+    viejos = "".join(RENGLON.findall(s))
+    assert viejos and s.count(viejos) == 1, "la lista de ciudades de visor/index.html cambió de forma"
+    nuevos = "".join(f'      <li><a href="{Path(c["pagina"]).name}/">{c["nombre"]}</a></li>\n' for c in CIUDADES if c["pagina"] != "visor" and not c.get("oculta"))
+    if nuevos != viejos:
+        principal.write_text(s.replace(viejos, nuevos))
+    for c in CIUDADES:
+        if c["pagina"] != "visor":   # la carpeta que no le toca, si quedó de antes: se genera, no hay nada que perder
+            shutil.rmtree(RAIZ / c["pagina"] if c.get("oculta") else RAIZ / "prototipos/ocultas" / Path(c["pagina"]).name, ignore_errors=True)
 
 
 def correr(orden):
@@ -54,39 +88,42 @@ def correr(orden):
 
 
 def todas(paso):
-    """Corre un paso en todas las ciudades a la vez. Devuelve las que fallaron."""
+    """Corre un paso en todas las ciudades a la vez. Devuelve las que fallaron: una oculta avisa, pero no frena a las otras."""
     listas = [c for c in CIUDADES if (RAIZ / c["necesita"]).exists()]
     fallaron = []
     with ThreadPoolExecutor() as tanda:
         for ciudad, (codigo, salida) in zip(listas, tanda.map(lambda c: correr(c[paso]), listas)):
             if codigo:
-                fallaron.append(ciudad["nombre"])
+                if not ciudad.get("oculta"):
+                    fallaron.append(ciudad["nombre"])
                 print(f"{ciudad['nombre']}: falló {' '.join(ciudad[paso])}\n{salida[-1500:]}\n")
     return fallaron
 
 
 def revisar():
-    """Que cada ciudad tenga página, esté en la lista de la principal y sea de hoy. Devuelve lo que impide publicar."""
-    enlaces = re.findall(r'<li><a href="([^"/.]+)/">', (RAIZ / "visor/index.html").read_text())
-    problemas = [f"visor/index.html enlaza a {e}/ y no hay ninguna ciudad ahí" for e in enlaces if f"visor/{e}" not in [c["pagina"] for c in CIUDADES]]
+    """Que cada ciudad tenga página y sea de hoy, y que las ocultas no estén en el sitio. Devuelve lo que impide publicar."""
+    problemas = []
     hoy = f"{datetime.now(PARAGUAY):%Y-%m-%d}"
     for c in CIUDADES:
-        carpeta = RAIZ / c["pagina"]
-        if c["pagina"] != "visor" and carpeta.name not in enlaces:
-            problemas.append(f"{c['nombre']} no está en la lista de ciudades de visor/index.html")
-        if not (carpeta / "index.html").exists() or not (carpeta / "datos/capas.json").exists():
-            problemas.append(f"{c['nombre']} no tiene página en {c['pagina']}/")
+        lugar = carpeta(c)
+        if c.get("oculta") and (RAIZ / c["pagina"]).exists():
+            problemas.append(f"{c['nombre']} está oculta y quedó en {c['pagina']}/")
+        if not (lugar / "index.html").exists() or not (lugar / "datos/capas.json").exists():
+            if not c.get("oculta"):
+                problemas.append(f"{c['nombre']} no tiene página en {c['pagina']}/")
             continue
-        dato = json.loads((carpeta / "datos/capas.json").read_text())["ultimo_dato"]
+        dato = json.loads((lugar / "datos/capas.json").read_text())["ultimo_dato"]
         aviso = "" if dato["fecha"] == hoy else "   OJO: no es de hoy. Falta `uv run seguimiento/ciudades.py`, o la DMH todavía no publicó"
-        print(f"{c['nombre']}: {dato['nivel']:.2f} m del {dato['fecha']}, consultado {dato['consultado'].replace('T', ' ')}{aviso}")
+        print(f"{c['nombre']}: {dato['nivel']:.2f} m del {dato['fecha']}, consultado {dato['consultado'].replace('T', ' ')}{'. OCULTA: no se publica' if c.get('oculta') else ''}{aviso}")
     return problemas
 
 
 def main():
     opciones = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     opciones.add_argument("--sin-red", action="store_true", help="no traer el nivel de hoy: armar con lo guardado")
-    problemas = [] if opciones.parse_args().sin_red else [f"no se pudo traer el nivel de {n}" for n in todas("nivel")]
+    sin_red = opciones.parse_args().sin_red
+    acomodar()
+    problemas = [] if sin_red else [f"no se pudo traer el nivel de {n}" for n in todas("nivel")]
     problemas += [f"no se pudo armar {n}" for n in todas("armar")] + revisar()
     if problemas:
         sys.exit("NO ESTÁ LISTO PARA PUBLICAR:\n- " + "\n- ".join(problemas))

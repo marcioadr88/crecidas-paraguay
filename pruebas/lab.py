@@ -68,7 +68,7 @@ class Lab:
         return pagina
 
     def esperar_mapa(self, pagina, extra_ms=900):
-        pagina.wait_for_function('typeof mapaListo !== "undefined" && mapaListo && mapa.loaded() && mapa.areTilesLoaded() && !mapa.isMoving()', timeout=60000)
+        pagina.wait_for_function('typeof mapaListo !== "undefined" && mapaListo && mapa.loaded() && mapa.areTilesLoaded() && !mapa.isMoving() && uso.completo && !pedazos.some(p => p.bajando)', timeout=60000)
         pagina.wait_for_timeout(extra_ms)
 
     def foto(self, pagina, nombre):

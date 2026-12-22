@@ -13,7 +13,7 @@ Corré la rutina diaria del visor siguiendo `seguimiento/LEEME.md` al pie de la 
 Antes de dar por terminado:
 
 - Mirá cada foto nueva: tiene que mostrar ese lugar con agua y tener fecha.
-- Corré `pruebas/correr.sh hoy.py`, `pruebas/correr.sh regresion.py` y, con `npx wrangler dev --ip 127.0.0.1 --port 8787` corriendo, `pruebas/correr.sh ciudades.py http://127.0.0.1:8787/` y `pruebas/correr.sh ../prototipos/comun/probar.py <ciudad>` con cada una de las otras (`concepcion`, `villeta`).
+- Corré `pruebas/correr.sh hoy.py`, `pruebas/correr.sh regresion.py` y, con `npx wrangler dev --ip 127.0.0.1 --port 8787` corriendo, `pruebas/correr.sh ciudades.py http://127.0.0.1:8787/` y `pruebas/correr.sh ../prototipos/comun/probar.py <ciudad>` con cada una de las otras (`concepcion`). Las ocultas (`"oculta": True` en `CIUDADES`) no están en ese servidor: `python3 -m http.server 8770 --bind 127.0.0.1 -d prototipos/ocultas` y la misma prueba con `http://127.0.0.1:8770/` al final.
 - No publiques nada: mostrame qué entraría y esperá mi visto bueno. Con el visto bueno, recordame publicar con `! npx wrangler deploy`: sin eso, el sitio sigue con el dato anterior. Ese comando arma y sube todas las ciudades.
 
 Informe final, corto y por ciudad: el nivel de hoy y cuánto cambió, si hay foto satelital nueva, qué lugares proponés sumar (con medio, fecha, cita y enlace), cuántas notas descartaste y por qué motivo principal, y qué no pudiste leer.

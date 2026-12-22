@@ -52,12 +52,14 @@ from mascaras import MANCHA_MINIMA_M2, sin_manchas  # noqa: E402
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1"
 DMH = "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218&page={}"
+DMH_VILLETA = "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086211&page={}"
 FILAS_POR_PAGINA = 15
 
 AGUA = grilla.DATOS / "agua"
 VISTA = AGUA / "vista"
 NIVELES = grilla.DATOS / "niveles.csv"
 DIARIOS = grilla.DATOS / "niveles_diarios.csv"
+DIARIOS_VILLETA = grilla.DATOS / "sur" / "villeta_diarios.csv"  # la página dice cuánto marcó la regla de Villeta ese día
 CONSULTA = grilla.DATOS / "niveles_consulta.txt"  # la DMH da un nivel por día, sin hora: se guarda cuándo se lo fue a buscar
 PAGINAS_DIARIOS = 8  # 8 páginas de 15 filas = 120 días
 RESUMEN = AGUA / "resumen.csv"
@@ -154,21 +156,22 @@ _paginas = {}
 _ultimo_pedido = 0.0
 
 
-def _pagina_dmh(n):
-    """Filas {fecha: nivel} de una página de la DMH; vacío si no se pudo bajar. Un pedido por segundo."""
+def _pagina_dmh(n, regla=None):
+    """Filas {fecha: nivel} de una página de la DMH; vacío si no se pudo bajar. Un pedido por segundo. `regla`: la de otra ciudad."""
     global _ultimo_pedido
-    if n not in _paginas:
+    direccion = (regla or DMH).format(n)
+    if direccion not in _paginas:
         time.sleep(max(0.0, 1.1 - (time.monotonic() - _ultimo_pedido)))
         r = subprocess.run(
-            ["curl", "-s", "-m", "60", "--retry", "2", "-A", "Mozilla/5.0", DMH.format(n)],
+            ["curl", "-s", "-m", "60", "--retry", "2", "-A", "Mozilla/5.0", direccion],
             capture_output=True, text=True, errors="replace",
         )
         _ultimo_pedido = time.monotonic()
         filas = re.findall(
             r"(\d{2}-\d{2}-\d{4})</span>\s*</td>\s*<td[^>]*>\s*<span>\s*(-?\d+(?:\.\d+)?)\s*m\s*<", r.stdout
         )
-        _paginas[n] = {datetime.strptime(f, "%d-%m-%Y").date(): v for f, v in filas}
-    return _paginas[n]
+        _paginas[direccion] = {datetime.strptime(f, "%d-%m-%Y").date(): v for f, v in filas}
+    return _paginas[direccion]
 
 
 def nivel_dmh(fecha):
@@ -211,21 +214,22 @@ def niveles(fechas):
     return {k: v["nivel_m"] for k, v in filas.items()}
 
 
-def niveles_diarios():
-    """Reescribe datos/niveles_diarios.csv con las últimas lecturas. Si falta una página, no toca el archivo."""
+def niveles_diarios(archivo=DIARIOS, regla=None):
+    """Reescribe el archivo de niveles diarios con las últimas lecturas. Si falta una página, no lo toca."""
     filas = {}
     for n in range(1, PAGINAS_DIARIOS + 1):
-        pagina = _pagina_dmh(n)
+        pagina = _pagina_dmh(n, regla)
         if not pagina:
-            print(f"  niveles diarios: no se pudo leer la página {n} de la DMH; {DIARIOS.name} queda como estaba")
+            print(f"  niveles diarios: no se pudo leer la página {n} de la DMH; {archivo.name} queda como estaba")
             return
         filas |= pagina
-    with open(DIARIOS, "w", newline="") as f:
+    with open(archivo, "w", newline="") as f:
         w = csv.writer(f)
         w.writerow(["fecha", "nivel_m"])
         w.writerows((dia.isoformat(), v) for dia, v in sorted(filas.items()))
-    CONSULTA.write_text(datetime.now().astimezone().isoformat(timespec="minutes") + "\n")
-    print(f"  niveles diarios: {len(filas)} días, del {min(filas)} al {max(filas)}")
+    if archivo == DIARIOS:
+        CONSULTA.write_text(datetime.now().astimezone().isoformat(timespec="minutes") + "\n")
+    print(f"  {archivo.name}: {len(filas)} días, del {min(filas)} al {max(filas)}")
 
 
 # ---------------------------------------------------------------- lectura remota
@@ -592,6 +596,7 @@ def main():
     print("\nNiveles del hidrómetro (DMH)")
     nivel = niveles([f for f, _, _ in FECHAS])
     niveles_diarios()
+    niveles_diarios(DIARIOS_VILLETA, DMH_VILLETA)
     sin_nivel = [f for f, _, _ in FECHAS if not nivel.get(f)]
     print(f"\n{RESUMEN.relative_to(grilla.RAIZ)}")
     resumen(nivel)

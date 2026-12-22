@@ -54,7 +54,7 @@ with sync_playwright() as pw:
     pag.evaluate('document.getElementById("info").scrollTop = 0'); time.sleep(0.4)
     tocar('#info .cerrar button'); estado('Cerrar')
     pag.evaluate('document.querySelector(".marca.dato").click()'); time.sleep(1)
-    p = pag.evaluate('''() => { const f = mapa.queryRenderedFeatures({ layers: ['lugares'] }).find(f => f.properties.imagen); if (!f) return null; const q = mapa.project(f.geometry.coordinates), r = document.getElementById('mapa').getBoundingClientRect(); return [q.x + r.left, q.y + r.top]; }''')
+    p = pag.evaluate('''() => { const r = document.getElementById('mapa').getBoundingClientRect(); return mapa.queryRenderedFeatures({ layers: ['lugares'] }).filter(f => f.properties.imagen).map(f => { const q = mapa.project(f.geometry.coordinates); return [q.x + r.left, q.y + r.top]; }).find(([x, y]) => document.elementFromPoint(x, y)?.matches('.maplibregl-canvas')) || null; }''')
     if p:
         adb('shell', 'input', 'tap', *pantalla(*p)); time.sleep(4); estado('toque en un pin'); foto('c4-ficha')
     else:

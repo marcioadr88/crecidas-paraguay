@@ -59,7 +59,7 @@ MEDIOS = {
     "DMH": {"buscador": "https://www.meteorologia.gov.py"},
     "MOPC": {"buscador": "https://mopc.gov.py"},
 }
-BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado"] + [c["nombre"] for c in CIUDADES if c["palabras"]]
+BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado"] + [b for c in CIUDADES for b in c.get("buscar", [c["nombre"]])]
 
 # Una nota pasa si su título o su dirección nombra el río, la inundación o un lugar de la costa.
 RIO = ["crecida", "rio paraguay", "nivel del rio", "del rio", "el rio", "hidromet", "inundac", "inundad", "damnificad", "evacuad",
@@ -138,12 +138,17 @@ def de_un_medio(medio):
 AGUA = ["evacuac", "aguas", "muro de", "emergencia", "motobomba", "bajo el agua", "9 metros", "metros en"]
 
 
+# Las ciudades vecinas van en el mapa de Asunción. Se nombran por mil cosas: la nota tiene que hablar también del agua.
+VECINAS = ["roque alonso", "limpio", "piquete cue", "remanso", "villa hayes", "villeta", "guyrati"]
+
+
 def ciudades_de(url, titulo):
     """De qué ciudades es la nota. La que no nombra a ninguna otra va a Asunción, si habla del río o de un barrio de su costa."""
     donde = llano(titulo) + llano(urlparse(url).path)
     dice = lambda palabras: any(f" {p}" in donde for p in palabras)
     otras = [c["nombre"] for c in CIUDADES if c["palabras"] and dice(c["palabras"])]
-    asuncion = dice(LUGARES) or (dice(RIO) and (not otras or dice(["asuncion"])))
+    san_antonio = dice(["san antonio"]) and not otras   # Concepción tiene un barrio con ese nombre
+    asuncion = dice(LUGARES) or (dice(RIO) and (not otras or dice(["asuncion"]))) or ((dice(VECINAS) or san_antonio) and dice(RIO + AGUA))
     return (["Asunción"] if asuncion else []) + (otras if dice(RIO + AGUA) else [])
 
 

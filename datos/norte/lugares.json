@@ -1,0 +1,56 @@
+[
+ {
+  "lugar": "Pescaderías y comedores de Remanso",
+  "estado": "mojado",
+  "nivel": 7.5,
+  "lat": -25.1829,
+  "lon": -57.5411,
+  "cita": "El agua ya se apoderó de la planta baja.",
+  "control": true,
+  "fecha": "2026-12-17",
+  "medio": "ABC Color",
+  "fuente": "https://www.abc.com.py/nacionales/2026/12/17/video-crecida-del-rio-en-remanso-golpea-a-comedores-y-pescaderias/",
+  "imagen": "https://www.abc.com.py/resizer/v2/VOL4DCYMYFDXZLMYPTETTTXUBY.jpg?auth=b2fc72a8b4f2093a126866c3a32587091319c653e82af24caf04f2fa35daed13&width=770&smart=true",
+  "ubicacion": "\"Shopping del Pescado\" en OpenStreetMap, 400 m río arriba del puente: ahí están las pescaderías."
+ },
+ {
+  "lugar": "Pescaderías y comedores de Remanso",
+  "estado": "mojado",
+  "nivel": 6.8,
+  "lat": -25.1829,
+  "lon": -57.5411,
+  "cita": "Crecida inunda pescaderías de Remanso.",
+  "control": true,
+  "fecha": "2019-04-24",
+  "medio": "ABC Color",
+  "fuente": "https://www.abc.com.py/tv/locales/crecida-inunda-pescaderias-de-remanso-1670583.html",
+  "ubicacion": "La misma."
+ },
+ {
+  "lugar": "Pescaderías y comedores de Remanso",
+  "estado": "mojado",
+  "nivel": 4.73,
+  "lat": -25.1829,
+  "lon": -57.5411,
+  "cita": "La zona de pescaderías y comedores de Remanso ya están totalmente bajo agua.",
+  "control": true,
+  "fecha": "2023-03-15",
+  "medio": "La Nación",
+  "fuente": "https://www.lanacion.com.py/pais/2023/03/15/inundacion-en-remanso-vendedoras-se-trasladan-a-zonas-altas-para-seguir-atendiendo/",
+  "ubicacion": "La misma."
+ },
+ {
+  "lugar": "Puerto de Piquete Cué",
+  "estado": "mojado",
+  "nivel": 8.5,
+  "lat": -25.1012,
+  "lon": -57.491,
+  "cita": "Tengo un negocio aquí cerca de casa en la Marina de Piquete que está todo inundado.",
+  "control": true,
+  "fecha": "2026-12-21",
+  "medio": "Última Hora",
+  "fuente": "https://www.ultimahora.com/una-pareja-de-adultos-mayores-enfrenta-el-drama-de-ver-su-negocio-bajo-agua",
+  "imagen": "https://grupovierci.brightspotcdn.com/dims4/default/634739c/2147483647/strip/true/crop/3000x1688+0+205/resize/1440x810!/quality/90/?url=https%3A%2F%2Fk2-prod-grupo-vierci.s3.us-east-1.amazonaws.com%2Fbrightspot%2F61%2F4f%2Ff34f3e694b81b1b3c60cf47f793c%2Frvr-2939-71253316.jpg",
+  "ubicacion": "El final de la avenida principal, junto a la costa, donde OpenStreetMap ubica las pescaderías de Piquete Cué."
+ }
+]
