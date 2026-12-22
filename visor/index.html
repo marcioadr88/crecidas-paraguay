@@ -81,6 +81,10 @@ p { margin: 0; }
 
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { min-width: 0; font: 600 18px/1.15 "Barlow Condensed", Barlow, sans-serif; margin: 0; letter-spacing: 0.01em; }
+/* El nombre de la ciudad abre la lista. Se ve como un enlace, con la flecha de "hay más para elegir". */
+.ciudad { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--rio); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
+.ciudad::after { content: ""; position: absolute; inset: 0 -8px -20px; }   /* más lugar para el dedo, solo hacia abajo: arriba está el asa */
+.ciudad svg { width: 10px; height: 7px; margin-left: 5px; vertical-align: 2px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* 2D o 3D: una casilla de verificación dibujada como dos mitades, con la elegida en tinta. */
 .vista {
@@ -181,10 +185,12 @@ input[type="range"]::-moz-range-thumb {
 .aviso strong { font-weight: 600; }
 .enlace { position: relative; background: none; border: 0; padding: 0; color: var(--rio); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; white-space: nowrap; }
 .enlace::after { content: ""; position: absolute; inset: -9px -8px; }   /* más lugar para el dedo */
-/* Los dos enlaces del aviso bajan juntos de línea. El punto los separa lo justo para que no se pisen los 8 px de más
+/* Los enlaces del aviso bajan juntos de línea. El punto los separa lo justo para que no se pisen los 8 px de más
    que tiene cada uno para el dedo. */
 .enlaces { white-space: nowrap; }
 .separador { margin: 0 8px; color: var(--tinta-suave); }
+/* El punto rojo de "Novedades": hay algo que esa persona no vio. Va en ::before porque ::after es el lugar para el dedo. */
+.enlace.hay-nuevo::before { content: ""; position: absolute; top: -1px; right: -7px; width: 7px; height: 7px; border-radius: 50%; background: var(--rojo); }
 
 /* ---------- el cartel de carga ----------
    Arriba a la izquierda del mapa que queda a la vista. Dice qué se está cargando y, cuando se puede medir, cuánto va.
@@ -225,6 +231,16 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 .hoja li { margin-bottom: 6px; }
 .hoja label { display: flex; gap: 10px; align-items: center; padding: 6px 0; cursor: pointer; }
 .hoja input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--rio); }
+.hoja .ciudades { margin: 0; padding: 0; list-style: none; }
+.hoja .ciudades li { margin: 0 0 8px; }
+.ciudades a {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; padding: 13px 14px;
+  background: var(--papel); border: 1px solid var(--borde); border-radius: 8px; color: var(--tinta); font-weight: 600; text-decoration: none;
+}
+.ciudades small { font-size: 13.5px; font-weight: 400; color: var(--tinta-suave); }
+.ciudades a[aria-current] { border: 1.5px solid var(--tinta); }
+.ciudades a.otra { border-style: dashed; border-color: var(--tinta-suave); color: var(--rio); }
+@media (hover: hover) { .ciudades a:hover { border-color: var(--tinta); } }
 .zonas { display: flex; flex-wrap: wrap; gap: 8px; }
 .zona { background: var(--papel); border: 1px solid var(--borde); border-radius: 999px; padding: 8px 14px; font-weight: 500; cursor: pointer; }
 @media (hover: hover) { .zona:hover { border-color: var(--tinta); } }
@@ -431,7 +447,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   </button>
 
   <div class="cabecera">
-    <h1>Crecida en Asunción: simulador</h1>
+    <h1>Simulador: crecida en <button type="button" class="ciudad" id="abrir-ciudades" aria-haspopup="dialog" aria-label="Asunción. Cambiar de ciudad" data-uso="ciudades">Asunción<svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1.5 1.5 5 5l3.5-3.5"/></svg></button></h1>
     <label class="vista">
       <input type="checkbox" role="switch" id="ver-3d" checked aria-label="Mapa en 3D, con relieve y edificios">
       <span aria-hidden="true">2D</span><span aria-hidden="true">3D</span>
@@ -483,7 +499,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
     <li><span class="muestra lugar"></span>Informe de prensa</li>
     <li class="aclaracion" id="de-que-crecida"></li>
   </ul>
-  <p class="aviso"><strong>Simulación aproximada, no oficial.</strong> No sirve para saber si una casa se inunda. <span class="enlaces"><button type="button" class="enlace" id="abrir-info" data-uso="como-se-calcula">Cómo se calcula</button><span class="separador" aria-hidden="true">·</span><button type="button" class="enlace" id="abrir-acerca" data-uso="acerca-de">Acerca de</button></span></p>
+  <p class="aviso"><strong>Simulación aproximada, no oficial.</strong> No sirve para saber si una casa se inunda. <span class="enlaces"><button type="button" class="enlace" id="abrir-info" data-uso="como-se-calcula">Cómo se calcula</button><span class="separador" aria-hidden="true">·</span><button type="button" class="enlace" id="abrir-acerca" data-uso="acerca-de">Acerca de</button><span class="separador" aria-hidden="true">·</span><button type="button" class="enlace" id="abrir-novedades" data-uso="novedades">Novedades</button></span></p>
 </section>
 
 <dialog id="bienvenida" aria-labelledby="titulo-bienvenida">
@@ -554,6 +570,20 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   </div>
 </dialog>
 
+<!-- La lista de ciudades, desde el nombre en el título. Cada ciudad tiene su dirección: Asunción, la principal, y el resto en su carpeta. -->
+<dialog id="ciudades" class="inferior" aria-labelledby="titulo-ciudades">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja">
+    <h2 id="titulo-ciudades">Elegí una ciudad</h2>
+    <ul class="ciudades">
+      <li><a href="./" aria-current="page">Asunción <small>Estás acá</small></a></li>
+      <li><a href="concepcion/">Concepción</a></li>
+      <li><a href="villeta/">Villeta</a></li>
+      <li><a class="otra" href="https://forms.gle/AEhRvMN3qkUspbpE6" rel="noopener" data-uso="enlace-ciudad">+ Proponé otra ciudad <small>Es un formulario corto, sin cuenta</small></a></li>
+    </ul>
+  </div>
+</dialog>
+
 <dialog id="acerca" class="inferior" aria-labelledby="titulo-acerca">
   <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
   <div class="hoja">
@@ -570,6 +600,36 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
     <h3>Privacidad</h3>
     <p>Para saber cuánta gente la usa y qué le sirve, la página cuenta las visitas y qué partes se tocan. No usa cookies ni guarda nada que identifique a quien entra.</p>
+  </div>
+</dialog>
+
+<!-- Solo lo que cambia lo que se ve o lo que se puede hacer en la página, de lo más nuevo a lo más viejo (pedido 33).
+     El nivel de cada día no va: lo dice "Hoy". La primera fecha es la que prende el punto rojo del enlace. -->
+<dialog id="novedades" class="inferior" aria-labelledby="titulo-novedades">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja">
+    <h2 id="titulo-novedades">Novedades</h2>
+    <p>Lo que se fue sumando a la página. El nivel del río se pone al día todos los días y no figura acá.</p>
+
+    <h3><time datetime="2026-12-22">22 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>Dos ciudades más, Concepción y Villeta:</strong> ya tienen su simulador. Se eligen tocando el nombre de la ciudad, en el título.</li>
+      <li><strong>Tres lugares más con agua:</strong> la Biblioteca del Congreso, el Centro Comunal de Loma San Jerónimo y el paseo costero de Villa Elisa.</li>
+    </ul>
+
+    <h3><time datetime="2026-12-17">17 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>Cómo subió el río:</strong> un gráfico con el nivel de cada día de esta crecida. Al elegir un día, el mapa muestra hasta dónde llegaba el agua.</li>
+      <li><strong>Más datos para la simulación:</strong> una foto satelital del 16 de diciembre y un lugar más con agua, en Sajonia (crecida de 2015).</li>
+      <li><strong>Menos manchas sueltas:</strong> se sacaron manchas de agua que no tenían camino al río, como las del arroyo Ferreira en San Vicente. Venían de agua que vio el satélite en 2015.</li>
+    </ul>
+
+    <h3><time datetime="2026-12-16">16 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>Formularios para avisar de un lugar con agua</strong> o proponer otra ciudad, sin crear una cuenta. Están en "Acerca de".</li>
+      <li><strong>"Acerca de":</strong> quién lo hizo, cómo colaborar y qué cuenta la página.</li>
+      <li><strong>Se publicó la página.</strong></li>
+    </ul>
   </div>
 </dialog>
 
@@ -1494,10 +1554,11 @@ function prepararHoja() {
   fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
     '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
 
-  // Los dos enlaces del aviso abren su hoja desde el principio.
-  for (const [boton, hoja] of [['abrir-info', 'info'], ['abrir-acerca', 'acerca']]) {
+  // Los enlaces del aviso abren su hoja desde el principio.
+  for (const [boton, hoja] of [['abrir-info', 'info'], ['abrir-acerca', 'acerca'], ['abrir-novedades', 'novedades'], ['abrir-ciudades', 'ciudades']]) {
     $(boton).addEventListener('click', () => { $(hoja).showModal(); $(hoja).scrollTop = 0; });
   }
+  prepararNovedades();
   for (const [nombre, vista] of ZONAS) {
     const boton = Object.assign(document.createElement('button'), { type: 'button', className: 'zona', textContent: nombre });
     boton.addEventListener('click', () => {
@@ -1518,6 +1579,26 @@ function prepararHoja() {
     $('bienvenida').showModal();
     $('bienvenida').addEventListener('close', () => localStorage.setItem('aviso-leido', '1'), { once: true });
   }
+}
+
+/* ---------- novedades ---------- */
+
+// Quien ya entró antes ve un punto rojo en "Novedades" hasta que abre la hoja, si desde su última vez se sumó algo.
+// Quien entra por primera vez no: para esa persona todo es nuevo, y ya tiene el aviso inicial.
+function prepararNovedades() {
+  const ultima = document.querySelector('#novedades time').getAttribute('datetime');
+  const vista = localStorage.getItem('novedades-vistas');
+  if (!localStorage.getItem('aviso-leido')) localStorage.setItem('novedades-vistas', ultima);
+  else if (!vista || vista < ultima) {
+    $('abrir-novedades').classList.add('hay-nuevo');
+    $('abrir-novedades').setAttribute('aria-label', 'Novedades, hay algo nuevo');
+  }
+  $('abrir-novedades').addEventListener('click', () => {
+    if ($('abrir-novedades').classList.contains('hay-nuevo')) anotarUso('novedades-con-punto');
+    $('abrir-novedades').classList.remove('hay-nuevo');
+    $('abrir-novedades').removeAttribute('aria-label');
+    localStorage.setItem('novedades-vistas', ultima);
+  });
 }
 
 /* ---------- cuánto se usa ---------- */

@@ -35,6 +35,30 @@ def cota_de_inundacion(dem):
     return reconstruction(semilla, terreno, method="erosion", footprint=OCHO).astype("float32")
 
 
+def con_camino_al_rio(lectura, rio, no_corta=None):
+    """Lectura con la que cada píxel queda mojado y unido al río por píxeles mojados.
+
+    Las correcciones (el desfase fuera de lo edificado, las fotos y los lugares informados) cambian
+    la lectura de cada píxel sin mirar su camino al río. Sin este paso, un bajo podía mojarse antes
+    que lo que lo separa del río: pasó con el agua del arroyo Ferreira que vio el satélite el
+    31-12-2015, que el programa unió al río a través de las nubes.
+
+    Los píxeles de `no_corta` (la Costanera) conservan su lectura pero no cortan el camino: la prensa
+    informó el Club Oriental, detrás de la Costanera Norte, mojado con 7,10 m (15-12-2026), con el
+    río lejos de la cresta.
+    """
+    tope = 9999.0
+    valores = np.where(np.isnan(lectura), tope, lectura).astype("float64")
+    if no_corta is not None:
+        valores[no_corta] = -tope
+    semilla = np.full(valores.shape, tope)
+    semilla[rio] = valores[rio]
+    camino = reconstruction(semilla, valores, method="erosion", footprint=OCHO)
+    if no_corta is not None:
+        camino[no_corta] = lectura[no_corta]
+    return camino.astype("float32")
+
+
 def mojado(cota, nivel, desfase=0.0):
     """Máscara de agua del modelo con el hidrómetro en `nivel` metros.
 

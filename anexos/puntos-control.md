@@ -1,6 +1,6 @@
 # Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
 
-Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 39 puntos, 26 `mojado` y 13 `seco`. PC39 se sumó el 17-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 44 puntos, 31 `mojado` y 13 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, y PC42 a PC44, el 22-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
 
 ## Empezá por acá
 
@@ -55,6 +55,11 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 | PC12 | Refugio del ex Autocine, Costanera Norte | 13-12-2026 | 6,63 | seco (por refugio) | 150 | **No está en OSM.** Coordenada de la planilla de refugios de la Municipalidad (REF-006, "ubicación correcta"), a 135 m de la Costanera José Asunción Flores | [ABC Color](https://www.abc.com.py/nacionales/2026/12/13/el-nino-en-asuncion-municipalidad-suma-93-refugios-y-reporta-casi-30000-desplazados) |
 | PC13 | Albergue del R. I. 14 (Tacumbú) | 11-12-2026 | 6,08 | seco (por refugio) | 300 | Edificio "Comandancia 1a DI" (vía 461447741); la planilla municipal (REF-014) lo pone a 300 m | [Municipalidad](https://www.asuncion.gov.py/intendencia/intendenta-recorre-zonas-afectadas-por-la-crecida-y-da-seguimiento-a-la-asistencia-a-las-familias) |
 | PC14 | Refugio del predio ex COPACO, junto al Jardín Botánico | 10-12-2026 | 5,87 | seco (por refugio) | 250 | **No está en OSM.** Coordenada de la planilla municipal (REF-005); la Escuela Fray Bartolomé de las Casas de OSM queda a 208 m | [EFE](https://efe.com/medio-ambiente/2026-12-10/crecidas-rio-paraguay-incertidumbre-precariedad) |
+| PC40 | Comisaría 24.ª Metropolitana (Bañado Sur) | 17-12-2026 | 7,50 | mojado | 100 | Comisaría "Comisaría 24ta Metropolitana" (amenity=police) | [ABC Color](https://www.abc.com.py/nacionales/2026/12/17/crecida-del-rio-paraguay-policia-patrulla-en-lancha-las-inundadas-calles-del-banado-sur/) |
+| PC41 | Av. General Santos y Costanera (acceso a la Costanera Norte, junto al refugio de la Fracción A3) | 20-12-2026 | 8,26 | mojado | 150 | Cruce de la Avenida General Máximo Santos y la Avenida Costanera (nodo 4039118148). La Municipalidad cerró General Santos "en el tramo comprendido entre la avenida Artigas y la Costanera" "debido a la inundación" ([Municipalidad](https://www.asuncion.gov.py/costanera/costanera-ingreso-al-microcentro-por-colon-y-salida-por-rio-ypane)) | [ABC Color](https://www.abc.com.py/nacionales/2026/12/20/rio-paraguay-alcanza-la-costanera-norte-y-analizan-reevacuar-a-familias/) |
+| PC42 | Biblioteca y Archivo Central del Congreso Nacional (Río Ypané y Costanera) | 21-12-2026 | 8,50 | mojado | 60 | Nodo "Biblioteca del Congreso Nacional y archivo central" (5413253621). El agua entró al subsuelo y cubrió la calle del costado | [ABC Color](https://www.abc.com.py/espectaculos/cultura/2026/12/21/biblioteca-y-archivo-central-del-congreso-cierra-al-publico-tras-sufrir-el-impacto-de-la-crecida/) |
+| PC43 | Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza | 22-12-2026 | 8,68 | mojado | 50 | Mismo edificio que PC06 (vía 654310020), que con 7,10 m estaba seco | [Última Hora](https://www.ultimahora.com/el-nino-acorrala-a-damnificados-refugios-en-asuncion-cerca-de-hundirse-por-crecida-del-rio) |
+| PC44 | Paseo costero Virgen del Carmen (Villa Elisa) | 22-12-2026 | 8,68 | mojado | 200 | Vía "Paseo costero Virgen del Carmen" (1580745350), fuera de Asunción, a unos 250 m del borde sur del mapa | [Megacadena](https://megacadena.com.py/villa-elisa-clausura-su-paseo-costero-por-tiempo-indefinido-ante-el-avance-del-rio/) |
 
 ### 2019
 

@@ -1,13 +1,17 @@
 // Publicación del visor en Cloudflare Workers (pedido 25).
 // Publicar: `npx wrangler deploy` desde esta carpeta (la primera vez, antes, `npx wrangler login`).
 // Probarlo en la computadora tal como lo serviría Cloudflare: `npx wrangler dev`.
-// Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`. Esos archivos los sirve
+// Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`, más `_redirects`, que lleva
+// /asuncion a la página principal. Esos archivos los sirve
 // Cloudflare sin pasar por código. `servidor/uso.js` atiende solo lo que no es un archivo: el contador de uso (pedido 26).
 {
   "name": "crecidas-paraguay",
   "compatibility_date": "2026-12-16",
   "main": "servidor/uso.js",
   "assets": { "directory": "./visor" },
+  // Antes de publicar (y de `wrangler dev`) arma de nuevo todas las ciudades con los datos guardados, para que suban todos los
+  // cambios. Si una no se puede armar, no se publica nada. Necesita `uv`.
+  "build": { "command": "uv run -q seguimiento/ciudades.py --sin-red" },
   // La dirección propia, comprada en Cloudflare (pedido 26). La de workers.dev queda también, de repuesto.
   "routes": [{ "pattern": "crecidasparaguay.app", "custom_domain": true }],
   "workers_dev": true,

@@ -61,10 +61,15 @@ def mover_regla(p, tecla):
 def correr_la_regla(p):
     """Lleva la regla al nivel más cercano al dato que no cae sobre ninguna marca. Devuelve cómo tiene que decirlo el tablero."""
     niveles = [f['nivel'] for f in capas['fotos']] + [r['nivel'] for r in capas['referencias']] + [dato['nivel']]
-    pasos = next(k for n in range(1, 40) for k in (-n, n) if all(abs(dato['nivel'] + 0.05 * k - m) >= 0.04 for m in niveles))
+    # La regla va en pasos de 5 cm desde su mínimo: un dato como 8,07 m la deja en 8,05 y cada tecla la lleva al paso siguiente.
+    minimo, paso = capas['regla']['min'], capas['regla']['paso']
+    base = minimo + round((dato['nivel'] - minimo) / paso) * paso
+    pasos = next(k for n in range(1, 40) for k in (-n, n) if all(abs(base + paso * k - m) >= 0.04 for m in niveles))
     for _ in range(abs(pasos)):
         mover_regla(p, 'ArrowRight' if pasos > 0 else 'ArrowLeft')
-    return f"{abs(pasos) * 5} cm {'más' if pasos > 0 else 'menos'}", f"#{dato['nivel'] + 0.05 * pasos:.2f}"
+    destino = round(base + paso * pasos, 2)
+    cm = round(abs(destino - dato['nivel']) * 100)
+    return f"{cm} cm {'más' if destino > dato['nivel'] else 'menos'}", f"#{destino:.2f}"
 
 
 print(f"dato: {dato['nivel']} m del {dato['fecha']}, consultado {dato['consultado']}; anterior {dato['anterior']}")
@@ -130,7 +135,9 @@ e = p.evaluate(ESTADO)
 comprobar('al tocar la otra, queda esa', [e['elegida'], e['foto'], e['de']], [vieja['crecida'], vieja['id'], f"de la crecida de {vieja['crecida_id']}"])
 comprobar('una sola apretada', p.evaluate('[...document.querySelectorAll(".marca[aria-pressed=true]")].length'), 1)
 comprobar('el enlace lleva el nivel', e['ancla'], f"#{dato['nivel']:.2f}")
-mover_regla(p, 'ArrowRight'); mover_regla(p, 'ArrowLeft')
+# Dos pasos y no uno: con un dato fuera de los pasos de 5 cm (8,07 m), un paso (8,10) sigue cerca de las dos marcas.
+for tecla in ('ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft'):
+    mover_regla(p, tecla)
 e = p.evaluate(ESTADO)
 comprobar('al volver con la regla, el dato', [e['elegida'], e['foto']], ['Hoy', None])
 p.context.close()

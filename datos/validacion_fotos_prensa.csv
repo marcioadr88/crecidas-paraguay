@@ -9,7 +9,7 @@ F14-04,"Vertedero Cateura, sector inundado por el arroyo Ferreira (Bañado Sur)"
 F14-05,"Club Mbiguá, sede en la punta del Banco San Miguel",2014-07-03,7.24,mojado,False,6.2,True,0,True,6.2,True,0,True
 F14-01,"Playa de la Costanera (Bahía de Asunción), quinchos de la playa",2014-07-05,7.29,mojado,False,0.7,True,0,True,4.3,True,0,True
 F14-07,"Club Oriental, cancha y graderías (Chacarita, barrio Ricardo Brugada)",2014-07-08,7.35,mojado,False,5.7,True,0,True,5.9,True,0,True
-F16-01,"Comisaría 24.ª Metropolitana, 42 Proyectadas y Capitán Figari (Bañado Sur)",2015-12-14,6.9,mojado,True,5.8,True,0,True,5.8,True,0,True
+F16-01,"Comisaría 24.ª Metropolitana, 42 Proyectadas y Capitán Figari (Bañado Sur)",2015-12-14,6.9,mojado,False,5.8,True,0,True,5.8,True,0,True
 F16-02,"Puerto de Itá Enramada, zona operativa",2015-12-19,7.25,mojado,True,6.3,True,0,True,6.3,True,0,True
 F16-03,"Puerto de Asunción, muelle (antiguo puerto)",2015-12-21,7.6,seco,False,10.6,True,0,True,10.6,True,0,True
 F16-04,"Club Deportivo de Puerto Sajonia, instalaciones (vista aérea)",2015-12-22,7.61,mojado,False,6.2,True,0,True,6.2,True,0,True
@@ -24,9 +24,9 @@ F19-03,"Av. Stella Maris, tramo frente a las obras de las Oficinas de Gobierno (
 F19-05,"Calle San Estanislao, barrio San Juan (Bañado Norte), camino al Club Mbiguá",2019-05-27,7.57,mojado,True,12.4,False,108,False,12.4,False,108,False
 F19-04,"Av. Stella Maris, zona del Puerto de Asunción (barrio Loma San Jerónimo)",2019-06-16,6.86,mojado,False,7.6,False,167,False,6.8,True,0,True
 F19-08,"Zona de Antequera y 34 Proyectadas, barrio Santa Ana (tras el descenso del agua)",2019-07-03,5.73,seco,False,7.4,True,0,True,7.4,True,0,True
-F26-01,"Cerro Guy (calles anegadas al pie del Cerro Lambaré, límite Asunción-Lambaré)",2026-12-04,4.75,mojado,True,15.5,False,471,False,15.5,False,31,True
+F26-01,"Cerro Guy (calles anegadas al pie del Cerro Lambaré, límite Asunción-Lambaré)",2026-12-04,4.75,mojado,True,15.5,False,471,False,15.5,False,471,False
 F26-02,"Refugio del predio ex COPACO, junto al Jardín Botánico (Puerto Botánico)",2026-12-07,5.32,seco,False,20.1,True,0,True,20.1,True,0,True
-F26-03,Predio de refugio sobre Cañadón Chaqueño casi Costanera Norte,2026-12-08,5.5,seco,True,4.3,False,526,False,4.3,False,31,True
+F26-03,Predio de refugio sobre Cañadón Chaqueño casi Costanera Norte,2026-12-08,5.5,seco,True,4.5,False,526,False,4.5,False,31,True
 F26-04,"Refugio del predio ex COPACO, junto al Jardín Botánico (Puerto Botánico)",2026-12-10,5.87,seco,False,20.1,True,0,True,20.1,True,0,True
 F26-06,"Refugio de la Primera División de Infantería (R. I. 14), barrio Tacumbú",2026-12-12,6.38,seco,False,25.3,True,0,True,25.3,True,0,True
 F26-07,Calles al costado del Club Deportivo de Puerto Sajonia (barrio Sajonia),2026-12-13,6.63,mojado,False,7.4,False,84,True,7.4,False,84,True
@@ -37,3 +37,6 @@ F26-14,"Viaducto de acceso al puente Héroes del Chaco, del lado del Chaco",2026
 F26-11,Av. Stella Maris (tramo inundado),2026-12-15,7.1,mojado,False,7.6,False,93,True,6.8,True,0,True
 F26-12,"Predio Fracción A3, Av. Gral. Santos y Costanera (alcantarillas ocupadas como refugio)",2026-12-15,7.1,seco,False,10.0,True,0,True,10.0,True,0,True
 F26-13,"Refugio del ex Autocine, Costanera de Asunción",2026-12-15,7.1,seco,False,4.3,False,28,True,7.9,True,0,True
+F26-15,"Club Deportivo de Puerto Sajonia, sede social y calle lateral (vista aérea)",2026-12-18,7.7,mojado,False,6.2,True,0,True,6.2,True,0,True
+F26-16,Biblioteca y Archivo Central del Congreso Nacional (Río Ypané y Costanera),2026-12-21,8.5,mojado,False,9.6,False,31,True,8.4,True,0,True
+F26-17,"Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza",2026-12-22,8.68,mojado,False,8.5,True,0,True,8.5,True,0,True

@@ -6,13 +6,13 @@
 
 No decide nada: solo junta títulos, fechas y direcciones de los índices que publica cada medio
 (los mapas del sitio para buscadores y los canales RSS) y deja los que nombran el río o un barrio
-de la costa. Leer cada nota y decidir si entra al mapa es el paso siguiente, con los criterios de
+de la costa. Los separa por ciudad, con las palabras de cada una en seguimiento/ciudades.py. Leer cada nota y decidir si entra al mapa es el paso siguiente, con los criterios de
 seguimiento/LEEME.md.
 
 Se usa así:
     uv run seguimiento/titulares.py            notas de los últimos 2 días que todavía no se revisaron
     uv run seguimiento/titulares.py --dias 4   lo mismo, mirando 4 días para atrás
-    uv run seguimiento/titulares.py --todas    también las que ya están en seguimiento/revisadas.csv
+    uv run seguimiento/titulares.py --todas    también las que ya están anotadas en el revisadas.csv de cada ciudad
 
 No se usa un buscador web: probado el 16-12-2026, mezclaba notas de crecidas viejas con las de esta.
 """
@@ -25,10 +25,10 @@ import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
-from pathlib import Path
 from urllib.parse import quote, urlparse
 
-REVISADAS = Path(__file__).resolve().parent / "revisadas.csv"
+from ciudades import CIUDADES, RAIZ
+
 PARAGUAY = timezone(timedelta(hours=-3))  # sin horario de invierno desde octubre de 2024
 POR_SITIO = 8  # pedidos a la vez; cada sitio recibe los suyos de a uno
 
@@ -59,7 +59,7 @@ MEDIOS = {
     "DMH": {"buscador": "https://www.meteorologia.gov.py"},
     "MOPC": {"buscador": "https://mopc.gov.py"},
 }
-BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado"]
+BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado"] + [c["nombre"] for c in CIUDADES if c["palabras"]]
 
 # Una nota pasa si su título o su dirección nombra el río, la inundación o un lugar de la costa.
 RIO = ["crecida", "rio paraguay", "nivel del rio", "del rio", "el rio", "hidromet", "inundac", "inundad", "damnificad", "evacuad",
@@ -134,15 +134,24 @@ def de_un_medio(medio):
     return medio, notas
 
 
-def interesa(url, titulo):
+# En las ciudades que no son Asunción, además de las de RIO: ahí la nota ya nombra la ciudad.
+AGUA = ["evacuac", "aguas", "muro de", "emergencia", "motobomba", "bajo el agua", "9 metros", "metros en"]
+
+
+def ciudades_de(url, titulo):
+    """De qué ciudades es la nota. La que no nombra a ninguna otra va a Asunción, si habla del río o de un barrio de su costa."""
     donde = llano(titulo) + llano(urlparse(url).path)
-    return any(f" {p}" in donde for p in RIO + LUGARES)
+    dice = lambda palabras: any(f" {p}" in donde for p in palabras)
+    otras = [c["nombre"] for c in CIUDADES if c["palabras"] and dice(c["palabras"])]
+    asuncion = dice(LUGARES) or (dice(RIO) and (not otras or dice(["asuncion"])))
+    return (["Asunción"] if asuncion else []) + (otras if dice(RIO + AGUA) else [])
 
 
-def revisadas():
-    if not REVISADAS.exists():
+def revisadas(ciudad):
+    archivo = RAIZ / ciudad["revisadas"]
+    if not archivo.exists():
         return set()
-    with open(REVISADAS, newline="") as f:
+    with open(archivo, newline="") as f:
         return {fila["url"] for fila in csv.DictReader(f)}
 
 
@@ -152,27 +161,30 @@ def main():
     opciones.add_argument("--todas", action="store_true", help="incluir las notas que ya se revisaron")
     args = opciones.parse_args()
     desde = datetime.now(PARAGUAY) - timedelta(days=args.dias)
-    ya = revisadas()
+    ya = {c["nombre"]: revisadas(c) for c in CIUDADES}
 
-    halladas, sin_respuesta = {}, []
+    halladas, sin_respuesta = {c["nombre"]: {} for c in CIUDADES}, []
     with ThreadPoolExecutor(POR_SITIO) as tanda:
         for medio, notas in tanda.map(de_un_medio, MEDIOS):
             if not notas:
                 sin_respuesta.append(medio)
             for url, fecha, titulo in notas:
                 # Sin fecha no se puede saber si es de estos días: los buscadores de los sitios devuelven también notas viejas.
-                if not url or fecha is None or fecha < desde or not interesa(url, titulo):
+                if not url or fecha is None or fecha < desde:
                     continue
                 url = url.split("?")[0]
-                if url in ya and not args.todas:
-                    continue
-                previa = halladas.get(url)
-                halladas[url] = (fecha, medio, titulo or (previa[2] if previa else ""))
+                for ciudad in ciudades_de(url, titulo):
+                    if url in ya[ciudad] and not args.todas:
+                        continue
+                    previa = halladas[ciudad].get(url)
+                    halladas[ciudad][url] = (fecha, medio, titulo or (previa[2] if previa else ""))
 
-    for url, (fecha, medio, titulo) in sorted(halladas.items(), key=lambda par: par[1][0], reverse=True):
-        nombre = titulo or urlparse(url).path.rstrip("/").split("/")[-1].replace("-", " ")
-        print(f"{fecha:%d-%m %H:%M}  {medio}: {nombre}\n             {url}")
-    print(f"\n{len(halladas)} notas desde el {desde:%d-%m %H:%M}" + ("" if args.todas else f", sin contar las {len(ya)} ya revisadas"))
+    for ciudad, notas in halladas.items():
+        print(f"\n===== {ciudad} =====")
+        for url, (fecha, medio, titulo) in sorted(notas.items(), key=lambda par: par[1][0], reverse=True):
+            nombre = titulo or urlparse(url).path.rstrip("/").split("/")[-1].replace("-", " ")
+            print(f"{fecha:%d-%m %H:%M}  {medio}: {nombre}\n             {url}")
+        print(f"{len(notas)} notas desde el {desde:%d-%m %H:%M}" + ("" if args.todas else f", sin contar las {len(ya[ciudad])} ya revisadas"))
     if sin_respuesta:
         print(f"Sin respuesta (revisar a mano): {', '.join(sin_respuesta)}")
 

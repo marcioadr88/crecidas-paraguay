@@ -77,7 +77,7 @@ MEDIOS = {
     "abc.com.py": "ABC Color", "ultimahora.com": "Última Hora", "snt.com.py": "SNT", "hoy.com.py": "Hoy",
     "monumental.com.py": "Monumental", "adndigital.com.py": "ADN Digital", "elpais.com": "El País",
     "biobiochile.cl": "BioBioChile", "rdn.com.py": "RDN", "mspbs.gov.py": "Ministerio de Salud Pública",
-    "elparametro.com": "El Parámetro", "efe.com": "EFE", "asuncion.gov.py": "Municipalidad de Asunción",
+    "elparametro.com": "El Parámetro", "efe.com": "EFE", "asuncion.gov.py": "Municipalidad de Asunción", "megacadena.com.py": "Megacadena",
 }
 
 

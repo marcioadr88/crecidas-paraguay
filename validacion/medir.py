@@ -19,6 +19,7 @@ que es lo que dibuja el visor (`visor/armar.py`):
 - Donde una foto desde 2014 muestra agua unida al río, el modelo no puede pedir más río que ese.
 - En cada lugar informado por la prensa la lectura queda dentro de lo informado, y esa
   corrección se reparte a los alrededores y se apaga a cierta distancia.
+- Después de cada corrección, un píxel se moja recién cuando tiene camino al río.
 
 El ajuste usa los mismos lugares de la prueba 1, así que esa prueba ya no lo mide. Para medirlo
 se saca un lugar por vez, se ajusta con los demás y se mira si acierta en el que quedó afuera
@@ -41,7 +42,7 @@ from rasterio.warp import Resampling, reproject
 from scipy import ndimage
 
 from grilla import CERO_HIDROMETRO, CRESTA_COSTANERA, DATOS, FABDEM, GLO30, RAIZ, grilla, leer_dem
-from modelo import (OCHO, PIXEL_M, TOLERANCIA_M, agua_conectada, borde_observado, campo_de_error,
+from modelo import (OCHO, PIXEL_M, TOLERANCIA_M, agua_conectada, borde_observado, campo_de_error, con_camino_al_rio,
                     cauce, cota_de_inundacion, resumen_error)
 
 ZIP = f"zip://{DATOS}/municipalidad/MAPA-EN-CAPAS.zip!CARTOGRAFIA BASE/"
@@ -276,7 +277,7 @@ def limites_vistos(fotos):
     return desde, hasta
 
 
-def probar_fotos(lectura, fotos, zona, permanente):
+def probar_fotos(lectura, fotos, zona, permanente, rio, costanera):
     """Para cada foto: corrige con todas las demás y mira si la lectura coincide con lo que esa foto muestra.
 
     Dentro de Asunción, sin el agua permanente y solo donde el modelo llega a mojar con la regla en su tope.
@@ -285,7 +286,7 @@ def probar_fotos(lectura, fotos, zona, permanente):
     filas = []
     for f in fotos:
         desde, hasta = limites_vistos([g for g in fotos if g is not f])
-        sin_ella = np.clip(lectura, desde, hasta)
+        sin_ella = con_camino_al_rio(np.clip(lectura, desde, hasta), rio, costanera)
         agua, seca = f["vista"] & donde & f["subiendo"], f["seca"] & donde
 
         def pct(mascara, acierta):
@@ -319,12 +320,13 @@ def agrupar_lugares(puntos):
     return list(lugares.values())
 
 
-def ajustar(lectura, lugares, radio, costanera):
+def ajustar(lectura, lugares, radio, costanera, rio):
     """Lectura corregida con los lugares informados.
 
     En cada lugar se mueve lo justo para quedar dentro de lo informado. Alrededor, la corrección
     es el promedio de las de los lugares vecinos, pesado por la inversa del cuadrado de la
-    distancia, y se apaga a `radio` metros del lugar más cercano. La Costanera conserva su cresta.
+    distancia, y se apaga a `radio` metros del lugar más cercano. La Costanera conserva su cresta, y
+    cada píxel se moja recién cuando tiene camino al río (la Costanera no lo corta).
     """
     fil, col = np.indices(lectura.shape)
     suma, pesos = np.zeros(lectura.shape), np.zeros(lectura.shape)
@@ -338,17 +340,17 @@ def ajustar(lectura, lugares, radio, costanera):
         cerca = np.minimum(cerca, d)
     apagado = np.clip(1.0 - (cerca / radio) ** 2, 0.0, None) ** 2
     corregida = lectura + suma / pesos * apagado
-    return np.where(costanera, np.maximum(corregida, CRESTA_COSTANERA), corregida)
+    return con_camino_al_rio(np.where(costanera, np.maximum(corregida, CRESTA_COSTANERA), corregida), rio, costanera)
 
 
-def probar_dejando_afuera(cruda, lectura, lugares, radio, costanera):
+def probar_dejando_afuera(cruda, lectura, lugares, radio, costanera, rio):
     """Para cada lugar: ajusta con todos los demás y mira si acierta en ese.
 
     `cruda` es el modelo sin corregir; `lectura`, corregido solo con las fotos de satélite.
     """
     filas = []
     for g in lugares:
-        sin_el = ajustar(lectura, [otro for otro in lugares if otro is not g], radio, costanera)
+        sin_el = ajustar(lectura, [otro for otro in lugares if otro is not g], radio, costanera, rio)
         for p in g["informes"]:
             filas.append({"id": p["id"], "lugar": p["lugar"], "fecha": p["fecha"], "nivel_m": p["nivel"], "estado": p["estado"],
                           "radio_m": radio, **{f"modelo|{k}": v for k, v in acierto(cruda, p).items()},
@@ -421,6 +423,8 @@ def main():
         MEJOR_VARIANTE: np.where(costanera, np.maximum(con_desfase, CRESTA_COSTANERA), con_desfase),
         "GLO-30": niv0["GLO-30"],
     }
+    # El desfase cambia píxeles sueltos: cada variante moja solo lo que tiene camino al río.
+    variantes = {k: con_camino_al_rio(v, rio, costanera if "Costanera" in k else None) for k, v in variantes.items()}
     escribir_raster(DATOS / "zona_asuncion.tif", zona.astype("uint8"), transform, crs, CONTENIDO="1 = dentro de Asunción")
     escribir_raster(DATOS / "costanera.tif", costanera.astype("uint8"), transform, crs, CONTENIDO="1 = Costanera Norte o Sur")
 
@@ -494,7 +498,7 @@ def main():
     for f in fotos:
         f["vista"], f["seca"] = observado(f, (transform, forma, crs), abierto)
     desde, hasta = limites_vistos(fotos)
-    con_agua = np.clip(cruda, desde, hasta)
+    con_agua = con_camino_al_rio(np.clip(cruda, desde, hasta), rio, costanera)
     lugares = agrupar_lugares(informes)
     print(f"\nAJUSTE. {len(fotos)} fotos desde {DESDE} ({sum(f['subiendo'] for f in fotos)} con el río subiendo o en el pico), entre "
           f"{min(f['nivel'] for f in fotos):.2f} y {max(f['nivel'] for f in fotos):.2f} m. "
@@ -502,7 +506,7 @@ def main():
           f"(agua vista) y la suben en {((con_agua > cruda) & zona).sum() * KM2:.2f} km2 (suelo abierto visto seco).")
     print(f"Con la regla en 5,50 m, sin el agua permanente: el modelo moja {((cruda <= 5.5) & zona & ~permanente).sum() * KM2:.2f} km2 "
           f"de Asunción; corregido con las fotos, {((con_agua <= 5.5) & zona & ~permanente).sum() * KM2:.2f} km2.")
-    pruebas_fotos = probar_fotos(cruda, fotos, zona, permanente)
+    pruebas_fotos = probar_fotos(cruda, fotos, zona, permanente, rio, costanera)
     escribir(DATOS / "validacion_fotos.csv", pruebas_fotos)
 
     def mediana(campo):
@@ -519,7 +523,7 @@ def main():
           f"{aciertos(solo_fotos, 'acierta_en_el_punto')}/{len(informes)} en el punto.")
     print(f"Lugares informados: {len(lugares)} píxeles distintos con {len(informes)} informes.")
     print("Prueba dejando afuera cada lugar (a una cuadra · en el punto), según el radio del ajuste:")
-    pruebas = {radio: probar_dejando_afuera(cruda, con_agua, lugares, radio, costanera) for radio in RADIOS_AJUSTE_M}
+    pruebas = {radio: probar_dejando_afuera(cruda, con_agua, lugares, radio, costanera, rio) for radio in RADIOS_AJUSTE_M}
     for radio, filas_r in pruebas.items():
         print(f"  {radio:4.0f} m: {aciertos(filas_r, 'dejandolo_afuera|acierta_a_una_cuadra')}/{len(filas_r)} · "
               f"{aciertos(filas_r, 'dejandolo_afuera|acierta_en_el_punto')}/{len(filas_r)}")
@@ -527,7 +531,7 @@ def main():
     radio = max(RADIOS_AJUSTE_M, key=lambda r: (aciertos(pruebas[r], "dejandolo_afuera|acierta_a_una_cuadra"), -r))
     prueba = pruebas[radio]
     escribir(DATOS / "validacion_ajuste.csv", prueba)
-    ajustado = ajustar(con_agua, lugares, radio, costanera)
+    ajustado = ajustar(con_agua, lugares, radio, costanera, rio)
     dentro = [acierto(ajustado, p) for p in informes]
     print(f"  solo con fotos: {aciertos(prueba, 'sin_ajustar|acierta_a_una_cuadra')}/{len(prueba)} · "
           f"{aciertos(prueba, 'sin_ajustar|acierta_en_el_punto')}/{len(prueba)}")

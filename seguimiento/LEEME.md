@@ -2,16 +2,23 @@
 
 Se corre una vez por día, a mano (no está programada), después de las 10:30: la DMH publica el nivel a la mañana (el 16-12-2026, el boletín salió a las 09:10 y la nota de su sitio a las 10:03). Tarda entre 15 y 30 minutos, casi todo en leer notas.
 
-Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos seis pasos.
+Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos seis pasos. **Valen para todas las ciudades:** la lista está en `seguimiento/ciudades.py`.
 
 ## Los seis pasos
 
-1. **Nivel del río.** `uv run validacion/agua_satelite.py`. Trae la lectura del día y anota la hora de la consulta en `datos/niveles_consulta.txt`: es la hora que el visor muestra al lado de "Hoy". Si la última fila de `datos/niveles_diarios.csv` no es de hoy, la DMH todavía no publicó: probar más tarde.
-2. **Fotos de satélite.** `uv run seguimiento/pasadas.py`. Si hay una pasada nueva de Sentinel-2 o Landsat con pocas nubes, ver "Si hay foto satelital nueva".
-3. **Titulares.** `uv run seguimiento/titulares.py`. Lista las notas de los últimos 2 días que nombran el río o un barrio de la costa y que todavía no se revisaron.
-4. **Leer y decidir.** Abrir las notas que por el título pueden nombrar un lugar de Asunción. Lo que entra y lo que no está en "Criterios". Cada nota vista se anota en `seguimiento/revisadas.csv`, entre o no.
-5. **Armar y comprobar.** Ver "Después de sumar algo". Si no se sumó nada, alcanza con `uv run visor/armar.py`, que pone el nivel de hoy.
-6. **Publicar,** con el visto bueno de quien mantiene el sitio: `npx wrangler deploy` (1 minuto). Sin este paso el sitio sigue con el dato anterior: a las 00:00 de Paraguay "Hoy" pasa a "Ayer", y al día siguiente, a "Dato del" y la fecha.
+1. **Nivel del río.** `uv run seguimiento/ciudades.py`. Trae el nivel de hoy de cada ciudad y arma sus páginas. Al final dice de qué día es el dato de cada una y a qué hora se consultó, que es la hora que el visor muestra al lado de "Hoy". Si alguna no es de hoy, la DMH todavía no publicó: probar más tarde.
+2. **Fotos de satélite.** `uv run seguimiento/pasadas.py`. Lista las pasadas de cada ciudad. Si hay una nueva de Sentinel-2 o Landsat con pocas nubes, ver "Si hay foto satelital nueva".
+3. **Titulares.** `uv run seguimiento/titulares.py`. Lista, por ciudad, las notas de los últimos 2 días que nombran el río o un barrio de la costa y que todavía no se revisaron.
+4. **Leer y decidir.** Abrir las notas que por el título pueden nombrar un lugar de esa ciudad. Lo que entra y lo que no está en "Criterios". Cada nota vista se anota en el `revisadas.csv` de la ciudad, entre o no.
+5. **Armar y comprobar.** Ver "Después de sumar algo". Si no se sumó nada, ya está armado desde el paso 1.
+6. **Publicar,** con el visto bueno de quien mantiene el sitio: `npx wrangler deploy` (1 minuto). Antes de subir arma de nuevo todas las ciudades, así que publica siempre los últimos cambios de la página y de los datos. Si una ciudad no se puede armar, no publica nada y dice cuál. Sin este paso el sitio sigue con el dato anterior: a las 00:00 de Paraguay "Hoy" pasa a "Ayer", y al día siguiente, a "Dato del" y la fecha.
+
+## Las ciudades
+
+- **Asunción** (`/`) sale de `visor/index.html` y `visor/armar.py`. Lo que sigue en este archivo es de Asunción, salvo donde se aclara.
+- **Las demás** usan la misma página, con sus textos y sus datos, cada una en su carpeta de `visor/`. Un cambio en `visor/index.html` les llega solo. Esas carpetas no se editan a mano.
+- **Para sumar una:** su entrada en `CIUDADES` (`seguimiento/ciudades.py`), que dice con qué se arma, su recuadro y sus palabras para los titulares, y su enlace en la lista de `visor/index.html` (`#ciudades`). Si falta uno de los dos, no se publica.
+- **Para comprobarlas todas:** `pruebas/correr.sh ciudades.py http://127.0.0.1:8787/`, con `npx wrangler dev --ip 127.0.0.1 --port 8787` corriendo.
 
 ## Criterios: qué entra al mapa
 
@@ -53,6 +60,7 @@ Además:
 3. `uv run visor/armar.py` (12 segundos).
 4. `pruebas/correr.sh hoy.py` y `pruebas/correr.sh regresion.py`, con la página servida en el puerto 8765.
 5. Si cambiaron las cifras de acierto (las imprime `medir.py`), actualizar las del README. La página las lee sola de `capas.json`.
+6. Si lo sumado es relevante para quien usa la página (una foto satelital nueva, varios lugares, algo que cambia lo que se ve), una línea en "Novedades" (`#novedades` en `visor/index.html`), bajo la fecha del día y sin hora. Un pin suelto o el nivel del día no van. Con una fecha nueva, quien ya entró antes ve un punto rojo en el enlace.
 
 ## Si hay foto satelital nueva
 

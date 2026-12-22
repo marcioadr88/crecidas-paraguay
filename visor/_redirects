@@ -1,0 +1,8 @@
+# Direcciones de Cloudflare Workers. Asunción es la principal, en "/". Van con 302 y no con 301, que el navegador guarda para
+# siempre: si un día Asunción pasa a su propia carpeta, se puede cambiar.
+/asuncion / 302
+/asuncion/ / 302
+/asunci%C3%B3n / 302
+/asunci%C3%B3n/ / 302
+/concepci%C3%B3n /concepcion/ 302
+/concepci%C3%B3n/ /concepcion/ 302

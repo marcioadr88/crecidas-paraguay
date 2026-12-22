@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-e481fda725.webp",
+ "simulacion": "simulacion-1085d6c137.webp",
  "tamanio": [
   1400,
   1548
@@ -32,13 +32,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-17",
-  "nivel": 7.5,
+  "fecha": "2026-12-22",
+  "nivel": 8.68,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-17T11:39",
+  "consultado": "2026-12-22T11:49",
   "anterior": {
-   "fecha": "2026-12-16",
-   "nivel": 7.3
+   "fecha": "2026-12-21",
+   "nivel": 8.5
   }
  },
  "subida": [
@@ -165,6 +165,26 @@
   [
    "2026-12-17",
    7.5
+  ],
+  [
+   "2026-12-18",
+   7.7
+  ],
+  [
+   "2026-12-19",
+   8.07
+  ],
+  [
+   "2026-12-20",
+   8.26
+  ],
+  [
+   "2026-12-21",
+   8.5
+  ],
+  [
+   "2026-12-22",
+   8.68
   ]
  ],
  "referencias": [
@@ -442,6 +462,7 @@
   "El País",
   "Hoy",
   "Imagoteca Paraguaya",
+  "Megacadena",
   "Ministerio de Salud Pública",
   "Monumental",
   "Municipalidad de Asunción",
@@ -451,15 +472,15 @@
   "Última Hora"
  ],
  "prueba": {
-  "fotos_prensa": 38,
-  "fotos_prensa_a_una_cuadra": 36,
-  "fotos_prensa_lejos": 11,
-  "fotos_prensa_lejos_a_una_cuadra": 9,
-  "informes": 39,
+  "fotos_prensa": 41,
+  "fotos_prensa_a_una_cuadra": 38,
+  "fotos_prensa_lejos": 10,
+  "fotos_prensa_lejos_a_una_cuadra": 7,
+  "informes": 44,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 35,
-  "a_una_cuadra": 38,
-  "en_el_punto": 27,
+  "modelo_a_una_cuadra": 40,
+  "a_una_cuadra": 43,
+  "en_el_punto": 30,
   "fotos": 39,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,
