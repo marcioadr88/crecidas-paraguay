@@ -86,6 +86,7 @@ h1 { min-width: 0; font: 600 18px/1.15 "Barlow Condensed", Barlow, sans-serif; m
 /* El nombre de la ciudad abre la lista. Se ve como un enlace, con la flecha de "hay más para elegir". */
 .ciudad { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--rio); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
 .ciudad::after { content: ""; position: absolute; inset: 0 -8px -20px; }   /* más lugar para el dedo, solo hacia abajo: arriba está el asa */
+.largo .ciudad::after { bottom: -23px; }   /* la letra más chica achica también esto */
 /* Con el tablero abajo, la ciudad está además sobre el mapa: el título se esconde al achicar el tablero, y así se ve siempre que hay otras. */
 .ciudad-mapa {
   position: absolute; z-index: 3; top: calc(var(--sobra) + 10px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
@@ -619,6 +620,8 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
       <li><a href="san-antonio" data-lugar="san-antonio">San Antonio <small>Estás acá</small></a></li>
       <li><a href="villeta" data-lugar="villeta">Villeta <small>Estás acá</small></a></li>
       <li><a href="concepcion/">Concepción</a></li>
+      <li><a href="vallemi/">Vallemí</a></li>
+      <li><a href="vallemi/puerto-casado">Puerto Casado</a></li>
       <li><a class="otra" href="https://forms.gle/AEhRvMN3qkUspbpE6" rel="noopener" data-uso="enlace-ciudad">+ Proponé otra ciudad <small>Es un formulario corto, sin cuenta</small></a></li>
     </ul>
   </div>
@@ -653,6 +656,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
     <h3><time datetime="2026-12-22">22 de diciembre de 2026</time></h3>
     <ul>
+      <li><strong>Vallemí y Puerto Casado:</strong> tienen su propio simulador, junto con San Lázaro y Tres Cerros. Están en la lista, tocando el nombre de la ciudad.</li>
       <li><strong>Mariano Roque Alonso, Limpio, San Antonio y Villeta:</strong> ya están en este mapa. Se eligen tocando el nombre de la ciudad, y cada una tiene su enlace para compartir.</li>
       <li><strong>Una ciudad más, Concepción:</strong> tiene su propio simulador, en la misma lista.</li>
       <li><strong>Última foto satelital:</strong> ahora es la del 18 de diciembre, con el río en 7,70 m.</li>

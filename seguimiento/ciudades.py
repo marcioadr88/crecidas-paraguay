@@ -59,8 +59,22 @@ CIUDADES = [
         "bbox": (-58.42, -26.99, -58.20, -26.79), "revisadas": "prototipos/pilar/modelo/revisadas.csv",
         "palabras": ["pilar", "pilarense", "neembucu", "valle apu"],
     },
+    {
+        "nombre": "Vallemí", "pagina": "visor/vallemi",
+        "nivel": ["prototipos/vallemi/modelo/armar_visor.py", "--solo-nivel"], "armar": ["prototipos/vallemi/modelo/armar_visor.py", "--sin-red"],
+        "necesita": "prototipos/vallemi/modelo/lectura.tif",
+        "bbox": (-58.04, -22.36, -57.82, -22.06), "revisadas": "prototipos/vallemi/modelo/revisadas.csv",
+        "palabras": ["vallemi", "san lazaro", "puerto casado", "casaden", "tres cerros", "riacho mosquito", "boqueron cue", "boqueron kue"],
+        "lugares": {"puerto-casado": "Puerto Casado"},   # van en el mismo mapa: su dirección es /vallemi/puerto-casado
+    },
 ]
-RENGLON = re.compile(r'      <li><a href="[^"/.]+/">[^<]+</a></li>\n')
+RENGLON = re.compile(r'      <li><a href="[^"/.]+/[a-z-]*">[^<]+</a></li>\n')
+
+
+def direcciones(c):
+    """Lo que va en la lista de ciudades: la suya y las de las otras localidades de su mapa."""
+    slug = Path(c["pagina"]).name
+    return {f"{slug}/": c["nombre"]} | {f"{slug}/{lugar}": nombre for lugar, nombre in c.get("lugares", {}).items()}
 
 
 def carpeta(c):
@@ -74,7 +88,7 @@ def acomodar():
     s = principal.read_text()
     viejos = "".join(RENGLON.findall(s))
     assert viejos and s.count(viejos) == 1, "la lista de ciudades de visor/index.html cambió de forma"
-    nuevos = "".join(f'      <li><a href="{Path(c["pagina"]).name}/">{c["nombre"]}</a></li>\n' for c in CIUDADES if c["pagina"] != "visor" and not c.get("oculta"))
+    nuevos = "".join(f'      <li><a href="{direccion}">{nombre}</a></li>\n' for c in CIUDADES if c["pagina"] != "visor" and not c.get("oculta") for direccion, nombre in direcciones(c).items())
     if nuevos != viejos:
         principal.write_text(s.replace(viejos, nuevos))
     for c in CIUDADES:
@@ -112,6 +126,10 @@ def revisar():
             if not c.get("oculta"):
                 problemas.append(f"{c['nombre']} no tiene página en {c['pagina']}/")
             continue
+        for otro in c.get("lugares", {}):   # sin esta regla, recargar la página en esa dirección da un error 404
+            regla = f"/{lugar.name}/{otro} /{lugar.name}/ 200"
+            if not c.get("oculta") and regla not in (RAIZ / "visor/_redirects").read_text().splitlines():
+                problemas.append(f"falta en visor/_redirects: {regla}")
         dato = json.loads((lugar / "datos/capas.json").read_text())["ultimo_dato"]
         aviso = "" if dato["fecha"] == hoy else "   OJO: no es de hoy. Falta `uv run seguimiento/ciudades.py`, o la DMH todavía no publicó"
         print(f"{c['nombre']}: {dato['nivel']:.2f} m del {dato['fecha']}, consultado {dato['consultado'].replace('T', ' ')}{'. OCULTA: no se publica' if c.get('oculta') else ''}{aviso}")

@@ -6,6 +6,13 @@
 /asunci%C3%B3n/ / 302
 /concepci%C3%B3n /concepcion/ 302
 /concepci%C3%B3n/ /concepcion/ 302
+/vallem%C3%AD /vallemi/ 302
+/vallem%C3%AD/ /vallemi/ 302
+# Puerto Casado está en el mapa de Vallemí, como las vecinas en el de Asunción
+/vallemi/puerto-casado /vallemi/ 200
+/vallemi/puerto-casado/ /vallemi/puerto-casado 302
+/puerto-casado /vallemi/puerto-casado 302
+/puerto-casado/ /vallemi/puerto-casado 302
 # Las ciudades vecinas están en el mapa de Asunción: con 200 se sirve esa misma página sin cambiar la dirección, y la página
 # mira la dirección para saber dónde ubicarse (LUGARES_DEL_MAPA, en index.html). Sin barra al final: con barra no encontraría datos/.
 /limpio / 200
