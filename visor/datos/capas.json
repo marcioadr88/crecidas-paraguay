@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-332a45e6f5.webp",
+ "simulacion": "simulacion-d5e093555e.webp",
  "tamanio": [
   1400,
   1548
@@ -157,7 +157,7 @@
   "fecha": "2026-12-24",
   "nivel": 8.94,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-24T07:51",
+  "consultado": "2026-12-24T16:28",
   "anterior": {
    "fecha": "2026-12-23",
    "nivel": 8.82
@@ -655,18 +655,19 @@
   "Pausa",
   "RDN",
   "SNT",
+  "Telefuturo",
   "Última Hora"
  ],
  "prueba": {
-  "fotos_prensa": 43,
-  "fotos_prensa_a_una_cuadra": 40,
+  "fotos_prensa": 44,
+  "fotos_prensa_a_una_cuadra": 41,
   "fotos_prensa_lejos": 9,
   "fotos_prensa_lejos_a_una_cuadra": 6,
-  "informes": 46,
+  "informes": 49,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 42,
-  "a_una_cuadra": 45,
-  "en_el_punto": 32,
+  "modelo_a_una_cuadra": 45,
+  "a_una_cuadra": 48,
+  "en_el_punto": 36,
   "fotos": 40,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,

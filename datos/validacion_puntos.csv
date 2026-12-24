@@ -45,3 +45,6 @@ PC43,"Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza",2026-1
 PC44,Paseo costero Virgen del Carmen (Villa Elisa),2026-12-22,8.68,mojado,200,,,-0.0,True,0,True,0.7,True,0,True,-0.0,True,0,True,0.7,True,0,True,-0.0,True,0,True
 PC45,"Asociación Paraguaya de Caza y Pesca (APCP), portón sobre Av. Perón, Itá Enramada",2026-12-23,8.82,mojado,150,,,8.4,True,0,True,9.2,False,28,True,8.4,True,0,True,8.6,True,0,True,9.6,False,64,True
 PC46,Av. Perón a la altura del ingreso al Puerto Itá Enramada,2026-12-23,8.82,mojado,150,,,7.8,True,0,True,8.6,True,0,True,7.8,True,0,True,8.0,True,0,True,10.6,False,42,True
+PC47,Subestación Puerto Botánico de la ANDE,2026-12-24,8.94,seco,100,2026-12-18,tierra,10.4,True,0,True,11.2,True,0,True,10.4,True,0,True,10.4,True,0,True,11.4,True,0,True
+PC48,Centro Cultural del Puerto de Asunción,2026-12-24,8.94,mojado,200,,,10.3,False,42,True,11.1,False,42,True,10.3,False,42,True,10.6,False,42,True,16.3,False,31,True
+PC49,Planta Asfáltica de la Municipalidad de Asunción (Av. Gral. Santos casi Artigas),2026-12-24,8.94,mojado,150,,,7.0,True,0,True,7.8,True,0,True,7.0,True,0,True,7.0,True,0,True,8.7,True,0,True

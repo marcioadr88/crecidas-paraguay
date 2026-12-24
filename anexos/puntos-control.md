@@ -1,6 +1,6 @@
 # Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
 
-Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 46 puntos, 33 `mojado` y 13 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, PC42 a PC44, el 22-12-2026, y PC45 y PC46, el 24-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 49 puntos, 35 `mojado` y 14 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, PC42 a PC44, el 22-12-2026, y PC45 a PC49, el 24-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
 
 ## Empezá por acá
 
@@ -10,12 +10,12 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 
 | Crecida | Puntos | Mojado | Seco | Lecturas usadas (DMH) |
 |---|---|---|---|---|
-| Diciembre 2026 | 14 | 8 | 6 | 5,87 a 7,10 m |
+| Diciembre 2026 | 24 | 17 | 7 | 5,87 a 8,94 m |
 | 2019 | 7 | 5 | 2 | 6,86 a 7,54 m |
 | 2015-16 | 7 | 3 | 4 | 6,78, 7,61 y 7,88 m |
 | 2014 | 2 | 1 | 1 | 7,20 m |
 | 1983 | 9 | 9 | 0 | 9,01 m |
-| **Total** | **39** | **26** | **13** | |
+| **Total** | **49** | **35** | **14** | |
 
 ---
 
@@ -29,7 +29,7 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
    - Lugar (club, edificio, plaza): el centro del polígono de OSM.
 4. **`incertidumbre_m`.** Es el radio dentro del cual está el lugar que describe la fuente: 30 a 50 m para una esquina, 60 a 200 m para un club o un edificio, 250 m para "parte de la avenida".
 5. **Lectura del hidrómetro.** Sale de la página de la DMH (`vermas_convencional.php?code=2000086218`), buscada por fecha. Todas las fechas tienen lectura. Si la nota trae otra cifra, la diferencia está en la sección 3.
-6. **`seco` no siempre es textual.** Cinco de los 13 puntos secos son refugios o lugares donde la fuente describe gente alojada o instalaciones sin agua; están marcados en las tablas como "seco (por refugio)" o "seco (por contraste)".
+6. **`seco` no siempre es textual.** Cinco de los 14 puntos secos son refugios o lugares donde la fuente describe gente alojada o instalaciones sin agua; están marcados en las tablas como "seco (por refugio)" o "seco (por contraste)".
 
 ---
 
@@ -62,6 +62,9 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 | PC44 | Paseo costero Virgen del Carmen (Villa Elisa) | 22-12-2026 | 8,68 | mojado | 200 | Vía "Paseo costero Virgen del Carmen" (1580745350), fuera de Asunción, a unos 250 m del borde sur del mapa | [Megacadena](https://megacadena.com.py/villa-elisa-clausura-su-paseo-costero-por-tiempo-indefinido-ante-el-avance-del-rio/) |
 | PC45 | Asociación Paraguaya de Caza y Pesca (APCP), portón sobre Av. Perón, Itá Enramada | 23-12-2026 | 8,82 | mojado | 150 | **No está en OSM.** Av. Perón 4280, según el [sitio del club](https://apcp.com.py/), y Gua'a Hovy, según un [directorio](https://www.buscoinfo.com.py/local/asociacion-paraguaya-de-caza-y-pesca/LOC837470001) que da la coordenada; la calle Gua'a Hovy de OSM (vía 465288463) pasa a unos 20 m. En la foto el agua sale por el portón hasta la vereda | [ABC Color](https://www.abc.com.py/nacionales/2026/12/23/rio-paraguay-ya-inundo-el-club-de-caza-y-pesca-y-llega-a-la-avenida-peron/) |
 | PC46 | Av. Perón a la altura del ingreso al Puerto Itá Enramada | 23-12-2026 | 8,82 | mojado | 150 | Punto donde la avenida entra al predio "Puerto Itá Enramada" (nodo 1734612512). El lugar sale de [ABC Color](https://www.abc.com.py/nacionales/2026/12/23/rio-paraguay-ya-inundo-el-club-de-caza-y-pesca-y-llega-a-la-avenida-peron/): "Cerca del ingreso del Puerto Ita Enramada". El agua cubría una parte de la calzada y los autos pasaban | [Hoy](https://www.hoy.com.py/nacionales/2026/12/23/crecida-del-rio-alcanza-la-avenida-peron-en-ita-enramada) |
+| PC47 | Subestación Puerto Botánico de la ANDE | 24-12-2026 | 8,94 | seco | 100 | Subestación "Substatica Jardín Botánico" (vía 30824529). [INFERENCIA] Es la misma: la foto de la nota la muestra al lado del puente Héroes del Chaco. La ANDE calcula que correría riesgo con 11,02 m; el modelo la moja con 10,39 | [ABC Color](https://www.abc.com.py/economia/2026/12/24/a-cuanto-esta-de-inundarse-la-subestacion-puerto-botanico-de-la-ande/) |
+| PC48 | Centro Cultural del Puerto de Asunción | 24-12-2026 | 8,94 | mojado | 200 | Mismo edificio que PC05 y PC26, que con 7,10 y 7,88 m estaba seco. Según NPY se inundaron los sectores de abajo | [Telefuturo](https://www.telefuturo.com.py//rio-paraguay-avanza-aceleradamente-y-toma-el-centro-cultural-el-puerto) |
+| PC49 | Planta Asfáltica de la Municipalidad (Av. Gral. Santos casi Artigas) | 24-12-2026 | 8,94 | mojado | 150 | Centro del predio municipal de esa avenida (vía 586386073). [INFERENCIA] La planta no tiene nombre en OSM; la dirección es de Última Hora, 16-07-2026 | [Última Hora](https://www.ultimahora.com/crecida-del-rio-paraguay-inunda-el-90-de-la-planta-asfaltica-y-paraliza-la-produccion-de-mezcla-en-asuncion) |
 
 ### 2019
 

@@ -1,8 +1,8 @@
 id,lugar,fecha,nivel_m,estado,lejos_de_los_informes,modelo|lectura_que_lo_moja,modelo|acierta_en_el_punto,modelo|distancia_m,modelo|acierta_a_una_cuadra,ajustado|lectura_que_lo_moja,ajustado|acierta_en_el_punto,ajustado|distancia_m,ajustado|acierta_a_una_cuadra
 F83-01,Zona del actual empalme de la Av. Costanera con Colón y Montevideo,1983-05-29,9.01,mojado,False,12.5,False,97,True,10.0,False,28,True
 F83-02,"Palacio de López (Palacio de Gobierno), fachada hacia el río",1983-05-29,9.01,mojado,False,12.1,False,42,True,9.0,True,0,True
-F83-03,"Puerto de Asunción, calle frente al edificio del puerto",1983-05-29,9.01,mojado,False,10.6,False,42,True,10.6,False,31,True
-F83-04,"Puerto de Asunción, depósitos y muelle (vista desde un edificio)",1983-05-29,9.01,mojado,False,10.6,False,42,True,10.6,False,31,True
+F83-03,"Puerto de Asunción, calle frente al edificio del puerto",1983-05-29,9.01,mojado,False,10.6,False,42,True,8.9,True,0,True
+F83-04,"Puerto de Asunción, depósitos y muelle (vista desde un edificio)",1983-05-29,9.01,mojado,False,10.6,False,42,True,8.9,True,0,True
 F83-05,Club Mbiguá (Banco San Miguel),1983-05-29,9.01,mojado,False,6.2,True,0,True,6.2,True,0,True
 F14-02,"Calle Cala'a hasta Cap. Bozzano, junto al Club Deportivo de Puerto Sajonia",2014-06-18,6.5,mojado,False,7.4,False,89,True,7.4,False,89,True
 F14-04,"Vertedero Cateura, sector inundado por el arroyo Ferreira (Bañado Sur)",2014-06-23,6.76,mojado,True,16.0,False,149,False,16.0,False,164,False
@@ -11,7 +11,7 @@ F14-01,"Playa de la Costanera (Bahía de Asunción), quinchos de la playa",2014-
 F14-07,"Club Oriental, cancha y graderías (Chacarita, barrio Ricardo Brugada)",2014-07-08,7.35,mojado,False,5.7,True,0,True,5.9,True,0,True
 F16-01,"Comisaría 24.ª Metropolitana, 42 Proyectadas y Capitán Figari (Bañado Sur)",2015-12-14,6.9,mojado,False,5.8,True,0,True,5.8,True,0,True
 F16-02,"Puerto de Itá Enramada, zona operativa",2015-12-19,7.25,mojado,False,6.3,True,0,True,6.3,True,0,True
-F16-03,"Puerto de Asunción, muelle (antiguo puerto)",2015-12-21,7.6,seco,False,10.6,True,0,True,10.6,True,0,True
+F16-03,"Puerto de Asunción, muelle (antiguo puerto)",2015-12-21,7.6,seco,False,10.6,True,0,True,8.9,True,0,True
 F16-04,"Club Deportivo de Puerto Sajonia, instalaciones (vista aérea)",2015-12-22,7.61,mojado,False,6.2,True,0,True,6.2,True,0,True
 F16-05,Playa de la Costanera (Bahía de Asunción),2015-12-25,7.8,mojado,False,0.7,True,0,True,4.3,True,0,True
 F16-06,"Club Deportivo de Puerto Sajonia, entrada sobre Cap. José Bozzano (dique de bolsas de arena)",2015-12-27,7.84,mojado,False,7.4,True,0,True,7.4,True,0,True
@@ -42,3 +42,4 @@ F26-16,Biblioteca y Archivo Central del Congreso Nacional (Río Ypané y Costane
 F26-17,"Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza",2026-12-22,8.68,mojado,False,8.5,True,0,True,8.5,True,0,True
 F26-18,"Asociación Paraguaya de Caza y Pesca (APCP), portón sobre Av. Perón, Itá Enramada",2026-12-23,8.82,mojado,False,8.6,True,0,True,7.6,True,0,True
 F26-19,"Palacio de López, calle del lado del río",2026-12-23,8.82,mojado,False,10.2,False,28,True,7.3,True,0,True
+F26-20,Planta Asfáltica de la Municipalidad de Asunción (Av. Gral. Santos casi Artigas),2026-12-24,8.94,mojado,False,7.0,True,0,True,7.0,True,0,True

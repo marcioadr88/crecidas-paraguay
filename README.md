@@ -23,10 +23,10 @@ Después entrar a <http://127.0.0.1:8765>.
 
 - **El visor es un simulador:** se elige un nivel del río entre 1,50 y 12 m y pinta hasta dónde llegaría el agua. Va desde un río bajo, sin inundación, hasta 3 m más que el récord. Funciona en teléfono.
 - **Con 5,50 m ya hay inundación.** Es la alerta roja de la Municipalidad; la amarilla es 4,50 m ([Portal Municipal de Emergencia](https://emergencia.asuncion.gov.py/)). La prensa informó agua del río en la Chacarita con 4,53 a 4,75 m ([más abajo](#con-qué-nivel-empieza-la-inundación)).
-- **Sin corregir, el modelo de 30 m acertó a una cuadra en 42 de 46 lugares conocidos (91,3 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
-- **Corregido con lo observado, acertó en 45 de 46 (97,8 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 32 de 46.
+- **Sin corregir, el modelo de 30 m acertó a una cuadra en 45 de 49 lugares conocidos (91,8 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
+- **Corregido con lo observado, acertó en 48 de 49 (98,0 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 36 de 49.
 - **Se corrigió con 40 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 54 % de lo que las fotos muestran seco; corregido, 98 %.
-- **Hay 43 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 40 a una cuadra o menos.
+- **Hay 44 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 41 a una cuadra o menos.
 - **Mariano Roque Alonso, Limpio, San Antonio y Villeta están en el mismo mapa, con otro modelo y muchos menos datos:** cómo se hizo y qué acierta, [al norte](#mariano-roque-alonso-y-limpio) y [al sur](#san-antonio-y-villeta). Las cifras de arriba son solo de Asunción.
 - **Entre casas y bajo árboles el satélite no ve el suelo.** Ahí solo corrigen los informes de prensa, y lejos de ellos puede marcar agua de más.
 - **Sirve para orientar por zonas.** No sirve para decir "esta casa se inunda". El visor lo avisa en tres lugares.
@@ -422,17 +422,17 @@ Todo lo de esta sección es de Asunción.
 
 **El criterio, fijado antes de medir.** Pasa si acierta a una cuadra o menos (100 m) en 9 de cada 10 puntos de control.
 
-### Prueba 1: 46 lugares con nombre
+### Prueba 1: 49 lugares con nombre
 
-Son lugares que la prensa dio por mojados (33) o secos (13) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
+Son lugares que la prensa dio por mojados (35) o secos (14) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
 
 | Variante del modelo, sin ajustar | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 42 de 46 (91,3 %) | 29 de 46 (63,0 %) |
-| FABDEM + Costanera agregada a mano | 42 de 46 (91,3 %) | 29 de 46 (63,0 %) |
-| FABDEM sin tocar | 40 de 46 (87,0 %) | 28 de 46 (60,9 %) |
-| FABDEM con el desfase de altura de +0,79 m | 37 de 46 (80,4 %) | 22 de 46 (47,8 %) |
-| Copernicus GLO-30 sin tocar | 37 de 46 (80,4 %) | 18 de 46 (39,1 %) |
+| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 45 de 49 (91,8 %) | 31 de 49 (63,3 %) |
+| FABDEM + Costanera agregada a mano | 45 de 49 (91,8 %) | 31 de 49 (63,3 %) |
+| FABDEM sin tocar | 43 de 49 (87,8 %) | 30 de 49 (61,2 %) |
+| FABDEM con el desfase de altura de +0,79 m | 40 de 49 (81,6 %) | 24 de 49 (49,0 %) |
+| Copernicus GLO-30 sin tocar | 40 de 49 (81,6 %) | 20 de 49 (40,8 %) |
 
 Con FABDEM sin tocar, por crecida:
 
@@ -442,7 +442,7 @@ Con FABDEM sin tocar, por crecida:
 | 2014 (7,20 m) | 2 | 2 | 1 |
 | 2015-16 (6,78 a 7,88 m) | 7 | 6 | 5 |
 | 2019 (6,86 a 7,54 m) | 7 | 6 | 6 |
-| Diciembre 2026 (5,87 a 8,82 m) | 21 | 18 | 14 |
+| Diciembre 2026 (5,87 a 8,94 m) | 24 | 21 | 16 |
 
 Con la base del visor, los 4 lugares donde falla por más de una cuadra son tres puntos de la avenida Stella Maris y la esquina de Presidente Franco y Colón. En los cuatro el modelo se queda corto.
 
@@ -510,29 +510,29 @@ El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 Detalle por foto: `datos/validacion_fotos.csv`.
 
-**Prueba con los informes de prensa.** Las fotos no usan los 46 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 46 informes caen en 32 lugares distintos.
+**Prueba con los informes de prensa.** Las fotos no usan los 49 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 49 informes caen en 34 lugares distintos.
 
 | | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| Base del visor, sin corregir | 42 de 46 | 29 de 46 |
-| Solo con las fotos de satélite | 42 de 46 | 30 de 46 |
-| Más los lugares informados, radio de 150 m | 42 de 46 | 32 de 46 |
-| Radio de 250 m, el que usa el visor | 45 de 46 (97,8 %) | 32 de 46 |
-| Radio de 400 m | 45 de 46 | 34 de 46 |
+| Base del visor, sin corregir | 45 de 49 | 31 de 49 |
+| Solo con las fotos de satélite | 45 de 49 | 32 de 49 |
+| Más los lugares informados, radio de 150 m | 46 de 49 | 35 de 49 |
+| Radio de 250 m, el que usa el visor | 48 de 49 (98,0 %) | 36 de 49 |
+| Radio de 400 m | 48 de 49 | 38 de 49 |
 
 - **Pasa el criterio de 90 %.**
 - **Los tres informes que mejoran** son dos de la avenida Stella Maris y el de Presidente Franco y Colón.
-- **El radio se eligió con esta misma prueba.** Con 150 m no mejora a una cuadra. Entre los que dan 45, se usó el más chico.
+- **El radio se eligió con esta misma prueba.** Con 150 m mejora uno solo a una cuadra. Entre los que dan 48, se usó el más chico.
 - **Los informes están agrupados** en Stella Maris, el centro y la costa. A más de 250 m de un informe solo corrigen las fotos de satélite.
 
-Con todos los lugares adentro da 45 de 46 a una cuadra y 42 de 46 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
+Con todos los lugares adentro da 48 de 49 a una cuadra y 45 de 49 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
 
-### Prueba 5: 43 fotos de prensa ubicadas
+### Prueba 5: 44 fotos de prensa ubicadas
 
-Son fotos de notas periodísticas y de un archivo fotográfico que muestran un lugar concreto con agua (32) o seco (11): 5 de 1983, 5 de 2014, 9 de 2015-16, 6 de 2019 y 18 de esta crecida. Cada una tiene la frase de la nota que dice dónde es, coordenadas y la dirección de la imagen en el sitio del medio: `datos/fotos_prensa.csv`.
+Son fotos de notas periodísticas y de un archivo fotográfico que muestran un lugar concreto con agua (33) o seco (11): 5 de 1983, 5 de 2014, 9 de 2015-16, 6 de 2019 y 19 de esta crecida. Cada una tiene la frase de la nota que dice dónde es, coordenadas y la dirección de la imagen en el sitio del medio: `datos/fotos_prensa.csv`.
 
-- **Se encontraron 48 y quedaron 43.** Se miró cada foto. Cinco salieron porque la foto no muestra lo que dice la fila o el lugar es dudoso; el motivo de cada una está en `validacion/fotos_prensa.py`.
-- **No entran en ninguna corrección.** Sin corregir, el modelo coincide con 37 a una cuadra o menos y con 25 en el punto. Corregido, con 40 y con 33.
+- **Se encontraron 49 y quedaron 44.** Se miró cada foto. Cinco salieron porque la foto no muestra lo que dice la fila o el lugar es dudoso; el motivo de cada una está en `validacion/fotos_prensa.py`.
+- **No entran en ninguna corrección.** Sin corregir, el modelo coincide con 38 a una cuadra o menos y con 26 en el punto. Corregido, con 41 y con 36.
 - **Nueve están a más de 250 m de todo informe,** donde el ajuste por lugares no llega. Ahí coincide con 6 a una cuadra y con 5 en el punto. Eran once: el 17-12-2026 entró la Comisaría 24 (PC40), al lado de una de ellas, y el 24-12-2026 la avenida Perón en Itá Enramada (PC46), al lado de otra.
 - **Las tres que fallan** son el sector inundado del vertedero Cateura (2014), la calle San Estanislao del Bañado Norte (2019) y las calles al pie del Cerro Lambaré, en Cerro Guy (esta crecida, con 4,75 m). Las dos primeras tienen 300 m de incertidumbre en el lugar. La de Cerro Guy acertaba hasta el 17-12-2026 por una mancha suelta a 31 m, sin camino al río; ahora el agua más cercana está a 471 m. [INFERENCIA] Esas calles pueden haberse anegado por lluvia, no por el río.
 
@@ -622,8 +622,8 @@ No está publicado en ninguno de los 13 sitios revisados. Hay que pedirlo. Detal
 | Fotos con pocas nubes de las crecidas desde 2014, con el nivel de cada día (143 candidatas) | Planetary Computer y DMH | `datos/escenas_candidatas.csv` |
 | Agua vista por radar, 5 fechas | Sentinel-1 RTC, vía Planetary Computer | `datos/agua/` |
 | Nivel del río en cada fecha y últimos 120 días | DMH | `datos/niveles.csv`, `datos/niveles_diarios.csv` |
-| 46 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
-| 43 fotos de prensa ubicadas (48 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
+| 49 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
+| 44 fotos de prensa ubicadas (49 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
 | 5 frases sobre el comienzo de esta crecida | ABC Color, Última Hora, Hoy | `datos/informes_inicio_2026.csv` |
 | Barrios y calles | Municipalidad de Asunción, "Mapa en capas" | `datos/municipalidad/` |
 | Cobertura del suelo de 10 m | ESA WorldCover 2021 | `datos/cobertura_worldcover_2021.tif` |
