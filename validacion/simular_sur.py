@@ -62,7 +62,7 @@ def calcular(desfase=DESFASE, desfase_villeta=0.0):
     plano = ((np.maximum(dem, PISO) - base) / por_metro).astype("float32")
     # Como en Asunción, el desfase se apaga de a poco al entrar en las manzanas. Del lado paraguayo también se va apagando hasta Villeta:
     # ahí, con el desfase entero, la Costanera y el barrio San Juan se mojaban mucho después de lo que informó la prensa, y contra las
-    # fotos de satélite no mejoraba. En la orilla argentina queda entero: sin él marca todavía más agua de más
+    # fotos de satélite no mejoraba. En la orilla argentina queda entero: sin él deja seco 56 % del suelo que las fotos muestran seco, y con él, 93 %
     corre = np.where(lado_paraguayo(dem.shape, t), desfase + np.clip(parte, 0, 1) * (desfase_villeta - desfase), desfase)
     edificado = ndimage.uniform_filter((cobertura(dem, t, crs, SUR, BBOX) == 50).astype("float32"), 3)
     lectura = modelo.cota_de_inundacion(plano) + corre * (1 - edificado)

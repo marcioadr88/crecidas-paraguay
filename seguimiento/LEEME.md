@@ -2,16 +2,17 @@
 
 Se corre una vez por día, a mano (no está programada), después de las 10:30: la DMH publica el nivel a la mañana (el 16-12-2026, el boletín salió a las 09:10 y la nota de su sitio a las 10:03). Tarda entre 15 y 30 minutos, casi todo en leer notas.
 
-Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos seis pasos. **Valen para todas las ciudades:** la lista está en `seguimiento/ciudades.py`.
+Desde Claude Code alcanza con escribir `/actualizar`. A mano, son estos siete pasos. **Valen para todas las ciudades:** la lista está en `seguimiento/ciudades.py`.
 
-## Los seis pasos
+## Los siete pasos
 
 1. **Nivel del río.** `uv run seguimiento/ciudades.py`. Trae el nivel de hoy de cada ciudad y arma sus páginas. Al final dice de qué día es el dato de cada una y a qué hora se consultó, que es la hora que el visor muestra al lado de "Hoy". Si alguna no es de hoy, la DMH todavía no publicó: probar más tarde.
 2. **Fotos de satélite.** `uv run seguimiento/pasadas.py`. Lista las pasadas de cada ciudad. Si hay una nueva de Sentinel-2 o Landsat con pocas nubes, ver "Si hay foto satelital nueva".
 3. **Titulares.** `uv run seguimiento/titulares.py`. Lista, por ciudad, las notas de los últimos 2 días que nombran el río o un barrio de la costa y que todavía no se revisaron.
 4. **Leer y decidir.** Abrir las notas que por el título pueden nombrar un lugar de esa ciudad. Lo que entra y lo que no está en "Criterios". Cada nota vista se anota en el `revisadas.csv` de la ciudad, entre o no.
-5. **Armar y comprobar.** Ver "Después de sumar algo". Si no se sumó nada, ya está armado desde el paso 1.
-6. **Publicar,** con el visto bueno de quien mantiene el sitio: `npx wrangler deploy` (1 minuto). Antes de subir arma de nuevo todas las ciudades, así que publica siempre los últimos cambios de la página y de los datos. Si una ciudad no se puede armar, no publica nada y dice cuál. Sin este paso el sitio sigue con el dato anterior: a las 00:00 de Paraguay "Hoy" pasa a "Ayer", y al día siguiente, a "Dato del" y la fecha.
+5. **Ayuda.** El paso 1 ya trajo lo del portal municipal y dice qué albergues son nuevos y cuáles ya no están. De los titulares, leer los de "Ayuda" y sumar los lugares que sirvan: ver "Lugares de ayuda".
+6. **Armar y comprobar.** Ver "Después de sumar algo". Si no se sumó nada, ya está armado desde el paso 1.
+7. **Publicar,** con el visto bueno de quien mantiene el sitio: `npx wrangler deploy` (1 minuto). Antes de subir arma de nuevo todas las ciudades, así que publica siempre los últimos cambios de la página y de los datos. Si una ciudad no se puede armar, no publica nada y dice cuál. Sin este paso el sitio sigue con el dato anterior: a las 00:00 de Paraguay "Hoy" pasa a "Ayer", y al día siguiente, a "Dato del" y la fecha.
 
 ## Las ciudades
 
@@ -34,6 +35,12 @@ Entra un lugar solo si se cumplen los cuatro:
 Además:
 
 - **Pocos pines.** Como mucho tres lugares nuevos por día. Si hay más, van los que cubren zonas sin pines.
+- **Qué lugar vale más en Asunción,** de más a menos. Se midió el 22-12-2026: cambiar el cálculo ya no mejora el modelo, y cada informe nuevo sí. La mitad de lo inundable no tiene ninguno cerca.
+  1. Un lugar **seco** entre casas, con el río alto. Hay pocos, y son los que dicen dónde para el agua.
+  2. **Hasta dónde llega** el agua en una calle (la esquina o el número), no solo "está cortada".
+  3. Cualquier lugar de San Cayetano, Botánico, Tacumbú, Jukyty o Tablada Nueva: son los barrios con más casas en zona inundable y sin ningún informe cerca.
+  4. Un lugar con el río en menos de 6,50 m: hay solo dos.
+- **Los videos y posteos de cuentas oficiales** (la Municipalidad, Tránsito, la SEN) sirven si muestran un lugar que se puede ubicar y tienen fecha. Como toda red social, son la pista: entra lo que además esté en la página del organismo o en un medio.
 - **La cita es textual** y se copia de la nota abierta, no del buscador ni de memoria.
 - **La foto se mira antes de aceptarla.** Tiene que mostrar ese lugar con agua, y hay que saber de qué día es. `uv run validacion/hoja_de_fotos.py` arma una hoja con todas.
 - **Las fotos no se copian al proyecto.** Va la dirección de la imagen en el sitio del medio, con su crédito.
@@ -50,6 +57,28 @@ Además:
 - **Ubicación:** una esquina es el nodo que comparten las dos calles; un lugar, el centro de su polígono; un tramo, su punto medio.
 - **`incertidumbre_m`:** 30 a 50 para una esquina, 60 a 200 para un club o un edificio, 250 a 300 para un tramo.
 - Un informe corrige la simulación alrededor. Una foto no: sirve para mostrar y para comprobar.
+
+## Lugares de ayuda
+
+Son los pines de <https://crecidasparaguay.app/ayuda>: dónde donar, dónde retirar comida, albergues y salud. Vienen de tres lados:
+
+| De dónde | Cómo entra |
+|---|---|
+| Portal Municipal de Emergencia (Asunción) | Solo, en el paso 1 (`seguimiento/ayuda.py`). No se edita a mano |
+| La prensa y los organismos, de cualquier ciudad | A mano, una fila en `datos/ayuda/lugares.csv` |
+| La gente, desde la página | Solo y al instante, sin que nadie lo apruebe |
+
+**Qué entra de la prensa:** un lugar con nombre que se pueda ubicar a 300 m o menos, que reciba donaciones, dé comida o aloje gente, con la nota de un medio o un organismo. Acá no hay tope de tres por día.
+
+- `tipos`: `donar`, `comida`, `albergue`, `salud` u `otro`. Si es varias cosas, separadas por un espacio: `comida donar`. `fecha` es la de la nota. `hasta`, el último día que funciona, si lo dice: después desaparece solo.
+- `horario` y `telefono` van solo si los dice la nota. Sin horario, la página dice que no se sabe.
+- No van cuentas bancarias, alias ni centros de campañas partidarias.
+- Antes de sumar, revisar que los de antes sigan: una olla popular puede durar una semana. Si una nota dice que cerró, se borra la fila.
+- Cada nota vista se anota en `datos/ayuda/revisadas.csv`.
+
+**Lo que suma la gente:** `uv run seguimiento/ayuda.py --gente` lo lista con su número. Si hay uno falso, `--sacar <número>` lo saca de la página, y `--volver <número>` lo devuelve. No vencen: salen a mano, o cuando tres personas seguidas dicen que ya no están. **Cuántos sumó la gente:** `uv run seguimiento/ayuda.py --numeros`. **Cuánta gente usa Ayuda:** en el panel de Cloudflare, ver [panel.md](panel.md).
+
+**Si el portal cambia** y `ayuda.py` falla, queda lo del día anterior. A los 3 días la página deja de mostrar los albergues.
 
 ## Cuánta gente lo usa
 

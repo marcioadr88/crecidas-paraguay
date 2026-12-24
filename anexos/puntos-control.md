@@ -1,6 +1,6 @@
 # Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
 
-Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 44 puntos, 31 `mojado` y 13 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, y PC42 a PC44, el 22-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 46 puntos, 33 `mojado` y 13 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, PC42 a PC44, el 22-12-2026, y PC45 y PC46, el 24-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
 
 ## Empezá por acá
 
@@ -60,6 +60,8 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 | PC42 | Biblioteca y Archivo Central del Congreso Nacional (Río Ypané y Costanera) | 21-12-2026 | 8,50 | mojado | 60 | Nodo "Biblioteca del Congreso Nacional y archivo central" (5413253621). El agua entró al subsuelo y cubrió la calle del costado | [ABC Color](https://www.abc.com.py/espectaculos/cultura/2026/12/21/biblioteca-y-archivo-central-del-congreso-cierra-al-publico-tras-sufrir-el-impacto-de-la-crecida/) |
 | PC43 | Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza | 22-12-2026 | 8,68 | mojado | 50 | Mismo edificio que PC06 (vía 654310020), que con 7,10 m estaba seco | [Última Hora](https://www.ultimahora.com/el-nino-acorrala-a-damnificados-refugios-en-asuncion-cerca-de-hundirse-por-crecida-del-rio) |
 | PC44 | Paseo costero Virgen del Carmen (Villa Elisa) | 22-12-2026 | 8,68 | mojado | 200 | Vía "Paseo costero Virgen del Carmen" (1580745350), fuera de Asunción, a unos 250 m del borde sur del mapa | [Megacadena](https://megacadena.com.py/villa-elisa-clausura-su-paseo-costero-por-tiempo-indefinido-ante-el-avance-del-rio/) |
+| PC45 | Asociación Paraguaya de Caza y Pesca (APCP), portón sobre Av. Perón, Itá Enramada | 23-12-2026 | 8,82 | mojado | 150 | **No está en OSM.** Av. Perón 4280, según el [sitio del club](https://apcp.com.py/), y Gua'a Hovy, según un [directorio](https://www.buscoinfo.com.py/local/asociacion-paraguaya-de-caza-y-pesca/LOC837470001) que da la coordenada; la calle Gua'a Hovy de OSM (vía 465288463) pasa a unos 20 m. En la foto el agua sale por el portón hasta la vereda | [ABC Color](https://www.abc.com.py/nacionales/2026/12/23/rio-paraguay-ya-inundo-el-club-de-caza-y-pesca-y-llega-a-la-avenida-peron/) |
+| PC46 | Av. Perón a la altura del ingreso al Puerto Itá Enramada | 23-12-2026 | 8,82 | mojado | 150 | Punto donde la avenida entra al predio "Puerto Itá Enramada" (nodo 1734612512). El lugar sale de [ABC Color](https://www.abc.com.py/nacionales/2026/12/23/rio-paraguay-ya-inundo-el-club-de-caza-y-pesca-y-llega-a-la-avenida-peron/): "Cerca del ingreso del Puerto Ita Enramada". El agua cubría una parte de la calzada y los autos pasaban | [Hoy](https://www.hoy.com.py/nacionales/2026/12/23/crecida-del-rio-alcanza-la-avenida-peron-en-ita-enramada) |
 
 ### 2019
 

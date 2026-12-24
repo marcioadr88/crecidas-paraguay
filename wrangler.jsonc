@@ -3,11 +3,12 @@
 // Probarlo en la computadora tal como lo serviría Cloudflare: `npx wrangler dev`.
 // Se publica `visor/` menos lo que lista `visor/.assetsignore`: queda `index.html` y `datos/`, más `_redirects`, que lleva
 // /asuncion a la página principal. Esos archivos los sirve
-// Cloudflare sin pasar por código. `servidor/uso.js` atiende solo lo que no es un archivo: el contador de uso (pedido 26).
+// Cloudflare sin pasar por código. `servidor/index.js` atiende solo lo que no es un archivo: el contador de uso (pedido 26) y los
+// lugares de ayuda que suma la gente (pedido 47).
 {
   "name": "crecidas-paraguay",
   "compatibility_date": "2026-12-16",
-  "main": "servidor/uso.js",
+  "main": "servidor/index.js",
   "assets": { "directory": "./visor" },
   // Antes de publicar (y de `wrangler dev`) arma de nuevo todas las ciudades con los datos guardados, para que suban todos los
   // cambios. Si una no se puede armar, no se publica nada. Necesita `uv`.
@@ -15,8 +16,16 @@
   // La dirección propia, comprada en Cloudflare (pedido 26). La de workers.dev queda también, de repuesto.
   "routes": [{ "pattern": "crecidasparaguay.app", "custom_domain": true }],
   "workers_dev": true,
-  // Qué se usa del visor, para `seguimiento/uso.py`. Cloudflare crea el conjunto la primera vez que se escribe en él.
-  "analytics_engine_datasets": [{ "binding": "USO", "dataset": "crecidas_uso" }],
+  // Qué se usa del visor (`seguimiento/uso.py`) y qué se hace en "Ayuda". Los dos se ven en el panel de Cloudflare:
+  // `seguimiento/panel.md`. Cloudflare crea cada conjunto la primera vez que se escribe en él.
+  "analytics_engine_datasets": [
+    { "binding": "USO", "dataset": "crecidas_uso" },
+    { "binding": "USO_AYUDA", "dataset": "crecidas_ayuda" }
+  ],
+  // Los lugares de ayuda que suma la gente. La tabla se crea con las migraciones: ver "Para publicarlo" en el README.
+  "d1_databases": [{ "binding": "AYUDA", "database_name": "crecidas-ayuda", "database_id": "af7c610b-911f-4369-8f3a-21fadbc421b5", "migrations_dir": "servidor/migraciones" }],
+  // Cuántos envíos por minuto acepta de una misma conexión. Una red compartida cuenta como una: por eso no es más bajo.
+  "ratelimits": [{ "name": "POR_PERSONA", "namespace_id": "4701", "simple": { "limit": 10, "period": 60 } }],
   // Registros del Worker en el panel de Cloudflare, para ver si falla. Van por muestra: el plan gratis guarda pocos por día.
   "observability": {
     "enabled": true,

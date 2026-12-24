@@ -17,6 +17,8 @@ Las capturas quedan en `pruebas/capturas/`, que se puede borrar.
 | `./correr.sh acerca.py` | El enlace "Acerca de" (pedido 27) en siete tamaños: que quede junto a "Cómo se calcula" sin que se pisen, que abra su hoja con los cinco enlaces, que el toque se anote y que "Cerrar" la cierre. Dice cuánto hay que deslizar la hoja en cada tamaño |
 | `./correr.sh ciudades.py [dirección]` | La lista de ciudades, que se abre desde el nombre en el título (pedido 35), en ocho tamaños: que el título entre en una línea, sin tocar el 2D/3D ni tapar el asa del tablero; que la lista abra, se anote y cierre. Va a las cuatro ciudades vecinas, que están en el mismo mapa: que la cámara llegue, sin cargar otra página, y que el título entre en una línea. Con `wrangler dev`, además, que `/limpio`, `/mariano-roque-alonso`, `/san-antonio` y `/villeta` abran ahí. Si hay otras ciudades, entra a cada una, mira que su contador llegue a `/uso` y vuelve |
 | `./correr.sh zonas.py [dirección]` | Que la simulación de cada zona se baje solo cuando el mapa se acerca a ella (pedido 40), contando los pedidos: en Asunción, al arrastrar el mapa, al entrar por la dirección de una ciudad y con una zona caída. Con `wrangler dev`: `./correr.sh zonas.py http://127.0.0.1:8787/` |
+| `./correr.sh ayuda.py [api\|telefono\|compu\|tamanios]` | "Ayuda" (pedido 47): que sus pines y los de prensa no se vean juntos, `/ayuda` directo, los filtros, la lista, los botones a WhatsApp y a Google Maps, sumar un lugar con el pin y que aparezca, qué rechaza el Worker, cuándo sale un lugar, y qué se ve sin la base o sin conexión. Con `wrangler dev` y la base de prueba: ver el principio del guion |
+| `node panel.mjs` | Qué anota el Worker para el panel de Cloudflare, y que las consultas de `seguimiento/panel.md` nombren cosas que existen. No necesita nada corriendo |
 | `./correr.sh acercar.py` | Acercar y alejar con los botones, con dos dedos y con la rueda, en teléfono, tableta, teléfono acostado y escritorio. También la brújula y que en 2D el mapa siga plano |
 | `./correr.sh regresion.py` | Todas las marcas, las 7 fotos satelitales, las alertas, el teclado, los enlaces con nivel, una bajada lenta y una fallida, y que las fotos de prensa carguen desde sus sitios |
 | `./correr.sh carga.py` | El cartel de carga: qué dice y cuánto marca con una conexión lenta (carga inicial, pasar a 3D, foto satelital), qué hace si no llega la simulación, el mapa de base, la biblioteca del mapa o una tesela, el texto "Cargando la foto…" de las fotos de prensa y dónde queda el cartel en ocho tamaños de pantalla |
@@ -45,7 +47,7 @@ Las capturas quedan en `pruebas/capturas/`, que se puede borrar.
 
 1. Arrancar un simulador: `xcrun simctl list devices`, `xcrun simctl boot <UDID>`.
 2. En otra terminal: `/usr/bin/safaridriver -p 4723`.
-3. `uv run ios_recorrido.py <UDID> <nombre>`; después `ios_asa.py <UDID>`, `ios_foto.py <UDID> <nombre>`, `ios_botones.py <UDID> <nombre>` (acercar y alejar con los botones), `ios_carga.py <UDID> <nombre>` (el arranque en 2D y el cartel de carga), `ios_hoy.py <UDID> <nombre>` (el cuadro "Hoy", las marcas de esta crecida y la suma de control de la simulación), `ios_subida.py <UDID> <nombre>` ("Cómo subió el río": abrir, reproducir, arrastrar con el dedo y volver) e `ios_cache.py <UDID>` (la caché con datos que cambian; no necesita el puerto 8765).
+3. `uv run ios_recorrido.py <UDID> <nombre>`; después `ios_asa.py <UDID>`, `ios_foto.py <UDID> <nombre>`, `ios_botones.py <UDID> <nombre>` (acercar y alejar con los botones), `ios_carga.py <UDID> <nombre>` (el arranque en 2D y el cartel de carga), `ios_hoy.py <UDID> <nombre>` (el cuadro "Hoy", las marcas de esta crecida y la suma de control de la simulación), `ios_ayuda.py <UDID> <nombre>` ("Ayuda"; con `wrangler dev`), `ios_subida.py <UDID> <nombre>` ("Cómo subió el río": abrir, reproducir, arrastrar con el dedo y volver) e `ios_cache.py <UDID>` (la caché con datos que cambian; no necesita el puerto 8765).
 
 Lo que hay que saber del manejador de Safari (`ios.py` ya lo resuelve):
 
@@ -61,6 +63,15 @@ Lo que hay que saber del manejador de Safari (`ios.py` ya lo resuelve):
 - **Cerrar `safaridriver -p 4723` al terminar.** El 16-12-2026, después de las pasadas del simulador, el servidor MCP de Safari de escritorio no pudo abrir sesión ("session timed out"), tampoco con ese `safaridriver` ya cerrado. No se encontró la causa: había otro `safaridriver --mcp` de una sesión anterior, que no se tocó.
 - La barra de direcciones se ve naranja porque Safari está siendo manejado.
 
+## Adentro de otra app del iPhone, como X
+
+`uv run embebido.py <UDID> [dirección]`, con un simulador de iPhone 16 prendido. Tarda un minuto y medio. No usa `safaridriver`.
+
+- Arma e instala la app de `embebido/`, que abre la página como el navegador de X, con el posteo tapando la parte de abajo, y toca la pantalla con XCUITest: "Entendido", el botón de la ciudad y "Cerrar".
+- Lo hace de cinco maneras, según cómo le avisa la app a la página qué parte queda tapada (`MODO`, en `App.swift`), más una que se presenta como Safari.
+- **"clics corridos" tiene que dar 0:** es la diferencia entre dónde se apoyó el dedo y dónde la página recibió el clic. Hasta el 22-12-2026 daba −140.
+- `xcrun simctl create prueba com.apple.CoreSimulator.SimDeviceType.iPhone-16` crea el simulador, si no está. Las medidas de la app son las de ese modelo.
+
 ## En Chrome de Android, con el emulador
 
 1. Arrancarlo con la placa de video de la Mac (con gráficos por software no llega a cargar):
@@ -70,3 +81,4 @@ Lo que hay que saber del manejador de Safari (`ios.py` ya lo resuelve):
 
 - **En el emulador el mapa sale en blanco,** también con la versión de la página anterior al rediseño: el lienzo se dibuja pero el emulador no lo muestra. Sirve para probar el tablero y los toques, no para ver el mapa.
 - Si hay otro emulador abierto, no tocarlo: todo va con `ANDROID_SERIAL`.
+- Si Chrome muestra su bienvenida, el guion no puede entrar. Se saltea con `adb shell 'echo "chrome --disable-fre --no-first-run" > /data/local/tmp/chrome-command-line'`, `adb shell am set-debug-app --persistent com.android.chrome` y volviendo a abrir Chrome.

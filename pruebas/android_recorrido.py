@@ -20,9 +20,11 @@ with sync_playwright() as pw:
     errores = []
     pag.on('pageerror', lambda e: errores.append(str(e)))
     # de píxeles de la página a píxeles de la pantalla: la página empieza debajo de la barra de Chrome
-    ancho_px, alto_px = map(int, re.search(r'(\d+)x(\d+)', adb('shell', 'wm', 'size').stdout.decode()).groups())
+    ancho_px = int(re.search(r'(\d+)x\d+', adb('shell', 'wm', 'size').stdout.decode())[1])
     escala = ancho_px / pag.evaluate('innerWidth')
-    arriba = alto_px - pag.evaluate('innerHeight') * escala   # la página llega hasta el borde de abajo de la pantalla
+    # La página empieza donde termina la barra de direcciones: Chrome a veces tiene además una barra abajo.
+    adb('shell', 'uiautomator', 'dump', '/data/local/tmp/pantalla.xml')
+    arriba = int(re.search(r'id/control_container"[^>]*bounds="\[\d+,\d+\]\[\d+,(\d+)\]', adb('shell', 'cat', '/data/local/tmp/pantalla.xml').stdout.decode())[1])
     def pantalla(x, y): return str(round(x * escala)), str(round(arriba + y * escala))
     def centro(sel, fx=0.5, fy=0.5):
         r = pag.evaluate('([s]) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }', [sel])
@@ -35,6 +37,8 @@ with sync_playwright() as pw:
     def estado(que): print(f'{que:26}', json.dumps(pag.evaluate(E), ensure_ascii=False))
     print('pantalla', pag.evaluate('[innerWidth, innerHeight, devicePixelRatio]'), 'origen y', round(arriba))
     estado('inicio'); foto('c0-inicio')
+    if pag.evaluate('document.getElementById("bienvenida").open'):
+        tocar('#entendido'); print('toque en Entendido, aviso abierto:', pag.evaluate('document.getElementById("bienvenida").open'))
     tocar('#asa'); estado('toque en el asa'); foto('c1-achicado')
     tocar('#asa'); estado('otro toque')
     x, y = centro('#asa'); deslizar(x, y, x, y + 90); estado('asa arrastrada abajo')

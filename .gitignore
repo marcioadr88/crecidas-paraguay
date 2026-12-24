@@ -12,6 +12,10 @@ datos/agua/
 datos/fotos/
 # La cartografía de la Municipalidad de Asunción no es de este proyecto: se baja de su sitio.
 datos/municipalidad/
+# Lo que se lee del Portal Municipal de Emergencia trae teléfonos de personas. Se muestran mientras la Municipalidad los muestre, y
+# acá quedarían para siempre. Lo arma `seguimiento/ayuda.py`; en datos/ayuda/ sí van los lugares de la prensa.
+datos/ayuda/portal.json
+visor/datos/ayuda.json
 
 # Lo que dejan las pruebas, Python y Cloudflare al correr en la computadora.
 pruebas/capturas/

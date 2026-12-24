@@ -16,6 +16,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" rel="stylesheet">
+<script>
+  // Adentro de otra app del iPhone (X, por ejemplo) el documento no puede arrancar corrido (ver el CSS de body): la app sigue creyendo
+  // que está arriba de todo, y los toques caen hasta 140 px más arriba de donde se apoya el dedo. Ahí --sobra vale 0.
+  // `standalone` existe solo en el iPhone y el iPad, y es verdadero en la página agregada a la pantalla de inicio. Una app puede
+  // presentarse como Safari, pero no suele tener `serviceWorker`, que a su vez falta en Safari si la página no va por https.
+  if ('standalone' in navigator && !navigator.standalone &&
+      !(/ Version\/[\d.]+ (Mobile\/\w+ )?Safari\/[\d.]+$/.test(navigator.userAgent) && ('serviceWorker' in navigator || !isSecureContext))) {
+    document.documentElement.classList.add('en-otra-app');
+  }
+</script>
 <style>
 :root {
   --sobra: 140px;
@@ -37,6 +47,7 @@
   --relleno: var(--rio);
   color-scheme: only light;
 }
+.en-otra-app { --sobra: 0px; }   /* lo decide el script de arriba */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 /* En el iPhone, Safari deja ver detrás de la hora solo lo que quedó deslizado hacia arriba, y nada que esté fijo
@@ -227,9 +238,11 @@ input[type="range"]::-moz-range-thumb {
   .carga.sin-medida .lleno { width: 100%; opacity: 0.45; animation: none; }
 }
 
-/* ---------- las ventanas ---------- */
+/* ---------- las ventanas ----------
+   El 100% es lo que queda a la vista. Hace falta adentro de otras apps del iPhone, donde svh no descuenta lo que la app tapa: la
+   ventana quedaba más alta que la pantalla, con "Cerrar" afuera. */
 dialog {
-  width: min(600px, calc(100vw - 24px)); max-height: min(86vh, 780px); max-height: min(86svh, 780px); padding: 0; overflow-y: auto; overscroll-behavior: contain;
+  width: min(600px, calc(100vw - 24px)); max-height: min(86vh, 780px); max-height: min(86svh, 100% - 24px, 780px); padding: 0; overflow-y: auto; overscroll-behavior: contain;
   border: 1.5px solid var(--tinta); border-radius: 14px; background: var(--esmalte); color: var(--tinta); box-shadow: var(--sombra);
 }
 /* El fondo oscuro va con el documento y no fijo a la ventana: así también oscurece el mapa de detrás de la hora
@@ -309,7 +322,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
 /* Teléfono: la explicación y la foto de prensa suben desde abajo y ocupan todo el ancho. */
 @media (max-width: 599px) {
-  dialog.inferior { width: 100vw; max-width: 100vw; max-height: 90vh; max-height: 90svh; margin: auto 0 0; border-width: 1.5px 0 0; border-radius: 16px 16px 0 0; }
+  dialog.inferior { width: 100vw; max-width: 100vw; max-height: 90vh; max-height: min(90svh, 100% - 16px); margin: auto 0 0; border-width: 1.5px 0 0; border-radius: 16px 16px 0 0; }
   dialog.inferior .hoja { padding: 6px 18px calc(22px + env(safe-area-inset-bottom)); }
 }
 
@@ -379,22 +392,24 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
    Un botón entre la regla y las marcas abre un gráfico con el nivel de cada día desde que empezó esta subida. El gráfico ocupa
    el lugar de las marcas y lleva al mapa: recorrerlo muestra el agua de cada día. */
 /* El botón que abre el gráfico. Va aparte de las marcas y sin su marco: es algo que se hace, no un nivel que se elige. */
-.ver-subida {
-  display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 12px 7px 8px; border: 0; border-radius: 8px;
-  background: #E3ECF8; color: var(--tinta); font: 15px/1.2 Barlow, sans-serif; text-align: left; cursor: pointer;
+.entradas { display: flex; gap: 8px; }
+.entradas > button {
+  flex: 1 1 0; min-width: 0; display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 5px 10px 5px 8px; border: 0; border-radius: 8px;
+  font: 15px/1.15 Barlow, sans-serif; text-align: left; cursor: pointer;
 }
-.ver-subida[hidden] { display: none; }
-.ver-subida .icono { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--rio); }
+.entradas .textos { min-width: 0; }
+.entradas .textos > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entradas small { margin-top: 1px; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.entradas .icono { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; }
+.ver-subida { background: #E3ECF8; color: var(--tinta); }
+.ver-subida strong { color: var(--rio); font-weight: 600; }
+.ver-subida .icono { background: var(--rio); }
 .ver-subida .icono svg { width: 11px; height: 11px; fill: #fff; margin-left: 2px; }
-.ver-subida span { flex: none; color: var(--rio); font-weight: 600; }
-.ver-subida b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
-.ver-subida i { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; color: var(--tinta-suave); }
-.ver-subida .chiquito { flex: 1; min-width: 0; max-width: 140px; height: 20px; margin-left: auto; overflow: visible; }
+.ver-subida .chiquito { display: none; flex: 1; min-width: 0; max-width: 140px; height: 20px; margin-left: auto; overflow: visible; }
+@media (min-width: 600px) and (orientation: portrait) { .ver-subida .chiquito { display: block; } }
 @media (hover: hover) { .ver-subida:hover { background: #D3E1F4; } }
-.ver-subida:focus-visible { outline: 2px solid var(--rio); outline-offset: 2px; }
-.tablero.con-subida > .ver-subida { display: none; }
-.tablero.plegado > .ver-subida { display: none; }
-@media (max-width: 400px) { .ver-subida i { display: none; } }
+.entradas > button:focus-visible { outline: 2px solid var(--rio); outline-offset: 2px; }
+.tablero:is(.con-subida, .plegado) > .entradas { display: none; }
 .tablero.con-subida > :is(.marcas, .mezcla) { display: none; }   /* el pie queda: lleva el aviso de precisión de cada nivel */
 .tablero.plegado > .subida { display: none; }
 .subida { display: flex; flex-direction: column; gap: 4px; }
@@ -447,11 +462,102 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   #subida-desde { display: inline; }
   .fecha-dia:not([hidden]) { display: block; font-size: 26px; }
 }
+
+/* ---------- ayuda ----------
+   Dónde donar, dónde retirar comida, albergues y salud (pedido 47). Es otro modo de la página: ocupa el lugar de la regla y las
+   marcas, y en el mapa sus pines reemplazan a los de prensa. Va en verde, que no es del agua, ni de las alertas, ni de la prensa. */
+:root { --ayuda: #17714A; }
+.ver-ayuda, .ayuda-mapa { background: var(--ayuda); color: #fff; }
+.ver-ayuda strong { font-weight: 600; }
+.ver-ayuda .icono { background: #fff; }
+.ver-ayuda .icono svg { width: 17px; height: 17px; fill: var(--ayuda); }
+@media (hover: hover) { :is(.ver-ayuda, .ayuda-mapa):hover { background: #115A3A; } }
+/* Con el tablero achicado, el botón pasa al mapa, debajo del de la ciudad. */
+.ayuda-mapa {
+  position: absolute; z-index: 3; top: calc(var(--sobra) + 62px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px); min-height: 44px; padding: 5px 14px 6px;
+  border: 1.5px solid #fff; border-radius: 9px; box-shadow: 0 4px 14px rgba(16, 22, 29, 0.3); text-align: left; cursor: pointer; touch-action: manipulation;
+}
+.ayuda-mapa strong { display: block; font: 600 17px/1.05 "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.01em; }
+.ayuda-mapa small { display: block; margin-top: 1px; font-size: 12px; line-height: 1.1; font-weight: 500; }
+
+.ayuda, .poner { display: flex; flex-direction: column; gap: 9px; padding-bottom: 5px; }
+.ayuda h2 { margin: 0; font: 600 21px/1.1 "Barlow Condensed", Barlow, sans-serif; letter-spacing: 0.01em; }
+.tablero.con-ayuda > :is(.cabecera, .lectura, .regla, .entradas, .marcas, .mezcla, .pie, .leyenda) { display: none; }
+.tablero.con-poner > .ayuda { display: none; }
+.tablero.plegado > .ayuda > :not(.subida-cabeza) { display: none; }
+/* Los filtros dicen también qué es cada color del mapa. */
+.tipos { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; border: 0; }
+.tipo {
+  position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 12px 4px 6px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 999px;
+  color: var(--tinta); font: 500 14.5px/1 Barlow, sans-serif; white-space: nowrap; cursor: pointer;
+}
+.tipo svg { flex: none; width: 26px; height: 26px; padding: 5px; border-radius: 50%; background: var(--color); color: #fff; }
+.tipo b { font-weight: 500; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.tipo:is([aria-pressed="true"], :has(input:checked)) { background: var(--color); border-color: var(--color); color: #fff; }
+.tipo:is([aria-pressed="true"], :has(input:checked)) :is(svg, b) { background: none; color: #fff; }
+.tipo.todo { padding-left: 14px; --color: var(--tinta); }
+.ayuda-texto { font-size: 13px; line-height: 1.35; color: var(--tinta-suave); }
+.ayuda-botones { display: flex; gap: 8px; }
+.ayuda-botones .boton { flex: 1; min-height: 44px; padding: 10px 12px; }
+.boton.verde { background: var(--ayuda); }
+.boton.claro { background: var(--papel); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--tinta); }
+@media (hover: hover) { .boton.verde:hover { background: #115A3A; } .boton.claro:hover { background: var(--hundido); } }
+.poner { padding-top: 6px; font-size: 15px; line-height: 1.35; }
+/* El pin para sumar un lugar está quieto en el centro del mapa a la vista: lo que se mueve es el mapa. Con el dedo es más fácil que
+   arrastrar un pin, que queda tapado. Su punta marca el lugar. */
+.pin-fijo { position: absolute; z-index: 2; width: 44px; height: 56px; margin: -56px 0 0 -22px; pointer-events: none; filter: drop-shadow(0 3px 4px rgba(16, 22, 29, 0.45)); }
+.pin-fijo svg { display: block; width: 100%; height: 100%; }
+
+/* La ficha de un lugar de ayuda. */
+.lugar-ayuda .ques { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+.lugar-ayuda .que { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 5px; border-radius: 999px; background: var(--color); color: #fff; font-size: 13px; font-weight: 500; }
+.lugar-ayuda .que svg { width: 16px; height: 16px; }
+.lugar-ayuda p { margin: 0 0 6px; }
+.lugar-ayuda .lleno { color: var(--rojo); font-weight: 600; }
+.lugar-ayuda .ojo { padding: 7px 10px; background: #FBF0CF; border-radius: 6px; font-size: 0.92em; line-height: 1.35; }
+.lugar-ayuda .accion {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 8px 13px; border-radius: 8px;
+  background: var(--ayuda); color: #fff; font-weight: 600; line-height: 1.15; text-decoration: none; white-space: nowrap;
+}
+.lugar-ayuda .accion svg { flex: none; width: 19px; height: 19px; fill: currentColor; }
+.lugar-ayuda .accion.clara { background: var(--papel); color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--borde); font-variant-numeric: tabular-nums; }
+.lugar-ayuda .ir { display: flex; margin: 2px 0 10px; }
+.lugar-ayuda .contactos { margin: 0 0 8px; padding: 0; list-style: none; }
+.lugar-ayuda .contactos li { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.lugar-ayuda .contactos span { flex: 1 0 100%; }
+.lugar-ayuda .sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+.lugar-ayuda .sigue button { min-height: 38px; padding: 6px 13px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; font-weight: 500; cursor: pointer; }
+
+/* La lista y el formulario. */
+.lista-ayuda { margin: 0 0 14px !important; padding: 0 !important; list-style: none; }
+.lista-ayuda li { margin: 0; border-bottom: 1px solid var(--linea); }
+.lista-ayuda button { display: block; width: 100%; padding: 10px 2px; background: none; border: 0; text-align: left; line-height: 1.3; cursor: pointer; }
+.lista-ayuda small { display: block; color: var(--tinta-suave); font-size: 13.5px; }
+.formulario .tipos { margin-bottom: 16px; }
+.formulario legend { padding: 0 0 7px; font-weight: 600; }
+.formulario .tipo { gap: 6px; padding: 4px 12px 4px 6px; }
+.formulario .tipo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.formulario .tipo:has(:focus-visible) { outline: 3px solid var(--rio); outline-offset: 2px; }
+.formulario .campo { display: block; margin-bottom: 13px; padding: 0; font-weight: 600; cursor: auto; }
+.formulario .campo small { font-weight: 400; font-size: 13.5px; color: var(--tinta-suave); }
+/* Con letra de 16 px o más, el iPhone no acerca la página al tocar un campo. */
+.formulario .campo :is(input, textarea) { display: block; width: 100%; margin-top: 4px; padding: 10px 12px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; color: var(--tinta); font: 400 16px/1.35 Barlow, sans-serif; resize: vertical; }
+.formulario .error { color: var(--rojo); font-weight: 600; }
+.formulario .boton { width: 100%; min-height: 48px; font-size: 17px; }
+.formulario .boton:disabled { opacity: 0.55; cursor: default; }
+/* En el teléfono el formulario va arriba y no abajo: ahí lo taparía el teclado. */
+@media (max-width: 599px) { dialog.inferior#sumar { margin: 0 0 auto; border-width: 0 0 1.5px; border-radius: 0 0 16px 16px; } dialog#sumar .cerrar { padding-top: calc(10px + env(safe-area-inset-top)); } }
+@media (min-width: 560px) and (max-height: 659px) and (orientation: landscape), (min-width: 560px) and (max-width: 999px) and (orientation: landscape), (min-width: 1000px) and (min-height: 660px) {
+  .tablero.con-ayuda > .cabecera { display: flex; }
+  .ayuda-mapa { display: none; }
+}
 </style>
 </head>
 <body>
 <div id="mapa"></div>
 <button type="button" class="ciudad-mapa" id="ciudad-mapa" aria-haspopup="dialog" data-uso="ciudades-mapa"><strong>Asunción<svg viewBox="0 0 10 7" aria-hidden="true"><path d="M1.5 1.5 5 5l3.5-3.5"/></svg></strong><small>Ver otras ciudades</small></button>
+<button type="button" class="ayuda-mapa" id="ayuda-mapa" data-uso="ayuda-mapa" hidden><strong>Ayuda</strong><small>Donar o recibir</small></button>
+<div class="pin-fijo" id="pin-fijo" aria-hidden="true" hidden></div>
 <!-- Está desde el primer momento, antes de que corra el script: con una conexión lenta, lo primero que se espera es la biblioteca del mapa. -->
 <p class="carga sin-medida" id="carga" role="status"><span id="carga-texto">Cargando…</span><span class="riel" aria-hidden="true"><span class="lleno"></span></span></p>
 
@@ -489,7 +595,10 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
     <svg id="escala" aria-hidden="true"></svg>
   </div>
 
-  <button type="button" class="ver-subida" id="ver-subida" hidden></button>
+  <div class="entradas">
+    <button type="button" class="ver-subida" id="ver-subida" hidden></button>
+    <button type="button" class="ver-ayuda" id="ver-ayuda"><span class="icono" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.5 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z"/></svg></span><span class="textos"><strong>Ayuda</strong><small>Donar o recibir</small></span></button>
+  </div>
   <div class="marcas" id="marcas" role="group" aria-label="El último dato del río, niveles de referencia y fotos de otras crecidas"></div>
   <div class="subida" id="subida" hidden>
     <div class="subida-cabeza">
@@ -500,6 +609,25 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
     <div class="subida-pie">
       <button type="button" class="reproducir" id="reproducir"><svg viewBox="0 0 14 14" aria-hidden="true"><path id="icono-reproducir" d="M3 1.5v11l9.5-5.5z"/></svg><span id="texto-reproducir">Ver cómo subió</span></button>
       <p id="subida-resumen"></p>
+    </div>
+  </div>
+  <div class="ayuda" id="ayuda" hidden>
+    <div class="subida-cabeza">
+      <h2>Ayuda por la crecida</h2>
+      <button type="button" class="volver" id="volver-al-rio">‹ Volver al río</button>
+    </div>
+    <div class="tipos" id="filtros" role="group" aria-label="Qué mostrar en el mapa"></div>
+    <p class="ayuda-texto" id="ayuda-texto" role="status">Cargando los lugares…</p>
+    <div class="ayuda-botones">
+      <button type="button" class="boton verde" id="sumar-lugar" data-uso="ayuda-sumar">+ Sumar un lugar</button>
+      <button type="button" class="boton claro" id="ver-lista" data-uso="ayuda-lista">Ver la lista</button>
+    </div>
+  </div>
+  <div class="poner" id="poner" hidden>
+    <p id="poner-texto" role="status"></p>
+    <div class="ayuda-botones">
+      <button type="button" class="boton verde" id="es-aca">Es acá</button>
+      <button type="button" class="boton claro" id="no-sumar">Cancelar</button>
     </div>
   </div>
   <div class="mezcla" id="mezcla" hidden>
@@ -636,13 +764,14 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 
     <h3>Cómo colaborar</h3>
     <ul>
+      <li>Si conocés un lugar que recibe donaciones, da comida o es albergue, sumalo en <a href="ayuda">Ayuda</a>. Aparece en el momento.</li>
       <li>Si una nota de un medio dice que el agua llegó a un lugar que no está en el mapa, <a href="https://forms.gle/edvD6J69rE9WjJDM8" rel="noopener" data-uso="enlace-aviso">avisalo acá</a>.</li>
       <li>Si querés el simulador para otra ciudad del río Paraguay o del Paraná, <a href="https://forms.gle/AEhRvMN3qkUspbpE6" rel="noopener" data-uso="enlace-ciudad">proponela acá</a>.</li>
     </ul>
-    <p>Los dos son formularios de Google y no piden cuenta. Si sabés programar, los pasos para hacerlo en otra ciudad están en <a href="https://github.com/marcioadr88/crecidas-paraguay/blob/main/docs/otra-ciudad.md" rel="noopener" data-uso="enlace-pasos">esta guía</a>.</p>
+    <p>Los dos últimos son formularios de Google y no piden cuenta. Si sabés programar, los pasos para hacerlo en otra ciudad están en <a href="https://github.com/marcioadr88/crecidas-paraguay/blob/main/docs/otra-ciudad.md" rel="noopener" data-uso="enlace-pasos">esta guía</a>.</p>
 
     <h3>Privacidad</h3>
-    <p>Para saber cuánta gente la usa y qué le sirve, la página cuenta las visitas y qué partes se tocan. No usa cookies ni guarda nada que identifique a quien entra.</p>
+    <p>Para saber cuánta gente la usa y qué le sirve, la página cuenta las visitas y qué partes se tocan. No usa cookies ni guarda quién es cada uno. Cloudflare, donde está alojada, conserva unos días registros técnicos de una parte de los pedidos, que pueden incluir la dirección IP. Si sumás un lugar de ayuda, se publica lo que escribís, sin decir quién lo mandó.</p>
   </div>
 </dialog>
 
@@ -653,6 +782,12 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   <div class="hoja">
     <h2 id="titulo-novedades">Novedades</h2>
     <p>Lo que se fue sumando a la página. El nivel del río se pone al día todos los días y no figura acá.</p>
+
+    <h3><time datetime="2026-12-24">24 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>Ayuda:</strong> dónde donar, dónde retirar comida, albergues y salud, en el mapa. Se abre con el botón verde, y cualquiera puede sumar un lugar. El enlace para compartir es <a href="ayuda">crecidasparaguay.app/ayuda</a>.</li>
+      <li><strong>Tres lugares más con agua:</strong> el club de Caza y Pesca y la avenida Perón, en Itá Enramada, y la calle del lado del río del Palacio de López.</li>
+    </ul>
 
     <h3><time datetime="2026-12-22">22 de diciembre de 2026</time></h3>
     <ul>
@@ -680,7 +815,30 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   </div>
 </dialog>
 
-<dialog id="ficha" class="inferior" aria-label="Foto e informe de prensa del lugar">
+<dialog id="lista" class="inferior" aria-labelledby="titulo-lista">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja"><h2 id="titulo-lista">Lugares de ayuda</h2><div id="lista-cuerpo"></div></div>
+</dialog>
+
+<!-- Sumar un lugar de ayuda, después de marcarlo en el mapa. Se publica al mandarlo: servidor/ayuda.js. -->
+<dialog id="sumar" class="inferior" aria-labelledby="titulo-sumar">
+  <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
+  <div class="hoja">
+    <h2 id="titulo-sumar">¿Qué hay en ese lugar?</h2>
+    <form class="formulario" id="form-sumar">
+      <fieldset class="tipos" id="elegir-tipo"><legend>Elegí todo lo que corresponda</legend></fieldset>
+      <label class="campo">Nombre del lugar<input name="nombre" required minlength="3" maxlength="80" autocomplete="off" placeholder="Por ejemplo: Parroquia San Blas"></label>
+      <label class="campo">Qué reciben o qué dan <small>(si sabés)</small><textarea name="detalle" maxlength="240" rows="2" placeholder="Por ejemplo: ropa, agua y pañales"></textarea></label>
+      <label class="campo">Días y horario <small>(si sabés)</small><input name="horario" maxlength="80" autocomplete="off" placeholder="Por ejemplo: todos los días, de 8 a 18"></label>
+      <label class="campo">Teléfono o WhatsApp <small>(si tiene; se va a ver en el mapa)</small><input name="telefono" type="tel" maxlength="24" autocomplete="off"></label>
+      <p>Aparece en el mapa apenas lo mandás. No pongas cuentas bancarias ni pedidos de plata.</p>
+      <p class="error" id="error-sumar" role="alert" hidden></p>
+      <button class="boton verde" id="mandar-lugar">Sumarlo al mapa</button>
+    </form>
+  </div>
+</dialog>
+
+<dialog id="ficha" class="inferior" aria-label="Información del lugar">
   <form method="dialog" class="cerrar"><button class="boton">Cerrar</button></form>
   <div class="hoja" id="ficha-cuerpo"></div>
 </dialog>
@@ -752,6 +910,9 @@ const cuandoFue = iso => ['hoy', 'ayer'][diasEntre(iso, hoyEnParaguay())] || `el
 const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Dónde va el tablero lo decide la hoja de estilos según la pantalla: 'hoja' (abajo), 'lateral' (a la izquierda) o 'tarjeta' (flotando).
 const disposicion = () => getComputedStyle($('tablero')).getPropertyValue('--disposicion').trim();
+
+// La raíz del sitio, vista desde esta página. Las otras ciudades están en su carpeta: ahí es '../' (prototipos/comun/pagina_ciudad.py).
+const SITIO = './';
 
 let capas, mapa, mapaListo = false, nivel, marcas, pendiente = false, enlacePendiente = 0;
 // En qué ciudad se está, y la simulación, que va por pedazos: se baja cada uno cuando hace falta (ver `prepararPedazos`).
@@ -1160,7 +1321,7 @@ function irALugar(id) {
   document.title = `Crecida del río Paraguay en ${titulo}: simulador`;
   if (id) anotarUso(`ciudad-${id}`);
   if (!mapa) return;   // al entrar por el enlace de una ciudad, el mapa se crea ya ubicado ahí
-  history.replaceState(null, '', (id || './') + location.search + location.hash);
+  history.replaceState(null, '', (enAyuda ? 'ayuda' : id || './') + location.search + location.hash);
   traerPedazos(pedazosDe(id));
   elegir(nivel, $('subida').hidden ? 'lugar' : 'subida');   // la alerta y el aviso dependen de la ciudad
   acomodarMapa();   // el tablero pudo cambiar de alto: se le dice al mapa antes de volar
@@ -1311,7 +1472,7 @@ function prepararSubida() {
 
   // El botón, aparte de las marcas: cuánto subió y la subida en chico.
   const boton = $('ver-subida');
-  boton.innerHTML = `<span class="icono" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span>Ver cómo subió el río</span><b>+${metros(total)} m</b><i>en ${cuantosDias(dias)}</i>${subidaEnChico()}`;
+  boton.innerHTML = `<span class="icono" aria-hidden="true"><svg viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z"/></svg></span><span class="textos"><strong>Cómo subió el río</strong><small>+${metros(total)} m en ${cuantosDias(dias)}</small></span>${subidaEnChico()}`;
   boton.hidden = false;
   boton.addEventListener('click', () => { anotarUso('subida'); abrirSubida(); });
 
@@ -1508,6 +1669,7 @@ function plegar(si) {
   const tablero = $('tablero'), asa = $('asa');
   if (tablero.classList.contains('plegado') === si) return;
   tablero.classList.toggle('plegado', si);
+  reflejarBotonDeAyuda();
   if (si) pausar();
   asa.setAttribute('aria-expanded', String(!si));
   asa.setAttribute('aria-label', si ? 'Agrandar el tablero' : 'Achicar el tablero');
@@ -1551,8 +1713,402 @@ function acomodarMapa() {
     huecoPuesto = JSON.stringify(hueco);
     mapa.setPadding(hueco);
   }
+  acomodarPin();
   if (forma !== ultimaDisposicion && marcaElegida) mostrarMarca(marcaElegida.boton, true);
   ultimaDisposicion = forma;
+}
+
+/* ---------- ayuda ---------- */
+
+// Los lugares vienen de dos lados: los de organismos y de la prensa, de datos/ayuda.json (seguimiento/ayuda.py), y los que suma la
+// gente, del Worker (servidor/ayuda.js). Estos se publican sin que nadie los apruebe: van con el pin blanco y su ficha lo dice.
+// Los dibujos van en un cuadro de 24 × 24.
+const TIPOS = {
+  donar: { nombre: 'Donar', pregunta: 'Recibe donaciones', color: '#17714A', dibujo: 'M12 20.5 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z' },
+  comida: { nombre: 'Comida', pregunta: 'Da comida o víveres', color: '#B04A00', dibujo: 'M3 12h18a9 9 0 0 1-5 8v1H8v-1a9 9 0 0 1-5-8zM7.2 3.5h1.8v5.5H7.2zM11.1 2.5h1.8V9h-1.8zM15 3.5h1.8v5.5H15z' },
+  albergue: { nombre: 'Albergues', pregunta: 'Es un albergue', color: '#6A3FA0', dibujo: 'M12 3 2.5 11.5H5V20h5.2v-5.5h3.6V20H19v-8.5h2.5z' },
+  salud: { nombre: 'Salud', pregunta: 'Atención de salud', color: '#A81E6B', dibujo: 'M9.3 3.5h5.4v5.8h5.8v5.4h-5.8v5.8H9.3v-5.8H3.5V9.3h5.8z' },
+  otro: { nombre: 'Otra ayuda', pregunta: 'Otra ayuda', color: '#4A5561', dibujo: 'M5 9.5a2.5 2.5 0 1 0 .01 0zM12 9.5a2.5 2.5 0 1 0 .01 0zM19 9.5a2.5 2.5 0 1 0 .01 0z' },
+};
+const DIAS_DE_UN_ALBERGUE = 3;   // con la planilla más vieja que esto, los albergues no se muestran: se llenan y se mudan de un día para otro
+const ZOOM_PARA_MARCAR = 15;     // con el mapa más lejos que esto, el pin caería a una cuadra o más
+const ALTO_DEL_PIN = Object.fromEntries(['bottom', 'bottom-left', 'bottom-right'].map(lado => [lado, [0, -34]]));   // el globo va arriba del pin y no lo tapa
+const MUCHOS_JUNTOS = 4;         // con más pines que estos bajo el dedo, el mapa se acerca en vez de listarlos
+// Un lugar puede ser varias cosas: una olla popular da comida y recibe donaciones. Su pin lleva el dibujo de lo que se está
+// filtrando y, sin filtro, el primero de este orden: antes lo que el lugar es que lo que recibe.
+const PRIMERO = ['albergue', 'comida', 'salud', 'donar', 'otro'];
+const tipoDelPin = p => filtro || PRIMERO.find(t => p.tipos.includes(t));
+const dibujo = tipo => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${TIPOS[tipo].dibujo}"/></svg>`;
+let enAyuda = false, poniendo = false, volverA3d = false, filtro = '', ayudas = [], pidiendoAyuda = null, leidoDelPortal = '', fallaDeAyuda = '', globoAbierto = null;
+
+function prepararAyuda() {
+  for (const boton of ['ver-ayuda', 'ayuda-mapa']) $(boton).addEventListener('click', () => { anotarUso('ayuda'); abrirAyuda(); });
+  $('volver-al-rio').addEventListener('click', cerrarAyuda);
+  $('ver-lista').addEventListener('click', abrirLista);
+  $('sumar-lugar').addEventListener('click', empezarAPoner);
+  $('es-aca').addEventListener('click', marcarElLugar);
+  $('no-sumar').addEventListener('click', terminarDePoner);
+  $('pin-fijo').innerHTML = `<svg viewBox="0 0 44 56"><path d="${SILUETA}" fill="${TIPOS.donar.color}" stroke="#fff" stroke-width="3"/><circle cx="22" cy="21" r="7" fill="#fff"/></svg>`;
+  for (const [tipo, { pregunta, color }] of Object.entries(TIPOS)) {
+    const opcion = Object.assign(document.createElement('label'), { className: 'tipo', innerHTML: `<input type="checkbox" name="tipos" value="${tipo}">${dibujo(tipo)}${pregunta}` });
+    opcion.style.setProperty('--color', color);
+    $('elegir-tipo').append(opcion);
+  }
+  $('form-sumar').addEventListener('submit', mandarLugar);
+  // El teclado del teléfono achica lo que queda a la vista, y la ventana tiene que entrar ahí para poder deslizarla.
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { $('sumar').style.maxHeight = innerWidth < 600 ? `${visualViewport.height - 12}px` : ''; });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !enAyuda || document.querySelector('dialog[open]')) return;
+    if (poniendo) terminarDePoner(); else cerrarAyuda();
+  });
+}
+
+function abrirAyuda() {
+  if (enAyuda) return;
+  if (!$('subida').hidden) cerrarSubida();
+  enAyuda = true;
+  anotarUso('ayuda-abierta');   // una vez por visita, haya entrado por donde haya entrado
+  plegar(false);
+  $('tablero').classList.add('con-ayuda');
+  $('ayuda').hidden = false;
+  reflejarBotonDeAyuda();
+  elegir(marcas[0].nivel, 'marca', marcas[0]);   // el agua de hoy: es la que hay camino a un lugar
+  history.replaceState(null, '', 'ayuda');
+  reflejarPines();
+  traerAyuda();
+}
+
+function cerrarAyuda() {
+  if (poniendo) terminarDePoner();
+  enAyuda = false;
+  if (globoAbierto) globoAbierto.remove();
+  $('tablero').classList.remove('con-ayuda');
+  $('ayuda').hidden = true;
+  reflejarBotonDeAyuda();
+  history.replaceState(null, '', lugar || './');
+  reflejarPines();
+  dibujarEscala();
+  $('ver-ayuda').focus({ preventScroll: true });
+}
+
+const reflejarBotonDeAyuda = () => { $('ayuda-mapa').hidden = enAyuda || !$('tablero').classList.contains('plegado'); };
+
+// Los pines de prensa y los de ayuda no se ven nunca juntos.
+function reflejarPines() {
+  if (!mapaListo) return;
+  mapa.setLayoutProperty('lugares', 'visibility', !enAyuda && $('ver-lugares').checked ? 'visible' : 'none');
+  mapa.setLayoutProperty('ayuda', 'visibility', enAyuda && !poniendo ? 'visible' : 'none');
+  if (globoAbierto && poniendo) globoAbierto.remove();
+}
+
+// Baja los dos listados. Si uno falla, el otro se muestra igual y el tablero lo dice. Al volver a entrar se piden de nuevo.
+function traerAyuda() {
+  const pedir = async (direccion, comoPedir) => {
+    const respuesta = await fetch(SITIO + direccion, comoPedir);
+    if (!respuesta.ok) throw new Error(`${direccion}: ${respuesta.status}`);
+    return respuesta.json();
+  };
+  pidiendoAyuda ||= Promise.allSettled([pedir('datos/ayuda.json', SIN_DATO_VIEJO), pedir('api/ayuda', { cache: 'no-store' })]).then(([oficiales, gente]) => {
+    pidiendoAyuda = null;
+    for (const r of [oficiales, gente]) if (r.reason) console.warn(r.reason);
+    fallaDeAyuda = oficiales.reason && gente.reason ? 'No se pudieron cargar los lugares. Fijate en tu conexión y volvé a entrar.' : gente.reason ? 'No se pudo cargar lo que sumó la gente.' : oficiales.reason ? 'Se ve solo lo que sumó la gente: el resto no cargó.' : '';
+    leidoDelPortal = oficiales.value?.leido || '';
+    ayudas = [...(gente.value?.lugares || []).map(deLaGente), ...(oficiales.value?.lugares || [])];
+    reflejarAyuda();
+  });
+}
+
+const deLaGente = p => ({ ...p, gente: true, fecha: enParaguay(p.creado), visto: enParaguay(p.visto), contactos: p.telefono ? [{ telefono: p.telefono }] : null });
+const enParaguay = iso => new Date(Date.parse(iso) - 3 * 3600e3).toISOString().slice(0, 10);
+
+// Los que valen hoy y son de este mapa. Los que no tienen ubicación, todos albergues de la planilla, van solo en la lista.
+function vigentes() {
+  const hoy = hoyEnParaguay(), planillaVieja = !leidoDelPortal || diasEntre(leidoDelPortal, hoy) > DIAS_DE_UN_ALBERGUE;
+  const limites = maplibregl.LngLatBounds.convert((mapa && mapa.getMaxBounds()) || [-180, -90, 180, 90]);
+  return ayudas.filter(p => !(p.hasta && p.hasta < hoy) && !(planillaVieja && p.portal && p.tipos.includes('albergue')) && ('lon' in p ? limites.contains([p.lon, p.lat]) : SITIO === './'));
+}
+
+function reflejarAyuda() {
+  const todos = vigentes(), cuantos = tipo => todos.filter(p => p.tipos.includes(tipo)).length;
+  if (filtro && !cuantos(filtro)) filtro = '';
+  const boton = (tipo, texto, cuenta) => {
+    const b = Object.assign(document.createElement('button'), { type: 'button', className: `tipo${tipo ? '' : ' todo'}`, innerHTML: `${tipo ? dibujo(tipo) : ''}${texto} <b>${cuenta}</b>` });
+    if (tipo) b.style.setProperty('--color', TIPOS[tipo].color);
+    b.setAttribute('aria-pressed', String(filtro === tipo));
+    b.addEventListener('click', () => { filtro = tipo; anotarUso(`ayuda-${tipo || 'todo'}`); reflejarAyuda(); });
+    return b;
+  };
+  const conFoco = $('filtros').contains(document.activeElement);
+  $('filtros').replaceChildren(boton('', 'Todo', todos.length), ...Object.keys(TIPOS).filter(cuantos).map(t => boton(t, TIPOS[t].nombre, cuantos(t))));
+  if (conFoco) $('filtros').querySelector('[aria-pressed="true"]').focus();
+  const vieja = leidoDelPortal && diasEntre(leidoDelPortal, hoyEnParaguay()) > DIAS_DE_UN_ALBERGUE ? ' La lista de albergues es vieja y no se muestra.' : '';
+  const sinLugar = filtro === 'albergue' ? todos.filter(p => p.tipos.includes(filtro) && !('lon' in p)).length : 0;
+  $('ayuda-texto').textContent = fallaDeAyuda && !todos.length ? fallaDeAyuda
+    : `${todos.length ? `Tocá un pin para ver los datos, WhatsApp y cómo llegar.${todos.some(p => p.tipos.length > 1) ? ' Con un +, hay más de una cosa.' : ''}` : 'Todavía no hay lugares cargados acá. Podés sumar el primero.'}${todos.some(p => p.gente) ? ' Los blancos los sumó la gente.' : ''}${vieja}${sinLugar ? ` De ${sinLugar} no sabemos la ubicación: están en la lista.` : ''} ${fallaDeAyuda}`.trim();
+  if (!mapaListo) return;
+  mapa.getSource('ayuda').setData({ type: 'FeatureCollection', features: todos.filter(p => 'lon' in p && (!filtro || p.tipos.includes(filtro))).map(p => ({
+    type: 'Feature', geometry: { type: 'Point', coordinates: [p.lon, p.lat] }, properties: { i: ayudas.indexOf(p), tipo: tipoDelPin(p), dibujo: nombreDelPin(tipoDelPin(p), p.gente, p.tipos.length > 1), orden: p.tipos.length > 1 ? 2 : tipoDelPin(p) === 'albergue' ? 0 : 1 },
+  })) });
+}
+
+// Un pin: la silueta va en un cuadro de 44 × 56 y su punta marca el lugar. Lleno, de un organismo o de la prensa; blanco, de la gente.
+const SILUETA = 'M22 54C22 54 40 34 40 21A18 18 0 0 0 4 21C4 34 22 54 22 54z';
+// Con un "+" chico arriba a la derecha del dibujo, el lugar es más de una cosa: el dibujo dice solo una.
+const nombreDelPin = (tipo, deGente, varias) => `ayuda-${tipo}${deGente ? '-gente' : ''}${varias ? '-varias' : ''}`;
+function pinDe(tipo, deGente, varias) {
+  const { color, dibujo: forma } = TIPOS[tipo], escala = 1.5, lapiz = Object.assign(document.createElement('canvas'), { width: 44 * escala, height: 56 * escala }).getContext('2d');
+  lapiz.scale(escala, escala);
+  Object.assign(lapiz, { fillStyle: deGente ? '#fff' : color, strokeStyle: deGente ? color : '#fff', lineWidth: 3 });
+  lapiz.fill(new Path2D(SILUETA));
+  lapiz.stroke(new Path2D(SILUETA));
+  if (varias) {
+    Object.assign(lapiz, { strokeStyle: deGente ? color : '#fff', lineWidth: 2 });
+    lapiz.stroke(new Path2D('M30.5 8.700v5.600M27.7 11.500h5.600'));
+  }
+  lapiz.translate(10, 9);
+  lapiz.fillStyle = deGente ? color : '#fff';
+  lapiz.fill(new Path2D(forma));
+  return lapiz.getImageData(0, 0, 44 * escala, 56 * escala);
+}
+
+function ponerAyuda() {
+  for (const tipo in TIPOS) for (const deGente of [false, true]) for (const varias of [false, true]) {
+    mapa.addImage(nombreDelPin(tipo, deGente, varias), pinDe(tipo, deGente, varias), { pixelRatio: 2 });
+  }
+  mapa.addSource('ayuda', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
+  mapa.addLayer({
+    id: 'ayuda', type: 'symbol', source: 'ayuda',
+    layout: {
+      visibility: 'none', 'icon-image': ['get', 'dibujo'], 'icon-anchor': 'bottom', 'icon-allow-overlap': true, 'icon-ignore-placement': true,
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 11, 0.8, 14, 1.15],
+      'symbol-sort-key': ['get', 'orden'],   // los albergues son muchos: el resto va encima, y arriba de todo los que son varias cosas
+    },
+  });
+  mapa.on('click', 'ayuda', e => {
+    const lista = [...new Set(e.features.map(f => f.properties.i))].map(i => ayudas[i]);
+    if (lista.length > MUCHOS_JUNTOS && mapa.getZoom() < mapa.getMaxZoom() - 5) return mapa.easeTo({ center: e.lngLat, zoom: mapa.getZoom() + 1.7, duration: quieto ? 0 : 500 });
+    anotarUso('ayuda-lugar');
+    mostrarFicha(globo(lista.map(fichaDeAyuda)), e.features[0].geometry.coordinates);
+  });
+  mapa.on('mouseenter', 'ayuda', () => { mapa.getCanvas().style.cursor = 'pointer'; });
+  mapa.on('mouseleave', 'ayuda', () => { mapa.getCanvas().style.cursor = ''; });
+}
+
+// Si la simulación pinta agua en un punto con el nivel de hoy.
+function mojadoHoy({ lon, lat }) {
+  const p = pedazos.find(q => q.indices && sePisan(q, [[lon, lat], [lon, lat]]));
+  if (!p) return false;
+  const [[oeste, norte], , [este, sur]] = p.esquinas, [ancho, alto] = p.tamanio, y = grados => maplibregl.MercatorCoordinate.fromLngLat([0, grados]).y;
+  const columna = Math.floor((lon - oeste) / (este - oeste) * ancho), fila = Math.floor((y(lat) - y(norte)) / (y(sur) - y(norte)) * alto);
+  return capas.lectura.desde + (p.indices[fila * ancho + columna] >> 8) * capas.lectura.paso <= capas.ultimo_dato.nivel;
+}
+
+// WhatsApp pide el número con el código del país y sin nada más. Solo los celulares paraguayos: los teléfonos fijos no suelen tener.
+function numeroDeWhatsapp(telefono) {
+  const celular = telefono.replace(/\D/g, '').match(/^(?:00595|595|0)?0?(9\d{8})$/);
+  return celular && `595${celular[1]}`;
+}
+
+const ICONO_WHATSAPP = 'M12 2.5a9.4 9.4 0 0 0-8.1 14.2L2.6 21.4l4.9-1.3A9.4 9.4 0 1 0 12 2.5zM8.3 7c.3 0 .6 0 .8.5l.7 1.700c.1.3 0 .5-.1.700l-.6.700c.7 1.400 1.800 2.400 3.200 3l.8-.9c.2-.2.4-.3.700-.2l1.700.8c.4.2.500.400.4.900-.2 1.100-1.100 1.700-2.100 1.700-2.900-.2-6.700-3.500-7-6.700 0-1.100.600-2 1.500-2.200z';
+const ICONO_LUGAR = 'M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z';
+function accion(texto, href, usoDe, icono, clase = '') {
+  const a = Object.assign(document.createElement('a'), { className: `accion ${clase}`, href });
+  if (!href.startsWith('tel:')) Object.assign(a, { target: '_blank', rel: 'noopener' });
+  if (icono) a.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${icono}"/></svg>`;
+  a.append(texto);
+  a.dataset.uso = usoDe;
+  return a;
+}
+
+// Todo lo que escribió la gente va como texto, nunca como HTML.
+function fichaDeAyuda(p) {
+  const nodo = document.createElement('section');
+  const poner = (etiqueta, texto, clase = '') => { const e = Object.assign(document.createElement(etiqueta), { textContent: texto, className: clase }); nodo.append(e); return e; };
+  nodo.className = 'lugar-ayuda';
+  const que = poner('div', '', 'ques');
+  for (const tipo of PRIMERO.filter(t => p.tipos.includes(t))) {
+    const cual = Object.assign(document.createElement('span'), { className: 'que', innerHTML: dibujo(tipo) });
+    cual.append(TIPOS[tipo].pregunta);
+    cual.style.setProperty('--color', TIPOS[tipo].color);
+    que.append(cual);
+  }
+  poner('strong', p.nombre);
+  if (p.direccion) poner('p', p.direccion);
+  if (p.detalle) poner('p', p.detalle);
+  if (p.familias) poner('p', `${p.familias} ${p.familias === 1 ? 'familia' : 'familias'} el ${diaMes(p.fecha)}.`);
+  if (p.lleno) poner('p', 'Está lleno, según la planilla.', 'lleno');
+  poner('p', p.horario || 'Horario: no lo sabemos. Averiguá antes de ir.');
+  if (p.contactos) {
+    const lista = poner('ul', '', 'contactos');
+    for (const c of p.contactos) {
+      const renglon = document.createElement('li'), whatsapp = numeroDeWhatsapp(c.telefono);
+      if (c.nombre) renglon.append(Object.assign(document.createElement('span'), { textContent: c.nombre }));
+      if (whatsapp) renglon.append(accion('WhatsApp', `https://wa.me/${whatsapp}`, 'ayuda-whatsapp', ICONO_WHATSAPP));
+      renglon.append(accion(`Llamar al ${c.telefono}`, `tel:${c.telefono.replace(/[^\d+]/g, '')}`, 'ayuda-llamar', '', 'clara'));
+      lista.append(renglon);
+    }
+  }
+  if ('lon' in p) {
+    if (mojadoHoy(p)) poner('p', 'Con el río de hoy, el mapa pinta agua en este punto. Puede ser un error del mapa o de la ubicación: averiguá antes de ir.', 'ojo');
+    // Esta dirección abre la app de Google Maps si el teléfono la tiene y, si no, su página. Las que abren solo una app (geo:, maps:)
+    // no andan en la computadora ni adentro de otras apps, como X o Instagram.
+    const ir = accion('Abrir en Google Maps', `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lon}`, 'ayuda-como-llegar', ICONO_LUGAR);
+    ir.classList.add('ir');
+    nodo.append(ir);
+  } else poner('p', 'No sabemos la ubicación exacta: no está en el mapa.');
+  if (!p.gente) {
+    const fuente = poner('p', 'Fuente: ');
+    fuente.append(Object.assign(document.createElement('a'), { textContent: p.fuente, href: p.fuente_url, target: '_blank', rel: 'noopener' }), p.portal ? `, leído ${cuandoFue(leidoDelPortal)}.` : `, ${diaMes(p.fecha)}.`);
+    return nodo;
+  }
+  poner('p', `Lo sumó una persona ${cuandoFue(p.fecha)}${p.visto > p.fecha ? ` y otra dijo ${cuandoFue(p.visto)} que sigue` : ''}. Nadie lo comprobó.`, 'ojo');
+  nodo.append(preguntarSiSigue(p));
+  return nodo;
+}
+
+// "¿Sigue ahí?" es lo que mantiene al día lo que suma la gente. Cada navegador contesta una vez por lugar.
+function preguntarSiSigue(p) {
+  const caja = Object.assign(document.createElement('div'), { className: 'sigue' }), clave = 'ayuda-contestados';
+  const contestados = JSON.parse(localStorage.getItem(clave) || '[]');
+  if (contestados.includes(p.id)) return caja;
+  caja.append('¿Sigue ahí?');
+  for (const [texto, sigue] of [['Sí, sigue', true], ['Ya no está', false]]) {
+    const boton = Object.assign(document.createElement('button'), { type: 'button', textContent: texto });
+    boton.addEventListener('click', async () => {
+      anotarUso(sigue ? 'ayuda-sigue' : 'ayuda-no-esta');
+      for (const b of caja.querySelectorAll('button')) b.disabled = true;
+      const { estado } = await mandarAyuda('/aviso', { id: p.id, sigue });
+      if (estado === 204 || estado === 404) localStorage.setItem(clave, JSON.stringify([...contestados, p.id]));
+      caja.replaceChildren(estado === 204 ? (sigue ? '¡Gracias!' : 'Gracias. Si más gente dice lo mismo, sale del mapa.') : estado === 404 ? 'Ya lo habían sacado del mapa.' : 'No se pudo mandar. Probá de nuevo en un rato.');
+    });
+    caja.append(boton);
+  }
+  return caja;
+}
+
+// Le manda algo al Worker. Devuelve el estado y lo que contestó; estado 0 si no hubo conexión.
+async function mandarAyuda(parte, datos) {
+  try {
+    const respuesta = await fetch(`${SITIO}api/ayuda${parte}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+    return { estado: respuesta.status, ...(respuesta.status === 204 ? {} : await respuesta.json().catch(() => ({}))) };
+  } catch {
+    return { estado: 0 };
+  }
+}
+
+function abrirLista() {
+  const todos = vigentes().filter(p => !filtro || p.tipos.includes(filtro)), cuerpo = $('lista-cuerpo');
+  cuerpo.replaceChildren();
+  for (const tipo in TIPOS) {   // el que es varias cosas va en el grupo de cada una
+    if (filtro && tipo !== filtro) continue;
+    const suyos = todos.filter(p => p.tipos.includes(tipo)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true }));
+    if (!suyos.length) continue;
+    const lista = Object.assign(document.createElement('ul'), { className: 'lista-ayuda' });
+    for (const p of suyos) {
+      const boton = Object.assign(document.createElement('button'), { type: 'button', textContent: p.nombre });
+      const abajo = [p.direccion || (p.zona && `Zona ${p.zona}`), p.lleno && 'lleno', p.gente && 'lo sumó una persona', !('lon' in p) && 'sin ubicación en el mapa'].filter(Boolean).join(' · ');
+      if (abajo) boton.append(Object.assign(document.createElement('small'), { textContent: abajo }));
+      boton.addEventListener('click', () => irAlLugarDeAyuda(p));
+      lista.append(document.createElement('li'));
+      lista.lastChild.append(boton);
+    }
+    cuerpo.append(Object.assign(document.createElement('h3'), { textContent: `${TIPOS[tipo].nombre} (${suyos.length})` }), lista);
+  }
+  if (!todos.length) cuerpo.textContent = 'Todavía no hay lugares cargados acá.';
+  $('lista').showModal();
+  $('lista').scrollTop = 0;
+}
+
+function irAlLugarDeAyuda(p) {
+  $('lista').close();
+  anotarUso('ayuda-lugar');
+  const donde = 'lon' in p && mapaListo ? [p.lon, p.lat] : null;
+  if (donde) mapa.jumpTo({ center: donde, zoom: Math.max(mapa.getZoom(), 15) });
+  mostrarFicha(globo([fichaDeAyuda(p)]), donde);
+}
+
+// Sumar un lugar: primero se marca en el mapa, visto desde arriba, y después se completa el formulario.
+function empezarAPoner() {
+  if (!mapaListo) return;
+  poniendo = true;
+  $('tablero').classList.add('con-poner');
+  $('poner').hidden = $('pin-fijo').hidden = false;
+  $('poner-texto').textContent = 'Mové el mapa hasta que la punta del pin quede en el lugar.';
+  reflejarPines();
+  acomodarMapa();   // ya, con el tablero más chico: si no, corta el acercamiento que sigue
+  volverA3d = $('ver-3d').checked;
+  if (volverA3d) { $('ver-3d').checked = false; reflejarVista(true); }
+  if (mapa.getZoom() < ZOOM_PARA_MARCAR) mapa.easeTo({ zoom: ZOOM_PARA_MARCAR, duration: quieto ? 0 : 700 });
+  acomodarPin();
+}
+
+function terminarDePoner() {
+  poniendo = false;
+  $('tablero').classList.remove('con-poner');
+  $('poner').hidden = $('pin-fijo').hidden = true;
+  acomodarMapa();
+  if (volverA3d) { $('ver-3d').checked = true; reflejarVista(true); }
+  volverA3d = false;
+  reflejarPines();
+}
+
+// El centro del mapa no es el de la pantalla: el tablero tapa una parte.
+function acomodarPin() {
+  if (!poniendo) return;
+  const { x, y } = mapa.project(mapa.getCenter());
+  Object.assign($('pin-fijo').style, { left: `${x}px`, top: `${y}px` });
+}
+
+function marcarElLugar() {
+  if (mapa.getZoom() < ZOOM_PARA_MARCAR - 0.5) {
+    $('poner-texto').textContent = 'Acercamos el mapa para que el pin quede justo. Acomodalo y tocá de nuevo "Es acá".';
+    mapa.easeTo({ zoom: ZOOM_PARA_MARCAR + 0.5, duration: quieto ? 0 : 700 });
+    return;
+  }
+  anotarUso('ayuda-formulario');
+  $('error-sumar').hidden = true;
+  $('sumar').showModal();
+  $('sumar').scrollTop = 0;
+}
+
+const FALLAS_AL_SUMAR = {
+  plata: 'No se pueden poner enlaces, cuentas ni pedidos de plata. Sacalo y mandalo de nuevo.',
+  telefono: 'Revisá el teléfono: van solo números.',
+  seguido: 'Mandaste varios seguidos. Esperá un minuto y probá de nuevo.',
+  muchos: 'Se sumaron muchos lugares en poco tiempo. Probá de nuevo en un rato.',
+};
+
+async function mandarLugar(e) {
+  e.preventDefault();
+  const formulario = $('form-sumar'), boton = $('mandar-lugar'), { lng, lat } = mapa.getCenter();
+  const datos = new FormData(formulario), tipos = datos.getAll('tipos');
+  if (!tipos.length) {   // el navegador no sabe pedir "al menos una"
+    $('error-sumar').textContent = 'Elegí al menos una opción de arriba: qué hay en ese lugar.';
+    $('error-sumar').hidden = false;
+    $('elegir-tipo').scrollIntoView({ block: 'center', behavior: quieto ? 'auto' : 'smooth' });
+    return;
+  }
+  boton.disabled = true;
+  boton.textContent = 'Mandando…';
+  const { estado, error, lugar: nuevo } = await mandarAyuda('', { ...Object.fromEntries(datos), tipos, lon: lng, lat });
+  boton.disabled = false;
+  boton.textContent = 'Sumarlo al mapa';
+  $('error-sumar').hidden = estado === 201;
+  if (estado !== 201) {
+    $('error-sumar').textContent = FALLAS_AL_SUMAR[error] || 'No se pudo mandar. Fijate en tu conexión y probá de nuevo.';
+    return;
+  }
+  anotarUso('ayuda-sumado');
+  formulario.reset();
+  $('sumar').close();
+  terminarDePoner();
+  const p = deLaGente(nuevo);
+  ayudas = [p, ...ayudas];
+  if (!p.tipos.includes(filtro)) filtro = '';
+  reflejarAyuda();
+  const nodo = fichaDeAyuda(p);
+  nodo.querySelector('.sigue').replaceChildren('Listo, ya está en el mapa. ¡Gracias!');
+  mostrarFicha(globo([nodo]), [p.lon, p.lat]);
 }
 
 /* ---------- el mapa ---------- */
@@ -1585,10 +2141,10 @@ function ficha(q) {
   return nodo;
 }
 
-function globo(lista) {
+function globo(fichas) {
   const nodo = document.createElement('div');
   nodo.className = 'globo';
-  nodo.append(...lista.map(ficha));
+  nodo.append(...fichas);
   return nodo;
 }
 
@@ -1598,14 +2154,19 @@ function abrirLugar(e) {
   const vistos = new Map();
   for (const f of e.features) vistos.set(JSON.stringify(f.properties), f.properties);
   const lista = [...vistos.values()].sort((a, b) => Boolean(b.imagen) - Boolean(a.imagen));
-  if (disposicion() !== 'tarjeta') {
-    $('ficha-cuerpo').replaceChildren(globo(lista));
-    $('ficha').showModal();
+  mostrarFicha(globo(lista.map(ficha)), e.features[0].geometry.coordinates);
+}
+
+// En un globo sobre el punto o, donde el mapa tiene poco lugar o no hay punto, en una hoja.
+function mostrarFicha(nodo, donde) {
+  if (globoAbierto) globoAbierto.remove();
+  if (disposicion() !== 'tarjeta' || !donde) {
+    $('ficha-cuerpo').replaceChildren(nodo);
+    if (!$('ficha').open) $('ficha').showModal();
     $('ficha').scrollTop = 0;
     return;
   }
-  const donde = e.features[0].geometry.coordinates;
-  const abierto = new maplibregl.Popup({ maxWidth: '320px' }).setLngLat(donde).setDOMContent(globo(lista)).addTo(mapa);
+  const abierto = globoAbierto = new maplibregl.Popup({ maxWidth: '320px', offset: enAyuda ? ALTO_DEL_PIN : 0 }).setLngLat(donde).setDOMContent(nodo).addTo(mapa);
   // El globo se abre hacia arriba: el punto baja lo justo para que entre entero en lo que queda a la vista.
   const alto = abierto.getElement().offsetHeight;
   mapa.easeTo({ center: donde, offset: [0, Math.min(alto / 2, innerHeight / 2 - 24)], duration: quieto ? 0 : 500 });
@@ -1754,6 +2315,7 @@ function prepararMapa() {
     mapa.on('click', 'lugares', abrirLugar);
     mapa.on('mouseenter', 'lugares', () => { mapa.getCanvas().style.cursor = 'pointer'; });
     mapa.on('mouseleave', 'lugares', () => { mapa.getCanvas().style.cursor = ''; });
+    ponerAyuda();
     // Donde el mapa tiene poco lugar, los créditos arrancan plegados detrás de su botón.
     if (disposicion() !== 'tarjeta') {
       const creditos = document.querySelector('.maplibregl-ctrl-attrib');
@@ -1762,6 +2324,8 @@ function prepararMapa() {
     }
     mapaListo = true;
     elegir(nivel);
+    reflejarPines();
+    if (enAyuda) reflejarAyuda();   // entraron por /ayuda y los lugares llegaron antes que el mapa
     uso.agua ||= segundosDesdeQueAbrio();   // desde acá el agua está en el mapa
     reflejarFoto();   // por si movieron el control de la foto antes de que el mapa estuviera listo
     // El relieve se pide recién acá, y solo en 3D: en 2D no se baja. Si movieron el interruptor mientras el mapa cargaba, se acomoda todo.
@@ -1800,7 +2364,7 @@ function prepararHoja() {
     $('sur-fotos').textContent = `Contra ${n.crecidas} fotos de satélite con el río entre ${metros(n.crecidas_desde)} y ${metros(n.fotos_max)} m: en Villeta marca ${n.villeta_agua} % del agua que se ve y deja seco ${n.villeta_seco} % del suelo abierto que se ve seco. En San Antonio marca ${n.san_antonio_agua} % del agua, pero hay muy poco suelo bajo y seco a la vista para saber si marca de más.`;
     $('sur-prensa').textContent = `Hay solo ${n.informes} informes de prensa que dicen el lugar: el Paseo Costero de San Antonio y cinco puntos de la costa de Villeta. Acertó a una cuadra en ${n.a_una_cuadra} y en el punto exacto en ${n.en_el_punto}, pero son muy pocos para medir cuánto se equivoca.`;
     $('sur-costanera').textContent = `En la Costanera de Villeta se queda corta: el 2 de diciembre ya tenía agua con ${metros(costanera.informado)} m en Asunción, y la simulación la moja recién con ${metros(costanera.simulado)} m.`;
-    $('sur-argentina').textContent = `En la orilla argentina marca agua de más: deja seco solo ${n.argentina_seco} % del suelo abierto que el satélite vio seco.`;
+    $('sur-argentina').textContent = `En la orilla argentina marca ${n.argentina_agua} % del agua que se ve y deja seco ${n.argentina_seco} % del suelo abierto que se ve seco. En buena parte de esa orilla el satélite no deja saber si el suelo está seco o tiene agua debajo del pasto.`;
   }
   const enlace = (texto, href) => Object.assign(document.createElement('a'), { textContent: texto, href, rel: 'noopener' });
   const fuente = (...partes) => { const li = document.createElement('li'); li.append(...partes); $('fuentes').append(li); };
@@ -1828,6 +2392,7 @@ function prepararHoja() {
   if (capas.villeta) fuente('Nivel del río en Villeta: ', enlace('Dirección de Meteorología e Hidrología (DMH)', 'https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086211'), ', regla del puerto de Villeta. Su altura sobre el nivel del mar sale de un ', enlace('informe de la Universidad Católica', 'https://rioparaguay.uc.edu.py/wp-content/uploads/2019/03/Informe-de-Avance-14-IINV-280-30MARZO17.pdf'), ' de 2017.');
   fuente('Costanera y límite de Asunción: Municipalidad de Asunción, "Mapa en capas".');
   fuente(`Informes y fotos de prensa: ${lista(capas.medios)}. Cada punto del mapa enlaza a su nota. Las fotos son de cada medio y se muestran desde su sitio.`);
+  fuente('Lugares de ayuda: cada uno dice de dónde sale y de qué día es. Los albergues, los dispensarios y varios puntos de donación son del ', enlace('portal de emergencia de Asunción', 'https://emergencia.asuncion.gov.py/'), '. Los de pin blanco los sumó la gente y nadie los comprobó.');
   fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
     '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
 
@@ -1848,7 +2413,7 @@ function prepararHoja() {
   }
   $('ver-lugares').addEventListener('change', e => {
     anotarUso(e.target.checked ? 'mostrar-lugares' : 'ocultar-lugares');
-    mapa.setLayoutProperty('lugares', 'visibility', e.target.checked ? 'visible' : 'none');
+    reflejarPines();
   });
   // El aviso inicial se muestra una vez por navegador: también dice cuántos entran por primera vez.
   if (!localStorage.getItem('aviso-leido')) {
@@ -1939,6 +2504,7 @@ let capasComoLlegaron = '', ultimaPregunta = Date.now();
 const diaDeLaCarga = hoyEnParaguay();
 
 async function ponerAlDia() {
+  if (poniendo) return;   // están sumando un lugar: la página no se carga de nuevo
   if (document.visibilityState !== 'visible' || !capasComoLlegaron || Date.now() - ultimaPregunta < CADA_CUANTO_PREGUNTAR) return;
   ultimaPregunta = Date.now();
   try {
@@ -1964,12 +2530,14 @@ async function iniciar() {
   prepararPedazos();
   prepararRegla();
   prepararSubida();
+  prepararAyuda();
   prepararHoja();
   prepararAsa();
   prepararLugares();
   // El tablero ya puede decir el nivel y dejar mover la regla: la simulación, que es lo que más pesa, llega después.
   elegir(nivel);
   dibujarEscala();
+  if (pedido === 'ayuda') { anotarUso('enlace-ayuda-directo'); abrirAyuda(); }   // crecidasparaguay.app/ayuda
   document.fonts.ready.then(dibujarEscala);   // el rótulo de la escala se mide con la letra ya cargada
   // Se espera solo lo de la ciudad por la que se entró.
   const tramo = HASTA_LA_SIMULACION - HASTA_EL_SCRIPT;

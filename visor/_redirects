@@ -8,6 +8,13 @@
 /concepci%C3%B3n/ /concepcion/ 302
 /vallem%C3%AD /vallemi/ 302
 /vallem%C3%AD/ /vallemi/ 302
+# Ayuda (pedido 47): la misma página, que mira la dirección y abre ese modo. Cada ciudad tiene la suya
+/ayuda / 200
+/ayuda/ /ayuda 302
+/concepcion/ayuda /concepcion/ 200
+/vallemi/ayuda /vallemi/ 200
+/concepcion/ayuda/ /concepcion/ayuda 302
+/vallemi/ayuda/ /vallemi/ayuda 302
 # Puerto Casado está en el mapa de Vallemí, como las vecinas en el de Asunción
 /vallemi/puerto-casado /vallemi/ 200
 /vallemi/puerto-casado/ /vallemi/puerto-casado 302

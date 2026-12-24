@@ -23,10 +23,10 @@ Después entrar a <http://127.0.0.1:8765>.
 
 - **El visor es un simulador:** se elige un nivel del río entre 1,50 y 12 m y pinta hasta dónde llegaría el agua. Va desde un río bajo, sin inundación, hasta 3 m más que el récord. Funciona en teléfono.
 - **Con 5,50 m ya hay inundación.** Es la alerta roja de la Municipalidad; la amarilla es 4,50 m ([Portal Municipal de Emergencia](https://emergencia.asuncion.gov.py/)). La prensa informó agua del río en la Chacarita con 4,53 a 4,75 m ([más abajo](#con-qué-nivel-empieza-la-inundación)).
-- **Sin corregir, el modelo de 30 m acertó a una cuadra en 40 de 44 lugares conocidos (90,9 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
-- **Corregido con lo observado, acertó en 43 de 44 (97,7 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 30 de 44.
-- **Se corrigió con 39 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 56 % de lo que las fotos muestran seco; corregido, 98 %.
-- **Hay 41 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 38 a una cuadra o menos.
+- **Sin corregir, el modelo de 30 m acertó a una cuadra en 42 de 46 lugares conocidos (91,3 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
+- **Corregido con lo observado, acertó en 45 de 46 (97,8 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 32 de 46.
+- **Se corrigió con 40 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 54 % de lo que las fotos muestran seco; corregido, 98 %.
+- **Hay 43 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 40 a una cuadra o menos.
 - **Mariano Roque Alonso, Limpio, San Antonio y Villeta están en el mismo mapa, con otro modelo y muchos menos datos:** cómo se hizo y qué acierta, [al norte](#mariano-roque-alonso-y-limpio) y [al sur](#san-antonio-y-villeta). Las cifras de arriba son solo de Asunción.
 - **Entre casas y bajo árboles el satélite no ve el suelo.** Ahí solo corrigen los informes de prensa, y lejos de ellos puede marcar agua de más.
 - **Sirve para orientar por zonas.** No sirve para decir "esta casa se inunda". El visor lo avisa en tres lugares.
@@ -53,7 +53,7 @@ El cero de la regla del Puerto de Asunción está en 54,04 msnm; una medición d
 
 **El tablero se acomoda a la pantalla:**
 
-- **Teléfono y tableta en vertical:** abajo, a todo el ancho. Se achica con el asa de arriba, con un toque o arrastrándola, para ver más mapa: quedan el nivel, la regla y el aviso. En el iPhone el mapa llega hasta el borde de arriba, detrás de la hora.
+- **Teléfono y tableta en vertical:** abajo, a todo el ancho. Se achica con el asa de arriba, con un toque o arrastrándola, para ver más mapa: quedan el nivel, la regla y el aviso. En el iPhone el mapa llega hasta el borde de arriba, detrás de la hora; adentro de otra app, como X, empieza debajo.
 - **Teléfono acostado, tableta chica acostada y ventanas bajas:** a la izquierda, de arriba abajo.
 - **Computadora y tableta grande:** una tarjeta que flota abajo a la izquierda.
 
@@ -168,7 +168,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **En este mismo mapa: Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta.** Todo va con la regla de Asunción; en Villeta, que tiene la suya, el tablero dice además cuánto marcó ese día o cuánto marcaría. Elegir una mueve el mapa y cambia la dirección: `/`, `/mariano-roque-alonso`, `/limpio`, `/san-antonio` y `/villeta`. La simulación y las fotos de cada zona se bajan cuando el mapa se acerca a ella. Quien entra por uno de esos enlaces ve el mapa ya ubicado ahí. `/asuncion`, `/mra`, `/mariano` y `/roque-alonso` llevan a la que corresponde (`visor/_redirects`).
 - **Con su propia página, porque está lejos y tiene su propia regla** (`/concepcion/` y `/vallemi/`). Usan esta misma página, con sus datos: la lista y cómo se arma cada una están en `seguimiento/ciudades.py`. La de Vallemí incluye San Lázaro, Tres Cerros y Puerto Casado (`/vallemi/puerto-casado`), que comparten la regla.
 
-**"Acerca de",** el otro enlace de esa línea, abre su propia hoja: dice quién es el autor, con enlace a su perfil de X, y enlaza a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (son de Google y no piden cuenta) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies ni nada que identifique a quien entra.
+**"Acerca de",** el otro enlace de esa línea, abre su propia hoja: dice quién es el autor, con enlace a su perfil de X, y enlaza a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (son de Google y no piden cuenta) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies, y que Cloudflare conserva unos días registros técnicos de una parte de los pedidos, que pueden incluir la dirección IP ([según su documentación](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), hasta 7 días).
 
 **Lo que hay que saber al usarlo:**
 
@@ -320,6 +320,23 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **También pasaron** las demás pasadas de Chromium y la página de Concepción. `subida.py` sigue marcando la falla de 360 × 560 que ya estaba.
 - **No se probó** en un teléfono real.
 
+**Después de arreglar la página adentro de otras apps del iPhone** (22-12-2026), sobre la página final. En el navegador de X, los toques caían más arriba de donde se tocaba y "Entendido" y "Cerrar" no respondían:
+
+- **La causa:** en el iPhone el documento arranca corrido 140 px, para que el mapa llegue detrás de la hora en Safari. Si una app tapa parte de la página con `obscuredContentInsets`, iOS no se entera de ese corrimiento. Ahora se corre solo en Safari y en la página agregada a la pantalla de inicio.
+- **Una app de prueba que imita a X** (`embebido.py`, iPhone 16 con iOS 27.0 en el simulador), de cinco maneras: los botones en su lugar, "Entendido" y "Cerrar" cierran, y cada toque cae donde se apoya el dedo. Con la página anterior fallaban cuatro de las cinco.
+- **La lista de ciudades** podía quedar más alta que lo visible, con "Cerrar" afuera. Ahora ninguna ventana pasa de lo que se ve.
+- **Safari de iOS y la página agregada a la pantalla de inicio:** igual que antes, con el mapa detrás de la hora.
+- **Chrome de Android, en el emulador:** el recorrido entero con toques. **Chromium:** el tablero, los botones y las ventanas miden lo mismo que antes en los 20 tamaños.
+- **No se probó** en la app de X de verdad.
+
+**Después de sumar "Ayuda"** (24-12-2026), sobre la página final:
+
+- **El guion nuevo `ayuda.py`,** contra `wrangler dev` y una base de prueba: entrar por el botón y por `/ayuda`, los filtros, la lista, los botones, sumar un lugar, y qué acepta y qué rechaza el Worker. En los 20 tamaños el tablero entra y deja 200 px o más de mapa.
+- **Safari de iOS 27 en el simulador** (iPhone 13 mini, `ios_ayuda.py`): lo mismo. Ahí apareció una falla, ya arreglada: al sumar un lugar el mapa no terminaba de acercarse.
+- **También pasaron** las demás pasadas de Chromium y las páginas de Concepción y Vallemí. `subida.py` sigue marcando la falla de 360 × 560 que ya estaba.
+- **El tablero mide 6 px más** en teléfono (388 en 390 × 664), por el botón nuevo.
+- **No se probó** en un teléfono de verdad: ahí falta ver que WhatsApp y Google Maps abran sus apps. Tampoco con la base publicada, que todavía no existe.
+
 **No se probó:** un teléfono ni una tableta de verdad, Firefox, las pantallas acostadas fuera de Chromium y el mapa en Android. El costo del 3D se midió en Chromium de computadora, no en un teléfono. El gesto de dos dedos se probó solo en Chromium: el simulador de iOS apoya un dedo a la vez. En ese simulador tampoco se pudo deslizar la fila de marcas con el dedo automático; sí en Android.
 
 **Cuánto se usa** (pedido 26). Con dos herramientas de Cloudflare, gratis y sin cookies:
@@ -327,9 +344,18 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **Cloudflare Web Analytics:** visitas, de dónde llegan, país, aparato, navegador y cuánto tarda en cargar la página (las "Core Web Vitals"). No necesita código: Cloudflare agrega su script a la página publicada cuando se activa en el panel. Comprobado en el sitio publicado: lo agrega cuando la página se pide como la pide un navegador (`Accept: text/html`), solo en <https://crecidasparaguay.app>; en la dirección de `workers.dev`, no. Se mira en el panel de Cloudflare, en Web Analytics. Según Cloudflare, ["no recolecta ni usa datos personales"](https://developers.cloudflare.com/web-analytics/about/) y no tiene eventos propios: [no cuenta toques](https://developers.cloudflare.com/web-analytics/faq/).
 - **El contador de uso**, para lo que Web Analytics no cuenta: qué partes del visor se usan (la regla, las marcas, la foto satelital, los puntos de prensa, el 2D/3D, los botones del mapa, la hoja), qué marcas se tocan y cuánto tardó en verse el agua. Cuando la pestaña queda atrás o se cierra, la página manda todo en un solo pedido a `/uso`. Lo recibe un Worker de unas 80 líneas (`servidor/uso.js`), que lo comprueba y lo guarda en [Workers Analytics Engine](https://developers.cloudflare.com/analytics/analytics-engine/), donde queda tres meses. No guarda la dirección IP ni el navegador.
 - **Se cuenta una de cada dos visitas,** y solo en el sitio publicado (en la computadora no manda nada). Cada envío es un pedido al Worker, y el plan gratis de Cloudflare da [100.000 por día para toda la cuenta](https://developers.cloudflare.com/workers/platform/limits/#daily-requests). Los archivos del sitio no pasan por el Worker: según Cloudflare, se sirven [gratis y sin límite](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations/). [INFERENCIA] Si un día se pasa el límite, deja de andar solo el contador, hasta las 21:00 de Paraguay, cuando el límite vuelve a cero. La cifra está en `CADA_CUANTAS_VISITAS`, en `visor/index.html`.
-- **El informe:** `uv run seguimiento/uso.py` (los últimos 7 días; `--dias 30` para más). Dice visitas por día, cuántas se fueron antes de ver el agua, qué hizo la gente de cada 100 visitas y cuánto tardó en verse el agua según el aparato. Necesita el número de cuenta y un token de solo lectura: cómo conseguirlos está al principio del script.
+- **El informe:** `uv run seguimiento/uso.py` (los últimos 7 días; `--dias 30` para más). Dice visitas por día, cuántas se fueron antes de ver el agua, qué hizo la gente de cada 100 visitas y cuánto tardó en verse el agua según el aparato. Necesita un token de solo lectura: cómo crearlo está al principio del script.
 
-**Para publicarlo** se usa Cloudflare Workers: los archivos de `visor/` y el contador de uso. Desde la carpeta del repositorio: `npx wrangler deploy` (la primera vez, antes, `npx wrangler login`). Antes de subir arma de nuevo todas las ciudades (`seguimiento/ciudades.py --sin-red`, con `uv`), y si una falla no publica nada. Queda en <https://crecidasparaguay.app>, el dominio propio, y también en la dirección de `workers.dev` de la cuenta. `wrangler.jsonc` publica `visor/` menos los scripts y las capturas, que lista `visor/.assetsignore`. Una sola vez, en el panel de Cloudflare: Web Analytics, "Add a site", elegir `crecidasparaguay.app` y "Done". Sirve también cualquier otro alojamiento de archivos estáticos: alcanza con subir `visor/index.html` y `visor/datos/`, reemplazando la carpeta `datos/` anterior. Ahí no hay contador de uso: la página manda sus envíos a `/uso` y el alojamiento contesta que no existe, sin que se note. Qué cambia según el alojamiento y qué mirar después de publicar: [anexos/carga.md](anexos/carga.md), secciones "El alojamiento" y "Al publicar".
+**Ayuda** (pedido 47), en <https://crecidasparaguay.app/ayuda> o con el botón verde: dónde donar, dónde retirar comida, albergues y salud. Sus pines y los de prensa no se ven nunca juntos. Cada ficha tiene un botón a WhatsApp, otro para llamar y otro que abre el lugar en Google Maps.
+
+- **De dónde salen:** los albergues, los dispensarios y seis puntos de donación, del [Portal Municipal de Emergencia](https://emergencia.asuncion.gov.py/), que se lee una vez por día (`seguimiento/ayuda.py`). Otros, de la prensa, con su nota (`datos/ayuda/lugares.csv`). El resto lo suma la gente desde la página.
+- **Lo que suma la gente aparece al instante y nadie lo comprueba.** Va con el pin blanco y su ficha lo dice. Lo recibe el Worker (`servidor/ayuda.js`) y queda en una base [D1](https://developers.cloudflare.com/d1/), sin nada de quien lo mandó. Rechaza enlaces, cuentas y pedidos de plata. Un lugar no vence: queda hasta que tres personas seguidas dicen que ya no está, o hasta que se saca a mano (`uv run seguimiento/ayuda.py --sacar <número>`).
+- **Cuánto se usa:** el Worker guarda qué se hace en Ayuda y cada lugar nuevo (`servidor/panel.js`), sin nada de quien lo hizo, para verlo con gráficos en el panel de Cloudflare. Las consultas están en [seguimiento/panel.md](seguimiento/panel.md). Cuántos lugares sumó la gente, también con `uv run seguimiento/ayuda.py --numeros`.
+- **No verificado:** no se llamó a ningún lugar. De los 164 albergues de la planilla (24-12-2026), 50 no tienen una ubicación que se pueda leer: están en la lista, no en el mapa. Las familias son las del último día cargado, que no es de hoy. En 22 de los 116 que se pudieron ubicar esa mañana, el mapa pinta agua con el nivel de hoy, 8,94 m: puede estar mal el mapa o la ubicación, y la ficha lo dice.
+- **Los teléfonos** son los que muestra el portal. No están en este repositorio: `datos/ayuda/portal.json` y `visor/datos/ayuda.json` se generan y no se suben.
+- **La base se crea una sola vez,** antes de publicar: `npx wrangler d1 create crecidas-ayuda` y `npx wrangler d1 migrations apply crecidas-ayuda --remote`. En otro alojamiento no hay base: la página muestra igual los lugares de los organismos y de la prensa.
+
+**Para publicarlo** se usa Cloudflare Workers: los archivos de `visor/`, el contador de uso y los lugares que suma la gente. Desde la carpeta del repositorio: `npx wrangler deploy` (la primera vez, antes, `npx wrangler login`). Antes de subir arma de nuevo todas las ciudades (`seguimiento/ciudades.py --sin-red`, con `uv`), y si una falla no publica nada. Queda en <https://crecidasparaguay.app>, el dominio propio, y también en la dirección de `workers.dev` de la cuenta. `wrangler.jsonc` publica `visor/` menos los scripts y las capturas, que lista `visor/.assetsignore`. Una sola vez, en el panel de Cloudflare: Web Analytics, "Add a site", elegir `crecidasparaguay.app` y "Done". Sirve también cualquier otro alojamiento de archivos estáticos: alcanza con subir `visor/index.html` y `visor/datos/`, reemplazando la carpeta `datos/` anterior. Ahí no hay contador de uso: la página manda sus envíos a `/uso` y el alojamiento contesta que no existe, sin que se note. Qué cambia según el alojamiento y qué mirar después de publicar: [anexos/carga.md](anexos/carga.md), secciones "El alojamiento" y "Al publicar".
 
 **Cuánto tarda en cargar.** En un teléfono de mentira con 4G lento, la primera visita tarda 10,4 s y baja 1,34 MB; quien vuelve al día siguiente tarda 1,9 s y baja 35 kB. Con la simulación en PNG eran 11,7 s y 1,57 MB. Hay dos opciones más, medidas y sin hacer, para cuando haya tráfico: [anexos/carga.md](anexos/carga.md).
 
@@ -347,9 +373,11 @@ Están en el mismo mapa desde el 22-12-2026. No tienen regla propia: usan la del
 
 | Dónde | Agua vista que moja | Suelo abierto seco que deja seco |
 |---|---|---|
-| Mariano Roque Alonso y Limpio | 99 % | 92 % |
-| De esa costa, el valle del Salado | 100 % | 92 % |
-| Villa Hayes y el Chaco | 99 % | 94 % |
+| Mariano Roque Alonso y Limpio | 99 % | 99 % |
+| De esa costa, el valle del Salado | 100 % | 99 % |
+| Villa Hayes y el Chaco | 99 % | 99 % |
+
+"Suelo seco" se mide como en Asunción desde el 23-12-2026: suelo abierto que la foto muestra claramente seco. Lo permiten 12 de las 14 fotos; las de 1983 no. Antes se contaba todo el suelo abierto donde no se veía agua, y daba 92, 92 y 94 %. [INFERENCIA] Parte de ese suelo tenía agua debajo del pasto. El modelo no cambió.
 
 **Contra la prensa hay solo cuatro informes, en dos lugares:** las pescaderías de Remanso y el puerto de Piquete Cué. Acierta los cuatro a una cuadra y tres en el punto. Son muy pocos para dar una cifra de error, y la página lo dice.
 
@@ -373,9 +401,16 @@ Están en el mismo mapa desde el 22-12-2026, al sur del recuadro de Asunción.
 
 | Dónde | Agua vista que moja | Suelo abierto seco que deja seco |
 |---|---|---|
-| Villeta, suelo bajo | 95 % | 89 % |
-| San Antonio, suelo bajo | 99 % | 39 %, pero son solo 12 hectáreas: no alcanza para medirlo |
-| Orilla argentina | 100 % | 47 %: marca agua de más |
+| Villeta, suelo bajo | 95 % | 97 % |
+| San Antonio, suelo bajo | 99 % | 71 %, pero son solo 6 hectáreas por foto: no alcanza para medirlo |
+| Orilla argentina | 100 % | 93 % |
+
+"Suelo seco" se mide como en Asunción desde el 23-12-2026: suelo abierto que la foto muestra claramente seco. El modelo no cambió.
+
+- **Lo permiten 9 de las 12 fotos,** hasta 8,01 m; las de 1983 no. En la de 8,01 m (1992), la orilla argentina da 74 %: con el río más alto puede marcar agua de más ahí.
+- **Antes daba 89, 39 y 47 %,** y la página decía que en la orilla argentina marcaba agua de más. Se contaba como seco todo el suelo abierto donde no se veía agua. [INFERENCIA] Parte de ese suelo tenía agua debajo del pasto.
+- **En la orilla argentina, el suelo claramente seco es solo 18 % de ese suelo abierto sin agua a la vista** (56 % en Villeta). Del resto no se puede saber si está seco, y ahí el modelo marca agua en 63 %. La página lo dice.
+- **La corrección de +0,79 m hace falta en la orilla argentina:** sin ella deja seco 56 % en vez de 93 %.
 
 **Contra la prensa hay siete informes en seis lugares,** todos mojados: el Paseo Costero de San Antonio y cinco puntos de la costa de Villeta. Acierta los siete a una cuadra y cinco en el punto. En la Costanera de Villeta se queda corta: tenía agua con 4,25 m y la simulación la moja recién con 5,96 m. La página dice las dos cosas.
 
@@ -387,17 +422,17 @@ Todo lo de esta sección es de Asunción.
 
 **El criterio, fijado antes de medir.** Pasa si acierta a una cuadra o menos (100 m) en 9 de cada 10 puntos de control.
 
-### Prueba 1: 44 lugares con nombre
+### Prueba 1: 46 lugares con nombre
 
-Son lugares que la prensa dio por mojados (31) o secos (13) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
+Son lugares que la prensa dio por mojados (33) o secos (13) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
 
 | Variante del modelo, sin ajustar | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 40 de 44 (90,9 %) | 27 de 44 (61,4 %) |
-| FABDEM + Costanera agregada a mano | 40 de 44 (90,9 %) | 27 de 44 (61,4 %) |
-| FABDEM sin tocar | 38 de 44 (86,4 %) | 26 de 44 (59,1 %) |
-| FABDEM con el desfase de altura de +0,79 m | 35 de 44 (79,5 %) | 21 de 44 (47,7 %) |
-| Copernicus GLO-30 sin tocar | 35 de 44 (79,5 %) | 18 de 44 (40,9 %) |
+| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 42 de 46 (91,3 %) | 29 de 46 (63,0 %) |
+| FABDEM + Costanera agregada a mano | 42 de 46 (91,3 %) | 29 de 46 (63,0 %) |
+| FABDEM sin tocar | 40 de 46 (87,0 %) | 28 de 46 (60,9 %) |
+| FABDEM con el desfase de altura de +0,79 m | 37 de 46 (80,4 %) | 22 de 46 (47,8 %) |
+| Copernicus GLO-30 sin tocar | 37 de 46 (80,4 %) | 18 de 46 (39,1 %) |
 
 Con FABDEM sin tocar, por crecida:
 
@@ -407,13 +442,13 @@ Con FABDEM sin tocar, por crecida:
 | 2014 (7,20 m) | 2 | 2 | 1 |
 | 2015-16 (6,78 a 7,88 m) | 7 | 6 | 5 |
 | 2019 (6,86 a 7,54 m) | 7 | 6 | 6 |
-| Diciembre 2026 (5,87 a 8,68 m) | 19 | 16 | 12 |
+| Diciembre 2026 (5,87 a 8,82 m) | 21 | 18 | 14 |
 
 Con la base del visor, los 4 lugares donde falla por más de una cuadra son tres puntos de la avenida Stella Maris y la esquina de Presidente Franco y Colón. En los cuatro el modelo se queda corto.
 
 ### Prueba 2: agua vista en fotos de satélite
 
-Hay 43 fotos con el nivel del río de ese día, de 1,69 a 8,96 m: 4 de 1983 y 1992 y 39 desde 2014. La del 04-06-1983 muestra la crecida récord con el río en 8,96 m. La del 29-12-2015 (7,86 m) salió 100 % cubierta de nubes. Las cifras de esta prueba son de las primeras 11 fotos de crecida y del modelo sin el desfase; las de todas las fotos están en la prueba 4.
+Hay 44 fotos con el nivel del río de ese día, de 1,69 a 8,96 m: 4 de 1983 y 1992 y 40 desde 2014. La del 04-06-1983 muestra la crecida récord con el río en 8,96 m. La del 29-12-2015 (7,86 m) salió 100 % cubierta de nubes. Las cifras de esta prueba son de las primeras 11 fotos de crecida y del modelo sin el desfase; las de todas las fotos están en la prueba 4.
 
 ![Crecida de 1983 vista por satélite contra el modelo](validacion/figuras/1983-06-04_mss.png)
 
@@ -444,13 +479,13 @@ Cifras en `datos/validacion_radar.csv`. Más detalle y la comparación con el pr
 El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 1. **Desfase fuera de lo edificado.** Se suma 0,79 m a la lectura que moja cada píxel, salvo entre las casas. Es la diferencia entre las cotas locales y la referencia del modelo, medida en un mojón.
-2. **Escalera de fotos de satélite.** 39 fotos desde 2014, con el río entre 1,69 y 7,88 m. Donde una foto muestra agua unida al río, el modelo no puede pedir más río que ese. Donde muestra suelo abierto y seco, no puede pedir menos. Si dos fotos se contradicen, manda la más nueva.
+2. **Escalera de fotos de satélite.** 40 fotos desde 2014, con el río entre 1,69 y 7,88 m. La última, del 18-12-2026 (7,70 m), entró el 22-12-2026. Donde una foto muestra agua unida al río, el modelo no puede pedir más río que ese. Donde muestra suelo abierto y seco, no puede pedir menos. Si dos fotos se contradicen, manda la más nueva.
 3. **Lugares informados.** En cada lugar la lectura se mueve lo justo para coincidir con el informe. La corrección se reparte a los alrededores y se apaga a 250 m.
 4. **Camino al río.** Después de cada corrección, un lugar se moja recién cuando tiene camino al río por lugares mojados. La Costanera no corta ese camino. Sin este paso, en la foto del 31-12-2015 el agua del arroyo Ferreira, unida al río solo a través de las nubes, quedaba como agua del río: había manchas sueltas en San Vicente, sobre suelo de 95 a 119 m sobre el nivel del mar. Con el río en 7,50 m eran 587 píxeles de 30 m, 0,5 km². Se sacaron el 17-12-2026; las cifras de los lugares con nombre no cambiaron.
 
-**Por qué el desfase va solo fuera de lo edificado.** Las fotos permiten medir el error del modelo en suelo abierto: en 17.889 píxeles vistos secos con un nivel y con agua con otro, el modelo los moja con 1,44 m menos de río que lo visto (mediana; 2,10 m dentro de Asunción). Lo calcula `validacion/sesgo.py`. Entre casas pasa lo contrario: con el desfase, el modelo acierta 18 de 25 informes de agua en vez de 21.
+**Por qué el desfase va solo fuera de lo edificado.** Las fotos permiten medir el error del modelo en suelo abierto: en 19.581 píxeles vistos secos con un nivel y con agua con otro, el modelo los moja con 1,48 m menos de río que lo visto (mediana; 1,91 m dentro de Asunción). Lo calcula `validacion/sesgo.py`. Entre casas pasa lo contrario: con el desfase, el modelo acierta 18 de 25 informes de agua en vez de 21.
 
-**Qué fotos cuentan para el agua.** Solo las 24 tomadas con el río subiendo o cerca del pico. Cuando el río baja queda agua atrapada en los bajos, y la foto muestra más agua que la que hay con ese nivel en una subida. Para el suelo seco cuentan las 39.
+**Qué fotos cuentan para el agua.** Solo las 25 tomadas con el río subiendo o cerca del pico. Cuando el río baja queda agua atrapada en los bajos, y la foto muestra más agua que la que hay con ese nivel en una subida. Para el suelo seco cuentan las 40.
 
 **Cómo se reconoce el suelo seco.** Suelo abierto según WorldCover (pasto, arbustos, cultivo, suelo desnudo), índice de agua menor que -0,10 y reflectancia en el infrarrojo de onda corta de 0,15 o más, a más de un píxel del agua vista. El agua apaga ese infrarrojo aunque tenga pasto encima. Entre casas y bajo árboles no se usa: se ven techos y copas.
 
@@ -458,39 +493,47 @@ El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 | | Agua vista que el modelo moja | Suelo abierto seco que deja seco |
 |---|---|---|
-| Sin las fotos | 94 % | 56 % |
+| Sin las fotos | 96 % | 54 % |
 | Con las demás fotos | 94 % | 98 % |
 
-- **En la foto de esta crecida** (13-12-2026, 6,63 m) moja 99,4 % del agua vista. Del suelo seco deja seco 86 %; sin las fotos dejaba 29 %.
+- **En las fotos de esta crecida,** cada una dejada afuera:
+
+  | Foto | Agua vista que moja | Suelo seco que deja seco | Sin las fotos dejaba seco |
+  |---|---|---|---|
+  | 13-12-2026 (6,63 m) | 99,4 % | 94 % | 29 % |
+  | 16-12-2026 (7,30 m) | 99,5 % | 96 % | 25 % |
+  | 18-12-2026 (7,70 m) | 99,1 % | 53 % | 20 % |
+
+- **La del 18-12 mostró que el modelo marcaba agua de más con 7,70 m:** de 0,83 km² de suelo abierto visto seco, las otras fotos dejaban seco la mitad. Por eso entró a la corrección.
 - **Falla más con el río muy bajo.** Entre 1,7 y 2,3 m moja de 0 a 47 % del agua nueva, que es poca: 0,03 a 0,30 km².
-- **Y en el suelo seco de las fotos más altas.** Con 7,56 a 7,88 m deja seco 40 a 72 %: ninguna otra foto tiene tanto río.
+- **Y en el suelo seco de las fotos más altas.** Con 7,56 a 7,88 m deja seco 50 a 72 %: casi ninguna otra foto tiene tanto río. Por encima de 7,88 m no corrige ninguna foto.
 
 Detalle por foto: `datos/validacion_fotos.csv`.
 
-**Prueba con los informes de prensa.** Las fotos no usan los 44 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 44 informes caen en 30 lugares distintos.
+**Prueba con los informes de prensa.** Las fotos no usan los 46 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 46 informes caen en 32 lugares distintos.
 
 | | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| Base del visor, sin corregir | 40 de 44 | 27 de 44 |
-| Solo con las fotos de satélite | 40 de 44 | 28 de 44 |
-| Más los lugares informados, radio de 150 m | 40 de 44 | 30 de 44 |
-| Radio de 250 m, el que usa el visor | 43 de 44 (97,7 %) | 30 de 44 |
-| Radio de 400 m | 43 de 44 | 32 de 44 |
+| Base del visor, sin corregir | 42 de 46 | 29 de 46 |
+| Solo con las fotos de satélite | 42 de 46 | 30 de 46 |
+| Más los lugares informados, radio de 150 m | 42 de 46 | 32 de 46 |
+| Radio de 250 m, el que usa el visor | 45 de 46 (97,8 %) | 32 de 46 |
+| Radio de 400 m | 45 de 46 | 34 de 46 |
 
 - **Pasa el criterio de 90 %.**
 - **Los tres informes que mejoran** son dos de la avenida Stella Maris y el de Presidente Franco y Colón.
-- **El radio se eligió con esta misma prueba.** Con 150 m no mejora a una cuadra. Entre los que dan 43, se usó el más chico.
+- **El radio se eligió con esta misma prueba.** Con 150 m no mejora a una cuadra. Entre los que dan 45, se usó el más chico.
 - **Los informes están agrupados** en Stella Maris, el centro y la costa. A más de 250 m de un informe solo corrigen las fotos de satélite.
 
-Con todos los lugares adentro da 43 de 44 a una cuadra y 40 de 44 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
+Con todos los lugares adentro da 45 de 46 a una cuadra y 42 de 46 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
 
-### Prueba 5: 41 fotos de prensa ubicadas
+### Prueba 5: 43 fotos de prensa ubicadas
 
-Son fotos de notas periodísticas y de un archivo fotográfico que muestran un lugar concreto con agua (30) o seco (11): 5 de 1983, 5 de 2014, 9 de 2015-16, 6 de 2019 y 16 de esta crecida. Cada una tiene la frase de la nota que dice dónde es, coordenadas y la dirección de la imagen en el sitio del medio: `datos/fotos_prensa.csv`.
+Son fotos de notas periodísticas y de un archivo fotográfico que muestran un lugar concreto con agua (32) o seco (11): 5 de 1983, 5 de 2014, 9 de 2015-16, 6 de 2019 y 18 de esta crecida. Cada una tiene la frase de la nota que dice dónde es, coordenadas y la dirección de la imagen en el sitio del medio: `datos/fotos_prensa.csv`.
 
-- **Se encontraron 46 y quedaron 41.** Se miró cada foto. Cinco salieron porque la foto no muestra lo que dice la fila o el lugar es dudoso; el motivo de cada una está en `validacion/fotos_prensa.py`.
-- **No entran en ninguna corrección.** Sin corregir, el modelo coincide con 35 a una cuadra o menos y con 24 en el punto. Corregido, con 38 y con 31.
-- **Diez están a más de 250 m de todo informe,** donde el ajuste por lugares no llega. Ahí coincide con 7 a una cuadra y con 6 en el punto. Eran once hasta que el 17-12-2026 entró la Comisaría 24 (PC40), al lado de una de ellas.
+- **Se encontraron 48 y quedaron 43.** Se miró cada foto. Cinco salieron porque la foto no muestra lo que dice la fila o el lugar es dudoso; el motivo de cada una está en `validacion/fotos_prensa.py`.
+- **No entran en ninguna corrección.** Sin corregir, el modelo coincide con 37 a una cuadra o menos y con 25 en el punto. Corregido, con 40 y con 33.
+- **Nueve están a más de 250 m de todo informe,** donde el ajuste por lugares no llega. Ahí coincide con 6 a una cuadra y con 5 en el punto. Eran once: el 17-12-2026 entró la Comisaría 24 (PC40), al lado de una de ellas, y el 24-12-2026 la avenida Perón en Itá Enramada (PC46), al lado de otra.
 - **Las tres que fallan** son el sector inundado del vertedero Cateura (2014), la calle San Estanislao del Bañado Norte (2019) y las calles al pie del Cerro Lambaré, en Cerro Guy (esta crecida, con 4,75 m). Las dos primeras tienen 300 m de incertidumbre en el lugar. La de Cerro Guy acertaba hasta el 17-12-2026 por una mancha suelta a 31 m, sin camino al río; ahora el agua más cercana está a 471 m. [INFERENCIA] Esas calles pueden haberse anegado por lluvia, no por el río.
 
 Detalle por foto: `datos/validacion_fotos_prensa.csv`.
@@ -579,8 +622,8 @@ No está publicado en ninguno de los 13 sitios revisados. Hay que pedirlo. Detal
 | Fotos con pocas nubes de las crecidas desde 2014, con el nivel de cada día (143 candidatas) | Planetary Computer y DMH | `datos/escenas_candidatas.csv` |
 | Agua vista por radar, 5 fechas | Sentinel-1 RTC, vía Planetary Computer | `datos/agua/` |
 | Nivel del río en cada fecha y últimos 120 días | DMH | `datos/niveles.csv`, `datos/niveles_diarios.csv` |
-| 44 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
-| 41 fotos de prensa ubicadas (46 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
+| 46 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
+| 43 fotos de prensa ubicadas (48 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
 | 5 frases sobre el comienzo de esta crecida | ABC Color, Última Hora, Hoy | `datos/informes_inicio_2026.csv` |
 | Barrios y calles | Municipalidad de Asunción, "Mapa en capas" | `datos/municipalidad/` |
 | Cobertura del suelo de 10 m | ESA WorldCover 2021 | `datos/cobertura_worldcover_2021.tif` |

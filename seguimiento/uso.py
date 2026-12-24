@@ -7,8 +7,10 @@
     uv run seguimiento/uso.py              los últimos 7 días
     uv run seguimiento/uso.py --dias 30
 
+Lo mismo, con gráficos y sin token, se puede ver en el panel de Cloudflare, junto con lo de "Ayuda": ver panel.md.
+
 Necesita dos datos de la cuenta de Cloudflare, que no van en el repositorio:
-- El número de cuenta, en la variable CLOUDFLARE_ACCOUNT_ID. Lo muestra `npx wrangler whoami`.
+- El número de cuenta. Lo averigua con `npx wrangler whoami`; con más de una cuenta, va en la variable CLOUDFLARE_ACCOUNT_ID.
 - Un token que solo pueda leer, con el permiso "Account Analytics: Read". Se crea en
   https://dash.cloudflare.com/profile/api-tokens y se guarda una sola vez en el llavero de la Mac:
       security add-generic-password -a "$USER" -s crecidas-paraguay-analytics -w
@@ -24,6 +26,7 @@ multiplicadas: son aproximadas, y más cuanto menos visitas hay detrás.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -66,6 +69,26 @@ PARTES = {
     'subida-reproducir': 'Reprodujo la subida',
     'subida-grafico': 'Recorrió el gráfico de la subida',
     'enlace-aviso': 'Fue a avisar de un lugar',
+    'ayuda-abierta': 'Entró a "Ayuda", por donde sea',
+    'ayuda': 'Abrió "Ayuda" con el botón',
+    'ayuda-mapa': 'Abrió "Ayuda" desde el botón del mapa',
+    'enlace-ayuda-directo': 'Llegó por crecidasparaguay.app/ayuda',
+    'ayuda-todo': 'Ayuda: volvió a ver todo',
+    'ayuda-donar': 'Ayuda: filtró dónde donar',
+    'ayuda-comida': 'Ayuda: filtró dónde hay comida',
+    'ayuda-albergue': 'Ayuda: filtró albergues',
+    'ayuda-salud': 'Ayuda: filtró salud',
+    'ayuda-otro': 'Ayuda: filtró otra ayuda',
+    'ayuda-lista': 'Ayuda: abrió la lista',
+    'ayuda-lugar': 'Ayuda: abrió un lugar',
+    'ayuda-whatsapp': 'Ayuda: fue a WhatsApp',
+    'ayuda-llamar': 'Ayuda: tocó un teléfono para llamar',
+    'ayuda-como-llegar': 'Ayuda: abrió un lugar en Google Maps',
+    'ayuda-sumar': 'Ayuda: empezó a sumar un lugar',
+    'ayuda-formulario': 'Ayuda: marcó el punto y abrió el formulario',
+    'ayuda-sumado': 'Ayuda: sumó un lugar',
+    'ayuda-sigue': 'Ayuda: dijo que un lugar sigue',
+    'ayuda-no-esta': 'Ayuda: dijo que un lugar ya no está',
     'ciudades': 'Abrió la lista de ciudades, desde el título',
     'ciudades-mapa': 'Abrió la lista de ciudades, desde el botón del mapa',
     'ciudad-concepcion': 'Miró la página de Concepción',
@@ -79,6 +102,16 @@ PARTES = {
     'enlace-pasos': 'Fue a los pasos para otra ciudad',
 }
 FORMAS = {'hoja': 'teléfono o tableta vertical', 'lateral': 'pantalla acostada o baja', 'tarjeta': 'computadora'}
+
+
+def numero_de_cuenta():
+    if os.environ.get('CLOUDFLARE_ACCOUNT_ID'):
+        return os.environ['CLOUDFLARE_ACCOUNT_ID']
+    dice = subprocess.run(['npx', 'wrangler', 'whoami'], capture_output=True, text=True).stdout
+    cuentas = set(re.findall(r'\b[0-9a-f]{32}\b', dice))
+    if len(cuentas) != 1:
+        sys.exit('No se pudo saber el número de cuenta: ponelo en la variable CLOUDFLARE_ACCOUNT_ID (lo muestra `npx wrangler whoami`).')
+    return cuentas.pop()
 
 
 def token():
@@ -159,11 +192,9 @@ def informe(consultar, dias):
 def main():
     argumentos = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     argumentos.add_argument('--dias', type=int, default=7)
-    argumentos.add_argument('--cuenta', default=os.environ.get('CLOUDFLARE_ACCOUNT_ID'))
     a = argumentos.parse_args()
-    if not a.cuenta:
-        sys.exit('Falta el número de cuenta: --cuenta o la variable CLOUDFLARE_ACCOUNT_ID (lo muestra `npx wrangler whoami`).')
-    informe(consultor(a.cuenta, token()), a.dias)
+    clave = token()   # primero: si falta, no hace falta averiguar la cuenta
+    informe(consultor(numero_de_cuenta(), clave), a.dias)
 
 
 if __name__ == '__main__':

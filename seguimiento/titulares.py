@@ -6,7 +6,8 @@
 
 No decide nada: solo junta títulos, fechas y direcciones de los índices que publica cada medio
 (los mapas del sitio para buscadores y los canales RSS) y deja los que nombran el río o un barrio
-de la costa. Los separa por ciudad, con las palabras de cada una en seguimiento/ciudades.py. Leer cada nota y decidir si entra al mapa es el paso siguiente, con los criterios de
+de la costa. Los separa por ciudad, con las palabras de cada una en seguimiento/ciudades.py. Al final van aparte, en "Ayuda", las que
+pueden decir dónde donar, dónde retirar comida o dónde hay un albergue. Leer cada nota y decidir si entra al mapa es el paso siguiente, con los criterios de
 seguimiento/LEEME.md.
 
 Se usa así:
@@ -59,14 +60,21 @@ MEDIOS = {
     "DMH": {"buscador": "https://www.meteorologia.gov.py"},
     "MOPC": {"buscador": "https://mopc.gov.py"},
 }
-BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado"] + [b for c in CIUDADES for b in c.get("buscar", [c["nombre"]])]
+BUSQUEDAS = ["crecida", "río Paraguay", "inundación", "damnificados", "bañado", "donaciones", "albergue"] + [b for c in CIUDADES for b in c.get("buscar", [c["nombre"]])]
 
 # Una nota pasa si su título o su dirección nombra el río, la inundación o un lugar de la costa.
 RIO = ["crecida", "rio paraguay", "nivel del rio", "del rio", "el rio", "hidromet", "inundac", "inundad", "damnificad", "evacuad",
        "desbord", "riberen", "bajo agua", "anegad", "refugi", "albergue", "riada"]
 LUGARES = ["banado", "chacarita", "costanera", "cateura", "tacumbu", "sajonia", "chaco i", "chacoi", "zeballos", "vinas cue",
-           "stella maris", "puerto botanico", "ita enramada", "remansito", "ricardo brugada", "mburicao", "puerto de asuncion",
-           "bahia de asuncion", "san jeronimo", "santa ana", "san cayetano", "puerto sajonia", "cerro guy"]
+           "stella maris", "botanico", "ita enramada", "remansito", "ricardo brugada", "mburicao", "puerto de asuncion",
+           "bahia de asuncion", "san jeronimo", "santa ana", "san cayetano", "puerto sajonia", "cerro guy", "jukyty", "tablada"]
+
+
+# Las que pueden traer un lugar para "Ayuda" (datos/ayuda/lugares.csv). Se anotan en su propia lista de revisadas: una nota ya vista
+# por dónde llegó el agua puede decir también dónde se dona.
+AYUDA = ["donacion", "donar", "donativ", "acopio", "olla popular", "ollas populares", "viveres", "albergue", "refugio", "solidaria", "colecta", "dispensario", "recoleccion"]
+SIN_RELACION = ["sangre", "organos", "animal", "mascota", "refugio de fauna"]
+LISTA_DE_AYUDA = {"nombre": "Ayuda", "revisadas": "datos/ayuda/revisadas.csv"}
 
 
 def llano(texto):
@@ -143,13 +151,14 @@ VECINAS = ["roque alonso", "limpio", "piquete cue", "remanso", "villa hayes", "v
 
 
 def ciudades_de(url, titulo):
-    """De qué ciudades es la nota. La que no nombra a ninguna otra va a Asunción, si habla del río o de un barrio de su costa."""
+    """En qué listas va la nota: las ciudades de las que habla y "Ayuda". La que no nombra a ninguna otra va a Asunción, si habla del río o de un barrio de su costa."""
     donde = llano(titulo) + llano(urlparse(url).path)
     dice = lambda palabras: any(f" {p}" in donde for p in palabras)
     otras = [c["nombre"] for c in CIUDADES if c["palabras"] and dice(c["palabras"])]
     san_antonio = dice(["san antonio"]) and not otras   # Concepción tiene un barrio con ese nombre
     asuncion = dice(LUGARES) or (dice(RIO) and (not otras or dice(["asuncion"]))) or ((dice(VECINAS) or san_antonio) and dice(RIO + AGUA))
-    return (["Asunción"] if asuncion else []) + (otras if dice(RIO + AGUA) else [])
+    ayuda = dice(AYUDA) and not dice(SIN_RELACION)
+    return (["Asunción"] if asuncion else []) + (otras if dice(RIO + AGUA) else []) + (["Ayuda"] if ayuda else [])
 
 
 def revisadas(ciudad):
@@ -166,9 +175,10 @@ def main():
     opciones.add_argument("--todas", action="store_true", help="incluir las notas que ya se revisaron")
     args = opciones.parse_args()
     desde = datetime.now(PARAGUAY) - timedelta(days=args.dias)
-    ya = {c["nombre"]: revisadas(c) for c in CIUDADES}
+    listas = [*CIUDADES, LISTA_DE_AYUDA]
+    ya = {c["nombre"]: revisadas(c) for c in listas}
 
-    halladas, sin_respuesta = {c["nombre"]: {} for c in CIUDADES}, []
+    halladas, sin_respuesta = {c["nombre"]: {} for c in listas}, []
     with ThreadPoolExecutor(POR_SITIO) as tanda:
         for medio, notas in tanda.map(de_un_medio, MEDIOS):
             if not notas:

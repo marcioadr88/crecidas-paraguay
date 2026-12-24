@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 77; objects = {
+A10000000000000000000000 = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+A20000000000000000000000 = {isa = PBXFileSystemSynchronizedRootGroup; path = Pruebas; sourceTree = "<group>"; };
+B10000000000000000000000 = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Embebido.app; sourceTree = BUILT_PRODUCTS_DIR; };
+B20000000000000000000000 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = Pruebas.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+C00000000000000000000000 = {isa = PBXGroup; children = (A10000000000000000000000, A20000000000000000000000, C10000000000000000000000); sourceTree = "<group>"; };
+C10000000000000000000000 = {isa = PBXGroup; children = (B10000000000000000000000, B20000000000000000000000); name = Products; sourceTree = "<group>"; };
+D10000000000000000000000 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); };
+D20000000000000000000000 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); };
+E10000000000000000000000 = {isa = PBXNativeTarget; buildConfigurationList = F10000000000000000000000; buildPhases = (D10000000000000000000000); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000000); name = Embebido; productName = Embebido; productReference = B10000000000000000000000; productType = "com.apple.product-type.application"; };
+E20000000000000000000000 = {isa = PBXNativeTarget; buildConfigurationList = F20000000000000000000000; buildPhases = (D20000000000000000000000); buildRules = (); dependencies = (G10000000000000000000000); fileSystemSynchronizedGroups = (A20000000000000000000000); name = Pruebas; productName = Pruebas; productReference = B20000000000000000000000; productType = "com.apple.product-type.bundle.ui-testing"; };
+G10000000000000000000000 = {isa = PBXTargetDependency; target = E10000000000000000000000; targetProxy = G20000000000000000000000; };
+G20000000000000000000000 = {isa = PBXContainerItemProxy; containerPortal = P10000000000000000000000; proxyType = 1; remoteGlobalIDString = E10000000000000000000000; remoteInfo = Embebido; };
+F00000000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (H00000000000000000000000); defaultConfigurationName = Debug; };
+F10000000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (H10000000000000000000000); defaultConfigurationName = Debug; };
+F20000000000000000000000 = {isa = XCConfigurationList; buildConfigurations = (H20000000000000000000000); defaultConfigurationName = Debug; };
+H00000000000000000000000 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 5.0; GENERATE_INFOPLIST_FILE = YES; CODE_SIGNING_ALLOWED = NO; ONLY_ACTIVE_ARCH = YES; TARGETED_DEVICE_FAMILY = 1; }; };
+H10000000000000000000000 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = local.prueba.embebido; PRODUCT_NAME = Embebido; INFOPLIST_KEY_UILaunchScreen_Generation = YES; INFOPLIST_FILE = Info.plist; }; };
+H20000000000000000000000 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = local.prueba.embebido.pruebas; PRODUCT_NAME = Pruebas; TEST_TARGET_NAME = Embebido; }; };
+P10000000000000000000000 = {isa = PBXProject; attributes = {}; buildConfigurationList = F00000000000000000000000; mainGroup = C00000000000000000000000; productRefGroup = C10000000000000000000000; projectDirPath = ""; targets = (E10000000000000000000000, E20000000000000000000000); };
+}; rootObject = P10000000000000000000000; }

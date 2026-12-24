@@ -20,6 +20,7 @@ llegaría el agua. Para eso este paso deja escrito:
                                   Son cuatro archivos: el de Asunción y tres para las ciudades vecinas
                                   (ver vecinas.py). La página baja cada uno cuando el mapa se acerca a él.
 - visor/datos/fotos/<id>.webp     la foto de satélite de cada crecida, en color, en los mismos pedazos.
+- visor/datos/ayuda.json         dónde donar, dónde retirar comida, albergues y salud (seguimiento/ayuda.py)
 - visor/datos/sin-simular.geojson los rellenos nuevos, donde el modelo de terreno no sirve.
 - visor/datos/lugares.geojson     lugares donde la prensa informó o fotografió agua, con cita, fuente y
                                   el enlace a la foto en el sitio del medio. Las fotos no se copian.
@@ -47,7 +48,8 @@ from scipy import ndimage
 from skimage.morphology import disk
 
 RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "validacion"))
+sys.path[:0] = [str(RAIZ / "validacion"), str(RAIZ / "seguimiento")]
+import ayuda  # noqa: E402
 import grilla  # noqa: E402
 import vecinas  # noqa: E402
 from fotos import FOTOS, SENSOR  # noqa: E402
@@ -321,6 +323,7 @@ def main():
     puntos = lugares(informes, fotos_prensa)
     puntos["features"] = lugares_vecinos() + puntos["features"]
     (SALIDA / "lugares.geojson").write_text(json.dumps(puntos, ensure_ascii=False))
+    (SALIDA / "ayuda.json").write_text(json.dumps(ayuda.para_la_pagina(), ensure_ascii=False))
     (SALIDA / "sin-simular.geojson").write_text(json.dumps(vecinas.sin_simular(), ensure_ascii=False))
     capas = {
         **{k: principal[k] for k in ("esquinas", "simulacion", "tamanio")},

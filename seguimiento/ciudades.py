@@ -126,7 +126,7 @@ def revisar():
             if not c.get("oculta"):
                 problemas.append(f"{c['nombre']} no tiene página en {c['pagina']}/")
             continue
-        for otro in c.get("lugares", {}):   # sin esta regla, recargar la página en esa dirección da un error 404
+        for otro in ([] if c["pagina"] == "visor" else [*c.get("lugares", {}), "ayuda"]):   # sin esta regla, recargar la página en esa dirección da un error 404
             regla = f"/{lugar.name}/{otro} /{lugar.name}/ 200"
             if not c.get("oculta") and regla not in (RAIZ / "visor/_redirects").read_text().splitlines():
                 problemas.append(f"falta en visor/_redirects: {regla}")
@@ -142,6 +142,9 @@ def main():
     sin_red = opciones.parse_args().sin_red
     acomodar()
     problemas = [] if sin_red else [f"no se pudo traer el nivel de {n}" for n in todas("nivel")]
+    if not sin_red:   # los lugares de ayuda no frenan la publicación: si el portal no contesta, queda lo de antes, con su fecha
+        codigo, salida = correr(["seguimiento/ayuda.py"])
+        print(salida if not codigo else f"Ayuda: no se pudo leer el portal municipal, queda lo anterior.\n{salida[-600:]}")
     problemas += [f"no se pudo armar {n}" for n in todas("armar")] + revisar()
     if problemas:
         sys.exit("NO ESTÁ LISTO PARA PUBLICAR:\n- " + "\n- ".join(problemas))

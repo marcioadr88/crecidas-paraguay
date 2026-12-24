@@ -26,7 +26,7 @@ ESTADO = '''() => {
   const $ = id => document.getElementById(id), b = $('ver-subida'), entrada = b && !b.hidden ? b : null;
   const caja = e => e && (r => ({ x: r.left, y: r.top, d: r.right, a: r.bottom, w: r.width, h: r.height }))(e.getBoundingClientRect());
   return {
-    entrada: !!entrada, caja_entrada: caja(entrada), aparte: !!entrada && entrada.nextElementSibling === $('marcas') && !entrada.closest('.marcas') && !entrada.classList.contains('marca'),
+    entrada: !!entrada, caja_entrada: caja(entrada), aparte: !!entrada && entrada.parentElement.nextElementSibling === $('marcas') && !entrada.closest('.marcas') && !entrada.classList.contains('marca'),
     abierto: !!$('subida') && !$('subida').hidden, fecha_visible: !!$('fecha-dia') && $('fecha-dia').getClientRects().length > 0,
     contexto: $('contexto').textContent, regla_visible: $('regla').getClientRects().length > 0,
     cabecera_visible: document.querySelector('.cabecera').getClientRects().length > 0,
@@ -37,7 +37,7 @@ ESTADO = '''() => {
     volver: caja($('volver-a-marcas')), ventana: [innerWidth, innerHeight],
     boton: $('texto-reproducir') ? $('texto-reproducir').textContent : '', enlace: location.hash,
     pie: $('pie').getClientRects().length ? $('pie').textContent : null,
-    resumen: $('subida-resumen') ? $('subida-resumen').textContent : '', total: entrada ? entrada.querySelector('b').textContent : '', boton_visible: !!b && !!b.getClientRects().length,
+    resumen: $('subida-resumen') ? $('subida-resumen').textContent : '', total: entrada ? entrada.querySelector('small').textContent.split(' m en ')[0] + ' m' : '', boton_visible: !!b && !!b.getClientRects().length,
     alto: Math.round($('tablero').getBoundingClientRect().height), plegado: $('tablero').classList.contains('plegado'),
   };
 }'''
@@ -59,7 +59,7 @@ for tamanio in ('tel-chico', 'tel', 'tel-apaisado', 'ipad', 'escritorio'):
     tactil = TAMANIOS[tamanio][3]
     tocar = p.tap if tactil else p.click
     e = p.evaluate(ESTADO)
-    esperar(f'{tamanio}: el botón "Ver cómo subió el río" está entre la regla y las marcas, fuera de su fila y a la vista', e['entrada'] and e['aparte'] and dentro(e['caja_entrada'], e['ventana']), (e['aparte'], e['caja_entrada']))
+    esperar(f'{tamanio}: el botón "Cómo subió el río" está entre la regla y las marcas, fuera de su fila y a la vista', e['entrada'] and e['aparte'] and dentro(e['caja_entrada'], e['ventana']), (e['aparte'], e['caja_entrada']))
     if not e['entrada']:
         p.context.close()
         continue

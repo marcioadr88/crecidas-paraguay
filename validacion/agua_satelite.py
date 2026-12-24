@@ -122,6 +122,7 @@ FECHAS = [
     ("2026-12-12", "sentinel-1-rtc", "s1"),
     ("2026-12-13", "sentinel-2-l2a", "s2"),
     ("2026-12-16", "sentinel-2-l2a", "s2"),  # 40 % de nubes en la escena, 84 % de Asunción a la vista
+    ("2026-12-18", "sentinel-2-l2a", "s2"),  # 80 % de nubes en la escena; la franja del puerto, tapada. El resto de la costa, a la vista
 ]
 INSTRUMENTO = {"mss": "mss", "tm": "tm", "etm": "etm+", "oli": "oli", "s2": "msi"}
 INDICE = {"mss": "NDWI", "tm": "MNDWI", "etm": "MNDWI", "oli": "MNDWI", "s2": "MNDWI", "s1": "VH dB"}

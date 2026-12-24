@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-4df2cb8884.webp",
+ "simulacion": "simulacion-332a45e6f5.webp",
  "tamanio": [
   1400,
   1548
@@ -154,13 +154,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-22",
-  "nivel": 8.68,
+  "fecha": "2026-12-24",
+  "nivel": 8.94,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-22T18:41",
+  "consultado": "2026-12-24T07:51",
   "anterior": {
-   "fecha": "2026-12-21",
-   "nivel": 8.5
+   "fecha": "2026-12-23",
+   "nivel": 8.82
   }
  },
  "subida": [
@@ -307,6 +307,14 @@
   [
    "2026-12-22",
    8.68
+  ],
+  [
+   "2026-12-23",
+   8.82
+  ],
+  [
+   "2026-12-24",
+   8.94
   ]
  ],
  "villeta": {
@@ -357,7 +365,9 @@
    "2026-12-19": 7.96,
    "2026-12-20": 8.15,
    "2026-12-21": 8.36,
-   "2026-12-22": 8.53
+   "2026-12-22": 8.53,
+   "2026-12-23": 8.67,
+   "2026-12-24": 8.79
   }
  },
  "referencias": [
@@ -634,6 +644,7 @@
   "El Independiente",
   "El Parámetro",
   "El País",
+  "Extra",
   "Hoy",
   "Imagoteca Paraguaya",
   "La Nación",
@@ -647,20 +658,20 @@
   "Última Hora"
  ],
  "prueba": {
-  "fotos_prensa": 41,
-  "fotos_prensa_a_una_cuadra": 38,
-  "fotos_prensa_lejos": 10,
-  "fotos_prensa_lejos_a_una_cuadra": 7,
-  "informes": 44,
+  "fotos_prensa": 43,
+  "fotos_prensa_a_una_cuadra": 40,
+  "fotos_prensa_lejos": 9,
+  "fotos_prensa_lejos_a_una_cuadra": 6,
+  "informes": 46,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 40,
-  "a_una_cuadra": 43,
-  "en_el_punto": 30,
-  "fotos": 39,
+  "modelo_a_una_cuadra": 42,
+  "a_una_cuadra": 45,
+  "en_el_punto": 32,
+  "fotos": 40,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,
   "pct_suelo_seco": 98,
-  "pct_suelo_seco_modelo": 56,
+  "pct_suelo_seco_modelo": 54,
   "radio_m": 250.0,
   "norte": {
    "informes": 4,
@@ -674,15 +685,15 @@
    "fotos_min": 4.11,
    "fotos_max": 8.96,
    "pct_agua_vista": 99,
-   "pct_suelo_seco": 92,
+   "pct_suelo_seco": 96,
    "crecidas": 14,
    "crecidas_desde": 6.55,
    "costa_agua": 99,
-   "costa_seco": 92,
+   "costa_seco": 99,
    "chaco_agua": 99,
-   "chaco_seco": 94,
+   "chaco_seco": 99,
    "salado_agua": 100,
-   "salado_seco": 92,
+   "salado_seco": 99,
    "rellenos_foto": "2026-12-18",
    "rellenos_nivel": 7.7,
    "rellenos_agua": 14
@@ -702,11 +713,11 @@
    "crecidas_desde": 6.55,
    "fotos_max": 8.96,
    "san_antonio_agua": 99,
-   "san_antonio_seco": 39,
+   "san_antonio_seco": 71,
    "villeta_agua": 95,
-   "villeta_seco": 89,
+   "villeta_seco": 97,
    "argentina_agua": 100,
-   "argentina_seco": 47,
+   "argentina_seco": 93,
    "reglas": {
     "dias": 41,
     "desde": 4.0,

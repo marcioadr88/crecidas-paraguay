@@ -10,7 +10,7 @@ F14-05,"Club Mbiguá, sede en la punta del Banco San Miguel",2014-07-03,7.24,moj
 F14-01,"Playa de la Costanera (Bahía de Asunción), quinchos de la playa",2014-07-05,7.29,mojado,False,0.7,True,0,True,4.3,True,0,True
 F14-07,"Club Oriental, cancha y graderías (Chacarita, barrio Ricardo Brugada)",2014-07-08,7.35,mojado,False,5.7,True,0,True,5.9,True,0,True
 F16-01,"Comisaría 24.ª Metropolitana, 42 Proyectadas y Capitán Figari (Bañado Sur)",2015-12-14,6.9,mojado,False,5.8,True,0,True,5.8,True,0,True
-F16-02,"Puerto de Itá Enramada, zona operativa",2015-12-19,7.25,mojado,True,6.3,True,0,True,6.3,True,0,True
+F16-02,"Puerto de Itá Enramada, zona operativa",2015-12-19,7.25,mojado,False,6.3,True,0,True,6.3,True,0,True
 F16-03,"Puerto de Asunción, muelle (antiguo puerto)",2015-12-21,7.6,seco,False,10.6,True,0,True,10.6,True,0,True
 F16-04,"Club Deportivo de Puerto Sajonia, instalaciones (vista aérea)",2015-12-22,7.61,mojado,False,6.2,True,0,True,6.2,True,0,True
 F16-05,Playa de la Costanera (Bahía de Asunción),2015-12-25,7.8,mojado,False,0.7,True,0,True,4.3,True,0,True
@@ -40,3 +40,5 @@ F26-13,"Refugio del ex Autocine, Costanera de Asunción",2026-12-15,7.1,seco,Fal
 F26-15,"Club Deportivo de Puerto Sajonia, sede social y calle lateral (vista aérea)",2026-12-18,7.7,mojado,False,6.2,True,0,True,6.2,True,0,True
 F26-16,Biblioteca y Archivo Central del Congreso Nacional (Río Ypané y Costanera),2026-12-21,8.5,mojado,False,9.6,False,31,True,8.4,True,0,True
 F26-17,"Centro Comunal Loma San Jerónimo, sobre la calle Agustín Barboza",2026-12-22,8.68,mojado,False,8.5,True,0,True,8.5,True,0,True
+F26-18,"Asociación Paraguaya de Caza y Pesca (APCP), portón sobre Av. Perón, Itá Enramada",2026-12-23,8.82,mojado,False,8.6,True,0,True,7.6,True,0,True
+F26-19,"Palacio de López, calle del lado del río",2026-12-23,8.82,mojado,False,10.2,False,28,True,7.3,True,0,True
