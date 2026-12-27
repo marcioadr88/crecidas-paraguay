@@ -783,6 +783,24 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
     <h2 id="titulo-novedades">Novedades</h2>
     <p>Lo que se fue sumando a la página. El nivel del río se pone al día todos los días y no figura acá.</p>
 
+    <h3><time datetime="2026-12-27">27 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>Tres lugares más con agua:</strong> el complejo Veranda, en Lambaré, con foto; Teniente Prats y Coronel Lirio, en Sajonia, y la calle San Estanislao, camino al Club Mbiguá.</li>
+      <li><strong>Concepción y Vallemí desde el satélite:</strong> foto del 26 de diciembre, casi sin nubes, con el río en 9,69 m y en 7,74 m.</li>
+    </ul>
+
+    <h3><time datetime="2026-12-26">26 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>El río pasó el récord de 1983:</strong> 9,09 m, según la Dirección de Meteorología e Hidrología. El de 1983 era de 9,01 m.</li>
+      <li><strong>Tres lugares más con agua:</strong> la calle Montevideo, en el centro, con foto, y los primeros informes de Tablada Nueva y de la calle Ursicino Velazco, en Tacumbú.</li>
+    </ul>
+
+    <h3><time datetime="2026-12-25">25 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>El río igualó el récord de 1983:</strong> 9,01 m, según la Dirección de Meteorología e Hidrología. La noche del 24, la ANNP midió 9,02 m (<a href="https://www.abc.com.py/nacionales/2026/12/24/record-historico-rio-paraguay-supera-la-marca-de-1983-y-asuncion-esta-bajo-agua/" rel="noopener">ABC Color</a>).</li>
+      <li><strong>El agua llegó a la avenida Colón:</strong> la esquina con Benjamín Constant y la entrada del Puerto de Asunción, con foto.</li>
+    </ul>
+
     <h3><time datetime="2026-12-24">24 de diciembre de 2026</time></h3>
     <ul>
       <li><strong>Ayuda:</strong> dónde donar, dónde retirar comida, albergues y salud, en el mapa. Se abre con el botón verde, y cualquiera puede sumar un lugar. El enlace para compartir es <a href="ayuda">crecidasparaguay.app/ayuda</a>.</li>
@@ -1544,8 +1562,8 @@ function soltarElDia() {
 function medidasDelGrafico() {
   const g = $('grafico'), w = g.clientWidth, h = g.clientHeight, niveles = subida.map(d => d.nivel);
   const x0 = 30, ancho = w - x0 - 8, arriba = 22, barras = 26, abajo = h - barras - 16;
-  // Desde un poco debajo del más bajo hasta pasar el récord, para que se vea cuánto falta.
-  const min = Math.max(0, Math.floor(Math.min(...niveles) - 0.3)), max = Math.max(Math.ceil(capas.record.nivel + 0.4), Math.ceil(Math.max(...niveles)));
+  // Desde un poco debajo del más bajo hasta pasar el récord de antes de esta crecida, para que se vea cuánto falta o por cuánto lo pasó.
+  const min = Math.max(0, Math.floor(Math.min(...niveles) - 0.3)), max = Math.max(Math.ceil(capas.record_anterior.nivel + 0.4), Math.ceil(Math.max(...niveles)));
   // `i` es la posición en la serie, con fracción mientras se reproduce; el eje va por fecha, así un día sin dato deja su hueco.
   const enDias = i => { const k = Math.min(Math.floor(i), subida.length - 2); return subida[k].dia + (subida[k + 1].dia - subida[k].dia) * (i - k); };
   const x = i => x0 + enDias(i) / subida.at(-1).dia * ancho, y = n => abajo - (n - min) / (max - min) * (abajo - arriba);
@@ -1569,9 +1587,10 @@ function dibujarGrafico(i = diaElegido) {
     s += `<line x1="${x0}" x2="${x0 + ancho}" y1="${y(n)}" y2="${y(n)}" stroke="#10161D" stroke-opacity="0.12"/>`;
     s += `<text class="eje" x="${x0 - 6}" y="${y(n) + 4}" text-anchor="end">${n} m</text>`;
   }
-  const record = capas.record.nivel;
+  // El récord puede ser el dato de hoy: la raya es el de antes de esta crecida.
+  const record = capas.record_anterior.nivel;
   s += `<line x1="${x0}" x2="${x0 + ancho}" y1="${y(record)}" y2="${y(record)}" stroke="#10161D" stroke-width="1.5" stroke-dasharray="5 4"/>`;
-  s += `<text class="rec" x="${x0 + 4}" y="${y(record) - 5}">Récord de ${capas.record.fecha.slice(0, 4)}: ${metros(record)} m</text>`;
+  s += `<text class="rec" x="${x0 + 4}" y="${y(record) - 5}">Récord de ${capas.record_anterior.fecha.slice(0, 4)}: ${metros(record)} m</text>`;
   // El agua, llena hasta el día que se está viendo; después, solo la línea, más clara. No se dibuja nada hacia adelante.
   const puntos = subida.map((d, k) => [x(k), y(d.nivel)]);
   const xAhora = x(i), yAhora = y(nivelAhora);

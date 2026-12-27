@@ -219,8 +219,9 @@ def probar_compu(lab, laboratorio):
         p.context.close()
     laboratorio.URL = base + 'concepcion/ayuda'
     p = lab.abrir('tel'); cargados(p)
-    suyos = p.evaluate("vigentes().filter(a => !a.gente).map(a => a.nombre)")
-    esperar('en Concepción, solo los suyos', len(suyos) >= 3 and all('Concepción' in s for s in suyos) and p.evaluate('location.pathname') == '/concepcion/ayuda', suyos)
+    # Por dónde están y no por el nombre: no todos dicen "Concepción".
+    suyos = p.evaluate("vigentes().filter(a => !a.gente).map(a => [a.nombre, a.lat, a.lon])")
+    esperar('en Concepción, solo los suyos', len(suyos) >= 3 and all(-23.48 < la < -23.33 and -57.53 < lo < -57.37 for _, la, lo in suyos) and p.evaluate('location.pathname') == '/concepcion/ayuda', suyos)
     p.context.close()
     laboratorio.URL = base
 

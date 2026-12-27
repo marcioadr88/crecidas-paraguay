@@ -64,7 +64,9 @@ def correr_la_regla(p):
     # La regla va en pasos de 5 cm desde su mínimo: un dato como 8,07 m la deja en 8,05 y cada tecla la lleva al paso siguiente.
     minimo, paso = capas['regla']['min'], capas['regla']['paso']
     base = minimo + round((dato['nivel'] - minimo) / paso) * paso
-    pasos = next(k for n in range(1, 40) for k in (-n, n) if all(abs(base + paso * k - m) >= 0.04 for m in niveles))
+    # Por debajo del récord: en el récord y por encima el tablero compara con el récord, no con el dato (eso lo prueba el último caso).
+    record = capas['record']['nivel']
+    pasos = next(k for n in range(1, 40) for k in (-n, n) if all(abs(base + paso * k - m) >= 0.04 for m in [*niveles, record]) and base + paso * k < record)
     for _ in range(abs(pasos)):
         mover_regla(p, 'ArrowRight' if pasos > 0 else 'ArrowLeft')
     destino = round(base + paso * pasos, 2)
@@ -174,6 +176,29 @@ print('\nUn enlace con otro nivel se respeta')
 p = abrir(dia + timedelta(hours=12), ancla='6.00')
 e = p.evaluate(ESTADO)
 comprobar('nivel y enlace', [p.evaluate('nivel'), e['ancla'], e['elegida']], [6, '#6.00', None])
+p.context.close()
+
+print('\nEl río pasó el récord de antes de esta crecida')
+viejo = capas['record_anterior']
+minimo, paso = capas['regla']['min'], capas['regla']['paso']
+arriba = round(minimo + (int((viejo['nivel'] - minimo) / paso + 1e-6) + 1) * paso, 2)   # el primer paso de la regla por encima: 9,05
+en_metros = lambda n: f'{n:.2f}'.replace('.', ',')
+def nuevo_record(d):
+    """Lo que escribe `armar.py` el día en que la DMH publica un nivel más alto que el récord."""
+    d['ultimo_dato']['nivel'] = d['subida'][-1][1] = arriba
+    d['record'] = {'nivel': arriba, 'fecha': d['ultimo_dato']['fecha'], 'fuente': viejo['fuente']}
+p = abrir(dia + timedelta(hours=12), nuevo_record)
+e = p.evaluate(ESTADO)
+comprobar('arranca en el dato', [e['elegida'], e['contexto'].split(',')[0]], ['Hoy', 'Hoy'])
+comprobar('la hoja dice desde dónde nunca se registró', p.evaluate("document.getElementById('regla-record').textContent"),
+          f'Por encima de {en_metros(arriba)} m nunca se registró: ahí es solo el cálculo, sin nada con qué compararlo.')
+mover_regla(p, 'ArrowRight')
+comprobar('un paso más arriba', p.evaluate(ESTADO)['contexto'], '5 cm más que el récord: nunca se registró')
+mover_regla(p, 'ArrowLeft'); mover_regla(p, 'ArrowLeft')
+comprobar('un paso más abajo ya no es "el récord"', p.evaluate(ESTADO)['contexto'], '5 cm menos que hoy')
+p.locator('#ver-subida').click(); p.wait_for_timeout(600)
+comprobar('el gráfico compara con el récord de antes', p.evaluate("document.querySelector('#grafico .rec').textContent"),
+          f"Récord de {viejo['fecha'][:4]}: {en_metros(viejo['nivel'])} m")
 p.context.close()
 
 lab.cerrar()

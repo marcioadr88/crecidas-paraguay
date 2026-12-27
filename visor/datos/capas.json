@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-d5e093555e.webp",
+ "simulacion": "simulacion-6bd7a3977b.webp",
  "tamanio": [
   1400,
   1548
@@ -154,13 +154,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-24",
-  "nivel": 8.94,
+  "fecha": "2026-12-27",
+  "nivel": 9.17,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-24T16:28",
+  "consultado": "2026-12-27T08:59",
   "anterior": {
-   "fecha": "2026-12-23",
-   "nivel": 8.82
+   "fecha": "2026-12-26",
+   "nivel": 9.09
   }
  },
  "subida": [
@@ -315,6 +315,18 @@
   [
    "2026-12-24",
    8.94
+  ],
+  [
+   "2026-12-25",
+   9.01
+  ],
+  [
+   "2026-12-26",
+   9.09
+  ],
+  [
+   "2026-12-27",
+   9.17
   ]
  ],
  "villeta": {
@@ -367,7 +379,10 @@
    "2026-12-21": 8.36,
    "2026-12-22": 8.53,
    "2026-12-23": 8.67,
-   "2026-12-24": 8.79
+   "2026-12-24": 8.79,
+   "2026-12-25": 8.9,
+   "2026-12-26": 9.0,
+   "2026-12-27": 9.09
   }
  },
  "referencias": [
@@ -379,6 +394,11 @@
   }
  ],
  "record": {
+  "nivel": 9.17,
+  "fecha": "2026-12-27",
+  "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
+ },
+ "record_anterior": {
   "nivel": 9.01,
   "fecha": "1983-05-29",
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
@@ -610,7 +630,7 @@
    "color": "color aproximado: ese satélite no tenía banda azul",
    "crecida": "Crecida de 1983",
    "crecida_id": "1983",
-   "nota": "El récord fue de 9,01 m, seis días antes. Es anterior a la Costanera y a los rellenos de la costa: hoy el agua no llegaría igual.",
+   "nota": "El pico de esa crecida fue de 9,01 m, seis días antes. Es anterior a la Costanera y a los rellenos de la costa: hoy el agua no llegaría igual.",
    "pico": {
     "quien": "DMH",
     "enlace": "https://www.meteorologia.gov.py/nivel-rio/indexconvencional.php"
@@ -659,15 +679,15 @@
   "Última Hora"
  ],
  "prueba": {
-  "fotos_prensa": 44,
-  "fotos_prensa_a_una_cuadra": 41,
+  "fotos_prensa": 47,
+  "fotos_prensa_a_una_cuadra": 44,
   "fotos_prensa_lejos": 9,
   "fotos_prensa_lejos_a_una_cuadra": 6,
-  "informes": 49,
+  "informes": 57,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 45,
-  "a_una_cuadra": 48,
-  "en_el_punto": 36,
+  "modelo_a_una_cuadra": 53,
+  "a_una_cuadra": 56,
+  "en_el_punto": 42,
   "fotos": 40,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,

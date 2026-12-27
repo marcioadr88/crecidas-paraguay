@@ -48,3 +48,11 @@ PC46,Av. Perón a la altura del ingreso al Puerto Itá Enramada,2026-12-23,8.82,
 PC47,Subestación Puerto Botánico de la ANDE,2026-12-24,8.94,seco,100,2026-12-18,tierra,10.4,True,0,True,11.2,True,0,True,10.4,True,0,True,10.4,True,0,True,11.4,True,0,True
 PC48,Centro Cultural del Puerto de Asunción,2026-12-24,8.94,mojado,200,,,10.3,False,42,True,11.1,False,42,True,10.3,False,42,True,10.6,False,42,True,16.3,False,31,True
 PC49,Planta Asfáltica de la Municipalidad de Asunción (Av. Gral. Santos casi Artigas),2026-12-24,8.94,mojado,150,,,7.0,True,0,True,7.8,True,0,True,7.0,True,0,True,7.0,True,0,True,8.7,True,0,True
+PC50,Colón esq. Benjamín Constant,2026-12-24,8.94,mojado,50,,,10.3,False,97,True,11.1,False,97,True,10.3,False,97,True,10.3,False,97,True,10.9,False,64,True
+PC51,Av. Stella Maris esq. Hernandarias,2026-12-20,8.26,seco,100,2026-12-18,tierra,10.1,True,0,True,10.9,True,0,True,10.1,True,0,True,10.1,True,0,True,12.6,True,0,True
+PC52,Damas Argentinas casi Dublín (barrio Tablada Nueva),2026-12-24,8.94,mojado,100,,,11.6,False,28,True,12.4,False,28,True,11.6,False,28,True,11.9,False,28,True,14.8,False,42,True
+PC53,Ursicino Velazco esq. Santa Librada (barrio Tacumbú),2026-12-25,9.01,mojado,50,,,8.6,True,0,True,9.4,False,31,True,8.6,True,0,True,8.6,True,0,True,9.7,False,31,True
+PC54,"Calle Montevideo, entre El Paraguayo Independiente y la Costanera",2026-12-25,9.01,mojado,80,,,11.5,False,31,True,12.2,False,31,True,11.5,False,31,True,11.5,False,31,True,13.4,False,31,True
+PC55,"Calle San Estanislao casi la Costanera (acceso al Club Mbiguá, barrio Tablada Nueva)",2026-12-26,9.09,mojado,200,,,5.3,True,0,True,6.0,True,0,True,5.3,True,0,True,5.7,True,0,True,6.9,True,0,True
+PC56,Teniente Prats esq. Coronel Lirio (Sajonia),2026-12-26,9.09,mojado,80,,,8.5,True,0,True,9.3,False,42,True,8.5,True,0,True,8.5,True,0,True,9.6,False,62,True
+PC57,Complejo Veranda del Yacht y Golf Club (Lambaré),2026-12-26,9.09,mojado,60,,,9.1,True,0,True,9.8,False,28,True,9.1,True,0,True,9.1,False,28,True,11.0,False,28,True

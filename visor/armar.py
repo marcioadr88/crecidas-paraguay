@@ -75,7 +75,7 @@ REFERENCIAS = [
     {"nivel": 8.20, "corto": "Proyección municipal", "nombre": "Proyección de la Municipalidad para fin de diciembre de 2026",
      "fuente": "https://www.asuncion.gov.py/dggrrd/rio-paraguay-sigue-en-ascenso-y-podria-alcanzar-los-820-metros-a-finales-de-diciembre-en-asuncion"},
 ]
-RECORD = {"nivel": 9.01, "fecha": "1983-05-29", "fuente": DMH}
+RECORD = {"nivel": 9.01, "fecha": "1983-05-29", "fuente": DMH}  # el de antes de esta crecida
 ALERTAS = {
     "fuente": "https://emergencia.asuncion.gov.py/", "quien": "Portal Municipal de Emergencia",
     "niveles": [{"desde": 4.5, "clase": "amarilla", "nombre": "Alerta amarilla"}, {"desde": 5.5, "clase": "roja", "nombre": "Alerta roja"}],
@@ -85,6 +85,7 @@ MEDIOS = {
     "monumental.com.py": "Monumental", "adndigital.com.py": "ADN Digital", "elpais.com": "El País",
     "biobiochile.cl": "BioBioChile", "rdn.com.py": "RDN", "mspbs.gov.py": "Ministerio de Salud Pública",
     "elparametro.com": "El Parámetro", "efe.com": "EFE", "asuncion.gov.py": "Municipalidad de Asunción", "megacadena.com.py": "Megacadena", "telefuturo.com.py": "Telefuturo",
+    "lanacion.com.py": "La Nación",
 }
 
 
@@ -282,6 +283,15 @@ def subida(diarios, dias=60) -> list[list]:
     return serie if len(serie) >= 2 else []
 
 
+def record_de(diarios, anterior: dict, fuente: str) -> dict:
+    """El récord que muestra la página: el de antes de esta crecida o, si el río ya lo pasó, el día más alto de la serie
+    (el primero, si hay empate). Igualarlo no alcanza: vale el de antes."""
+    alto = max((f for f in diarios if f["nivel_m"]), key=lambda f: float(f["nivel_m"]))
+    if float(alto["nivel_m"]) <= anterior["nivel"]:
+        return anterior
+    return {"nivel": float(alto["nivel_m"]), "fecha": alto["fecha"], "fuente": fuente}
+
+
 def main():
     malla = malla_web()
     t, forma, _ = malla
@@ -338,7 +348,8 @@ def main():
         "subida": subida(diarios),
         "villeta": vecinas.regla_de_villeta({hoy["fecha"], *(d[0] for d in subida(diarios)), *(f["fecha"] for f in fotos)}),
         "referencias": REFERENCIAS,
-        "record": RECORD,
+        "record": record_de(diarios, RECORD, DMH),
+        "record_anterior": RECORD,  # con este compara el gráfico de la subida
         "alertas": ALERTAS,
         "crecida_actual": CRECIDA_ACTUAL,
         "fotos": fotos,

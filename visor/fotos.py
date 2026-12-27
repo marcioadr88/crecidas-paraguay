@@ -20,7 +20,7 @@ FOTOS = [
      ("ABC Color", "https://www.abc.com.py/edicion-impresa/locales/las-aguas-amenazan-con-inundar-el-puerto-y-la-costanera-de-asuncion-1440512.html")),
     ("1992-05-19", "tm", "Crecida de 1992", f"El pico fue de 8,55 m, en junio. {VIEJA}",
      ("Ministerio de Salud Pública", "https://www.mspbs.gov.py/dependencias/portal/adjunto/ae9496-GrandesInundacionesenelParaguay.pdf")),
-    ("1983-06-04", "mss", "Crecida de 1983", f"El récord fue de 9,01 m, seis días antes. {VIEJA}", ("DMH", DMH_NIVELES)),
+    ("1983-06-04", "mss", "Crecida de 1983", f"El pico de esa crecida fue de 9,01 m, seis días antes. {VIEJA}", ("DMH", DMH_NIVELES)),
 ]
 
 # sensor -> (satélite, quién lo opera, metros por píxel, cómo es el color)

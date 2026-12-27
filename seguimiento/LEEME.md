@@ -100,6 +100,14 @@ Son los pines de <https://crecidasparaguay.app/ayuda>: dónde donar, dónde reti
 3. Si sirve, reemplazar la fecha de la última foto en `FOTOS` de `visor/fotos.py` y correr `uv run visor/bajar_fotos.py`.
 4. Seguir con "Después de sumar algo". Si la foto es del mismo día que el último dato, el visor la muestra dentro de "Hoy".
 
+## Si el río pasa el récord
+
+Vale para todas las ciudades. El récord de antes de esta crecida está en `RECORD` (`visor/armar.py`) o en el `armar_visor.py` de la ciudad, y no se toca.
+
+1. **La página se acomoda sola** cuando el dato de la DMH lo supera (`record_de()`): la raya "récord" de la regla pasa al día más alto, "Cómo se calcula" dice que por encima de ese nivel nunca se registró, y el gráfico de la subida deja la raya del récord anterior.
+2. **Vale el dato de la DMH,** que es uno por día. Una lectura de la ANNP a otra hora puede pasar el récord un día antes: no se carga en `datos/niveles_diarios.csv`.
+3. **A mano, el día en que pasa:** las líneas del README que dicen "récord" o "nunca se registró", una línea en "Novedades" y las capturas.
+
 ## Lo que el recolector no ve
 
 - **No responden** desde esta conexión (16-12-2026): la agencia IP (`ip.gov.py`) y la SEN (`sen.gov.py`). Mirarlas a mano si hace falta una cifra oficial.
