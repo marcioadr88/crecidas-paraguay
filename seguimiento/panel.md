@@ -3,7 +3,7 @@
 Muestra cuánta gente usa la página y "Ayuda", con gráficos y sin tokens. **Ya está armado** (24-12-2026): Workers & Pages, `crecidas-paraguay`, pestaña **Metrics**, y en la lista de arriba, "Uso de la página". El período se elige arriba a la derecha.
 
 - **Son visitas, no personas:** la página no reconoce a quien vuelve.
-- **Lo de la página es aproximado:** se cuenta una de cada dos visitas y las cifras ya vienen multiplicadas. Los lugares nuevos y las respuestas a "¿Sigue ahí?" se cuentan todos.
+- **Lo de la página es aproximado:** se cuenta una de cada dos visitas y las cifras ya vienen multiplicadas. Los lugares nuevos se cuentan todos. Hasta el 27-12-2026 figuran también "Dijo que un lugar sigue" y "ya no está": esa pregunta se sacó.
 - **Los datos quedan tres meses.**
 - **El 24-12-2026 hay datos de prueba,** hechos al publicar: dos "Sumó un lugar", un "Dijo que un lugar sigue" y una visita a Ayuda, que cuenta por dos.
 

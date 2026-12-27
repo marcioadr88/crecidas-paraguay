@@ -525,8 +525,6 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 .lugar-ayuda .contactos { margin: 0 0 8px; padding: 0; list-style: none; }
 .lugar-ayuda .contactos li { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .lugar-ayuda .contactos span { flex: 1 0 100%; }
-.lugar-ayuda .sigue { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
-.lugar-ayuda .sigue button { min-height: 38px; padding: 6px 13px; background: var(--papel); border: 1.5px solid var(--borde); border-radius: 8px; font-weight: 500; cursor: pointer; }
 
 /* La lista y el formulario. */
 .lista-ayuda { margin: 0 0 14px !important; padding: 0 !important; list-style: none; }
@@ -1740,7 +1738,7 @@ function acomodarMapa() {
 /* ---------- ayuda ---------- */
 
 // Los lugares vienen de dos lados: los de organismos y de la prensa, de datos/ayuda.json (seguimiento/ayuda.py), y los que suma la
-// gente, del Worker (servidor/ayuda.js). Estos se publican sin que nadie los apruebe: van con el pin blanco y su ficha lo dice.
+// gente, del Worker (servidor/ayuda.js). Estos aparecen al instante, con el pin blanco, y su ficha dice que los informó una persona.
 // Los dibujos van en un cuadro de 24 × 24.
 const TIPOS = {
   donar: { nombre: 'Donar', pregunta: 'Recibe donaciones', color: '#17714A', dibujo: 'M12 20.5 4.6 13a4.8 4.8 0 0 1 6.8-6.8l.6.6.6-.6a4.8 4.8 0 0 1 6.8 6.8z' },
@@ -1837,7 +1835,7 @@ function traerAyuda() {
   });
 }
 
-const deLaGente = p => ({ ...p, gente: true, fecha: enParaguay(p.creado), visto: enParaguay(p.visto), contactos: p.telefono ? [{ telefono: p.telefono }] : null });
+const deLaGente = p => ({ ...p, gente: true, fecha: enParaguay(p.creado), contactos: p.telefono ? [{ telefono: p.telefono }] : null });
 const enParaguay = iso => new Date(Date.parse(iso) - 3 * 3600e3).toISOString().slice(0, 10);
 
 // Los que valen hoy y son de este mapa. Los que no tienen ubicación, todos albergues de la planilla, van solo en la lista.
@@ -1980,36 +1978,15 @@ function fichaDeAyuda(p) {
     fuente.append(Object.assign(document.createElement('a'), { textContent: p.fuente, href: p.fuente_url, target: '_blank', rel: 'noopener' }), p.portal ? `, leído ${cuandoFue(leidoDelPortal)}.` : `, ${diaMes(p.fecha)}.`);
     return nodo;
   }
-  poner('p', `Lo sumó una persona ${cuandoFue(p.fecha)}${p.visto > p.fecha ? ` y otra dijo ${cuandoFue(p.visto)} que sigue` : ''}. Nadie lo comprobó.`, 'ojo');
-  nodo.append(preguntarSiSigue(p));
+  poner('p', `Lo informó una persona ${cuandoFue(p.fecha)}.`);
   return nodo;
 }
 
-// "¿Sigue ahí?" es lo que mantiene al día lo que suma la gente. Cada navegador contesta una vez por lugar.
-function preguntarSiSigue(p) {
-  const caja = Object.assign(document.createElement('div'), { className: 'sigue' }), clave = 'ayuda-contestados';
-  const contestados = JSON.parse(localStorage.getItem(clave) || '[]');
-  if (contestados.includes(p.id)) return caja;
-  caja.append('¿Sigue ahí?');
-  for (const [texto, sigue] of [['Sí, sigue', true], ['Ya no está', false]]) {
-    const boton = Object.assign(document.createElement('button'), { type: 'button', textContent: texto });
-    boton.addEventListener('click', async () => {
-      anotarUso(sigue ? 'ayuda-sigue' : 'ayuda-no-esta');
-      for (const b of caja.querySelectorAll('button')) b.disabled = true;
-      const { estado } = await mandarAyuda('/aviso', { id: p.id, sigue });
-      if (estado === 204 || estado === 404) localStorage.setItem(clave, JSON.stringify([...contestados, p.id]));
-      caja.replaceChildren(estado === 204 ? (sigue ? '¡Gracias!' : 'Gracias. Si más gente dice lo mismo, sale del mapa.') : estado === 404 ? 'Ya lo habían sacado del mapa.' : 'No se pudo mandar. Probá de nuevo en un rato.');
-    });
-    caja.append(boton);
-  }
-  return caja;
-}
-
-// Le manda algo al Worker. Devuelve el estado y lo que contestó; estado 0 si no hubo conexión.
-async function mandarAyuda(parte, datos) {
+// Le manda un lugar al Worker. Devuelve el estado y lo que contestó; estado 0 si no hubo conexión.
+async function mandarAyuda(datos) {
   try {
-    const respuesta = await fetch(`${SITIO}api/ayuda${parte}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
-    return { estado: respuesta.status, ...(respuesta.status === 204 ? {} : await respuesta.json().catch(() => ({}))) };
+    const respuesta = await fetch(`${SITIO}api/ayuda`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(datos) });
+    return { estado: respuesta.status, ...await respuesta.json().catch(() => ({})) };
   } catch {
     return { estado: 0 };
   }
@@ -2025,7 +2002,7 @@ function abrirLista() {
     const lista = Object.assign(document.createElement('ul'), { className: 'lista-ayuda' });
     for (const p of suyos) {
       const boton = Object.assign(document.createElement('button'), { type: 'button', textContent: p.nombre });
-      const abajo = [p.direccion || (p.zona && `Zona ${p.zona}`), p.lleno && 'lleno', p.gente && 'lo sumó una persona', !('lon' in p) && 'sin ubicación en el mapa'].filter(Boolean).join(' · ');
+      const abajo = [p.direccion || (p.zona && `Zona ${p.zona}`), p.lleno && 'lleno', p.gente && 'lo informó una persona', !('lon' in p) && 'sin ubicación en el mapa'].filter(Boolean).join(' · ');
       if (abajo) boton.append(Object.assign(document.createElement('small'), { textContent: abajo }));
       boton.addEventListener('click', () => irAlLugarDeAyuda(p));
       lista.append(document.createElement('li'));
@@ -2109,7 +2086,7 @@ async function mandarLugar(e) {
   }
   boton.disabled = true;
   boton.textContent = 'Mandando…';
-  const { estado, error, lugar: nuevo } = await mandarAyuda('', { ...Object.fromEntries(datos), tipos, lon: lng, lat });
+  const { estado, error, lugar: nuevo } = await mandarAyuda({ ...Object.fromEntries(datos), tipos, lon: lng, lat });
   boton.disabled = false;
   boton.textContent = 'Sumarlo al mapa';
   $('error-sumar').hidden = estado === 201;
@@ -2126,7 +2103,7 @@ async function mandarLugar(e) {
   if (!p.tipos.includes(filtro)) filtro = '';
   reflejarAyuda();
   const nodo = fichaDeAyuda(p);
-  nodo.querySelector('.sigue').replaceChildren('Listo, ya está en el mapa. ¡Gracias!');
+  nodo.append(Object.assign(document.createElement('p'), { textContent: 'Listo, ya está en el mapa. ¡Gracias!' }));
   mostrarFicha(globo([nodo]), [p.lon, p.lat]);
 }
 
@@ -2411,7 +2388,7 @@ function prepararHoja() {
   if (capas.villeta) fuente('Nivel del río en Villeta: ', enlace('Dirección de Meteorología e Hidrología (DMH)', 'https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086211'), ', regla del puerto de Villeta. Su altura sobre el nivel del mar sale de un ', enlace('informe de la Universidad Católica', 'https://rioparaguay.uc.edu.py/wp-content/uploads/2019/03/Informe-de-Avance-14-IINV-280-30MARZO17.pdf'), ' de 2017.');
   fuente('Costanera y límite de Asunción: Municipalidad de Asunción, "Mapa en capas".');
   fuente(`Informes y fotos de prensa: ${lista(capas.medios)}. Cada punto del mapa enlaza a su nota. Las fotos son de cada medio y se muestran desde su sitio.`);
-  fuente('Lugares de ayuda: cada uno dice de dónde sale y de qué día es. Los albergues, los dispensarios y varios puntos de donación son del ', enlace('portal de emergencia de Asunción', 'https://emergencia.asuncion.gov.py/'), '. Los de pin blanco los sumó la gente y nadie los comprobó.');
+  fuente('Lugares de ayuda: cada uno dice de dónde sale y de qué día es. Los albergues, los dispensarios y varios puntos de donación son del ', enlace('portal de emergencia de Asunción', 'https://emergencia.asuncion.gov.py/'), '. Los de pin blanco los informó la gente.');
   fuente('Mapa base: ', enlace('OpenFreeMap', 'https://openfreemap.org/'), ', con datos de ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'),
     '. Relieve de fondo: ', enlace('Mapterhorn', 'https://mapterhorn.com/attribution'), '. Mapa dibujado con ', enlace('MapLibre', 'https://maplibre.org/'), '.');
 

@@ -40,6 +40,7 @@ Además:
   2. **Hasta dónde llega** el agua en una calle (la esquina o el número), no solo "está cortada".
   3. Cualquier lugar de San Cayetano, Botánico, Tacumbú, Jukyty o Tablada Nueva: son los barrios con más casas en zona inundable y sin ningún informe cerca.
   4. Un lugar con el río en menos de 6,50 m: hay solo dos.
+- **En Concepción, primero Fátima:** cualquier informe con calle, con agua o seco. No hay ninguno, y es lo único que falta para saber si ahí la simulación marca agua de más (`contexto/mejorar-modelo.md`, "Concepción").
 - **Los videos y posteos de cuentas oficiales** (la Municipalidad, Tránsito, la SEN) sirven si muestran un lugar que se puede ubicar y tienen fecha. Como toda red social, son la pista: entra lo que además esté en la página del organismo o en un medio.
 - **La cita es textual** y se copia de la nota abierta, no del buscador ni de memoria.
 - **La foto se mira antes de aceptarla.** Tiene que mostrar ese lugar con agua, y hay que saber de qué día es. `uv run validacion/hoja_de_fotos.py` arma una hoja con todas.
@@ -76,7 +77,7 @@ Son los pines de <https://crecidasparaguay.app/ayuda>: dónde donar, dónde reti
 - Antes de sumar, revisar que los de antes sigan: una olla popular puede durar una semana. Si una nota dice que cerró, se borra la fila.
 - Cada nota vista se anota en `datos/ayuda/revisadas.csv`.
 
-**Lo que suma la gente:** `uv run seguimiento/ayuda.py --gente` lo lista con su número. Si hay uno falso, `--sacar <número>` lo saca de la página, y `--volver <número>` lo devuelve. No vencen: salen a mano, o cuando tres personas seguidas dicen que ya no están. **Cuántos sumó la gente:** `uv run seguimiento/ayuda.py --numeros`. **Cuánta gente usa Ayuda:** en el panel de Cloudflare, ver [panel.md](panel.md).
+**Lo que suma la gente:** `uv run seguimiento/ayuda.py --gente` lo lista con su número. Si hay uno falso, `--sacar <número>` lo saca de la página, y `--volver <número>` lo devuelve. No vencen: salen solo a mano. La ficha dice "Lo informó una persona", sin poner en duda el aporte. **Cuántos sumó la gente:** `uv run seguimiento/ayuda.py --numeros`. **Cuánta gente usa Ayuda:** en el panel de Cloudflare, ver [panel.md](panel.md).
 
 **Si el portal cambia** y `ayuda.py` falla, queda lo del día anterior. A los 3 días la página deja de mostrar los albergues.
 

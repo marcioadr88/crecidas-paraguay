@@ -87,8 +87,6 @@ PARTES = {
     'ayuda-sumar': 'Ayuda: empezó a sumar un lugar',
     'ayuda-formulario': 'Ayuda: marcó el punto y abrió el formulario',
     'ayuda-sumado': 'Ayuda: sumó un lugar',
-    'ayuda-sigue': 'Ayuda: dijo que un lugar sigue',
-    'ayuda-no-esta': 'Ayuda: dijo que un lugar ya no está',
     'ciudades': 'Abrió la lista de ciudades, desde el título',
     'ciudades-mapa': 'Abrió la lista de ciudades, desde el botón del mapa',
     'ciudad-concepcion': 'Miró la página de Concepción',

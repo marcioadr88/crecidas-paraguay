@@ -7,7 +7,7 @@ const SITIO = 'https://prueba.local', filas = [], visitas = [];
 let fallas = 0;
 const esperar = (que, bien, dio) => { console.log(bien ? 'bien' : 'MAL', que, bien ? '' : JSON.stringify(dio)); fallas += !bien; };
 globalThis.caches = { default: { match: async () => null, put: async () => {}, delete: async () => true } };
-const consulta = fila => ({ bind: (...x) => ({ first: async () => fila(x), run: async () => ({ meta: { changes: x.at(-1) === 99 ? 0 : 1 } }) }) });
+const consulta = fila => ({ bind: (...x) => ({ first: async () => fila(x) }) });
 const env = {
   USO: { writeDataPoint: p => visitas.push(p) }, USO_AYUDA: { writeDataPoint: p => filas.push(p) },
   POR_PERSONA: { limit: async () => ({ success: true }) },
@@ -17,7 +17,7 @@ const mandar = async (donde, datos) => (await servidor.fetch(new Request(`${SITI
 const visita = partes => ({ v: 1, primera: 1, peso: 2, modo: '2d', disposicion: 'hoja', partes, marcas: [], agua: 1, completo: 2, segundos: 3 });
 const sacar = () => filas.splice(0).map(f => [...f.blobs, ...f.doubles].join('/'));
 
-esperar('acepta una visita', await mandar('uso', visita(['regla', 'ayuda-abierta', 'ayuda-whatsapp', 'ayuda-sumado', 'ayuda-sigue'])) === 204);
+esperar('acepta una visita', await mandar('uso', visita(['regla', 'ayuda-abierta', 'ayuda-whatsapp', 'ayuda-sumado'])) === 204);
 let dio = sacar();
 esperar('de Ayuda, una fila por cosa, y lo que cuenta el Worker no se repite', dio.join() === 'Entró a Ayuda//2,Tocó WhatsApp//2', dio);
 esperar('la visita se guarda entera como siempre', visitas.length === 1 && visitas[0].blobs[2].includes('|regla|ayuda-abierta|') && visitas[0].doubles.join() === '2,1,1,2,3', visitas);
@@ -26,11 +26,6 @@ esperar('acepta un lugar', await mandar('api/ayuda', { tipos: ['comida', 'donar'
 dio = sacar();
 esperar('un lugar nuevo se cuenta una vez, con lo que ofrece', dio.join() === 'Sumó un lugar/comida,donar/1', dio);
 esperar('un lugar rechazado no se cuenta', await mandar('api/ayuda', { tipos: [], nombre: 'Lugar', lon: -57.6, lat: -25.29 }) === 400 && !filas.length, filas);
-await mandar('api/ayuda/aviso', { id: 1, sigue: true });
-await mandar('api/ayuda/aviso', { id: 1, sigue: false });
-await mandar('api/ayuda/aviso', { id: 99, sigue: false });
-dio = sacar();
-esperar('las respuestas a "¿Sigue ahí?", solo si el lugar existe', dio.join() === 'Dijo que un lugar sigue//1,Dijo que un lugar ya no está//1', dio);
 
 // Las consultas de panel.md nombran cosas que existen.
 const leer = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

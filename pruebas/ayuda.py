@@ -60,14 +60,8 @@ def probar_api():
     esperar('rechaza otro sitio', pedir('api/ayuda', BUENO, Origin='https://otro.example')[0] == 403)
     esperar('otra dirección no existe', pedir('api/ayuda/nada', BUENO)[0] == 404)
     esperar('/uso sigue rechazando lo roto', pedir('uso', b'hola')[0] == 400)
-    esperar('un número raro en el aviso', pedir('api/ayuda/aviso', {'id': '1 OR 1=1', 'sigue': False})[0] == 400)
-    a_la_vista = lambda: any(p['id'] == lugar['id'] for p in pedir('api/ayuda')[1]['lugares'])
-    avisar = lambda sigue: pedir('api/ayuda/aviso', {'id': lugar['id'], 'sigue': sigue})[0]
-    avisos = [avisar(False), avisar(False), avisar(True), avisar(False), avisar(False)]
-    esperar('dos "ya no está", un "sigue" y dos más: queda', avisos == [204] * 5 and a_la_vista(), avisos)
-    esperar('al tercero seguido, sale', avisar(False) == 204 and not a_la_vista())
-    esperar('después de salir, "sigue" no lo devuelve', avisar(True) == 404)
-    seguidos = [pedir('api/ayuda/aviso', {'id': 999999, 'sigue': True}, CF_Connecting_IP='10.9.9.9')[0] for _ in range(14)]
+    esperar('ya no se pregunta si sigue: esa dirección no existe', pedir('api/ayuda/aviso', {'id': lugar['id'], 'sigue': False})[0] == 404)
+    seguidos = [pedir('api/ayuda', BUENO | {'tipos': []}, CF_Connecting_IP='10.9.9.9')[0] for _ in range(14)]
     esperar('corta a quien manda muchos seguidos', 429 in seguidos, seguidos)
 
 
@@ -109,7 +103,7 @@ def sumar(p, lab, tocar, nombre):
     tocar('#mandar-lugar')
     p.wait_for_selector('.lugar-ayuda')
     ficha = p.inner_text('.lugar-ayuda')
-    esperar('aparece en el momento, como texto', '<b>x</b>' in ficha and 'Nadie lo comprobó' in ficha and 'ya está en el mapa' in ficha, ficha)
+    esperar('aparece en el momento, como texto', '<b>x</b>' in ficha and 'Lo informó una persona hoy.' in ficha and 'ya está en el mapa' in ficha and 'comprobó' not in ficha and 'Sigue' not in ficha, ficha)
     esperar('dice las dos cosas que elegí', 'Da comida o víveres' in ficha and 'Recibe donaciones' in ficha, ficha)
     dibujos = p.evaluate('''() => { const antes = filtro, r = ['', 'donar', 'comida', 'salud'].map(f => { filtro = f; reflejarAyuda(); return vigentes().filter(a => !f || a.tipos.includes(f)).includes(ayudas[0]) ? tipoDelPin(ayudas[0]) : null; }); filtro = antes; reflejarAyuda(); return r; }''')
     esperar('sale en los dos filtros, con el dibujo de cada uno', dibujos == ['comida', 'donar', 'comida', None], dibujos)
@@ -165,11 +159,6 @@ def probar_telefono(lab):
     probar_ficha(p)
     p.evaluate("document.getElementById('ficha').close()")
     sumar(p, lab, p.tap, 'telefono')
-    # ¿sigue?
-    p.evaluate("(() => { document.getElementById('ficha').close(); mostrarFicha(globo([fichaDeAyuda(ayudas[0])]), null); })()")
-    p.tap('.sigue button:last-child'); p.wait_for_function("document.querySelector('.sigue').textContent.startsWith('Gracias')")
-    p.evaluate("(() => { document.getElementById('ficha').close(); mostrarFicha(globo([fichaDeAyuda(ayudas[0])]), null); })()")
-    esperar('cada navegador contesta una vez', p.evaluate("document.querySelectorAll('.sigue button').length") == 0)
     p.evaluate("document.getElementById('ficha').close()")
     p.tap('#volver-al-rio'); p.evaluate("irALugar('')"); lab.esperar_mapa(p, 600)   # el mapa quedó donde se sumó el lugar, que puede no tener prensa cerca
     despues = p.evaluate(A_LA_VISTA)
@@ -180,7 +169,7 @@ def probar_telefono(lab):
     p.tap('#ayuda-mapa'); p.wait_for_timeout(500)
     esperar('y abre Ayuda', p.evaluate('enAyuda') and p.is_visible('#ayuda'))
     anotadas = set(p.evaluate('[...uso.partes]'))
-    faltan = {'ayuda-abierta', 'ayuda', 'ayuda-mapa', 'ayuda-donar', 'ayuda-lista', 'ayuda-lugar', 'ayuda-sumar', 'ayuda-formulario', 'ayuda-sumado', 'ayuda-no-esta'} - anotadas
+    faltan = {'ayuda-abierta', 'ayuda', 'ayuda-mapa', 'ayuda-donar', 'ayuda-lista', 'ayuda-lugar', 'ayuda-sumar', 'ayuda-formulario', 'ayuda-sumado'} - anotadas
     esperar('se anota lo que se usó', not faltan, faltan)
     envio = {'v': 1, 'primera': 1, 'peso': 2, 'modo': '2d', 'disposicion': 'hoja', 'partes': sorted(anotadas), 'marcas': [], 'agua': 1, 'completo': 2, 'segundos': 3}
     esperar('el contador lo acepta', pedir('uso', envio)[0] == 204, sorted(anotadas))

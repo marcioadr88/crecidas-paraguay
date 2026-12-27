@@ -35,7 +35,6 @@ from urllib.parse import unquote
 RAIZ = Path(__file__).resolve().parent.parent
 CARPETA = RAIZ / "datos/ayuda"
 DEL_PORTAL, ENLACES, LUGARES = CARPETA / "portal.json", CARPETA / "enlaces.json", CARPETA / "lugares.csv"
-AVISOS_PARA_SACARLO = 3   # el mismo de servidor/ayuda.js
 PORTAL = "https://emergencia.asuncion.gov.py/"
 QUE_DONAR = "Alimentos no perecederos, agua, ropa y calzado en buen estado, frazadas, higiene, limpieza, chapas y carpas"   # resumen de "Qué donar", del portal
 MESES = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"]
@@ -189,10 +188,10 @@ def base(orden):
 
 
 def gente():
-    filas = base("SELECT id, tipos, nombre, detalle, horario, telefono, lon, lat, creado, avisos, oculto FROM lugares ORDER BY id DESC LIMIT 200")["results"]
+    filas = base("SELECT id, tipos, nombre, detalle, horario, telefono, lon, lat, creado, oculto FROM lugares ORDER BY id DESC LIMIT 200")["results"]
     for f in filas:
         cuando = en_paraguay(f["creado"])
-        estado = "  SACADO" if f["oculto"] else f"  {f['avisos']} dicen que no está" if f["avisos"] else ""
+        estado = "  SACADO" if f["oculto"] else ""
         print(f"{f['id']:4}  {cuando:%d-%m %H:%M}  {f['tipos']}: {f['nombre']}{estado}\n      {' | '.join(x for x in (f['detalle'], f['horario'], f['telefono']) if x) or 'sin más datos'}\n      https://www.google.com/maps?q={f['lat']},{f['lon']}")
     print(f"{len(filas)} lugares sumados por la gente")
 
@@ -203,10 +202,10 @@ def en_paraguay(iso):
 
 def numeros(dias):
     """Lo que sumó la gente. Cuánta gente entra a Ayuda y qué toca está en el panel de Cloudflare: ver panel.md."""
-    filas = base("SELECT tipos, creado, avisos, oculto FROM lugares")["results"]
+    filas = base("SELECT tipos, creado, oculto FROM lugares")["results"]
     hoy = datetime.now(PARAGUAY).date()
     nuevas = [f for f in filas if (hoy - en_paraguay(f["creado"]).date()).days < dias]
-    a_mano, por_avisos = sum(bool(f["oculto"]) for f in filas), sum(not f["oculto"] and f["avisos"] >= AVISOS_PARA_SACARLO for f in filas)
+    sacados = sum(bool(f["oculto"]) for f in filas)
     print(f"Lugares que sumó la gente: {len(nuevas)} en los últimos {dias} días, {len(filas)} en total")
     for n in range(dias - 1, -1, -1):
         dia = hoy - timedelta(days=n)
@@ -215,7 +214,7 @@ def numeros(dias):
     if filas:
         tipos = Counter(t for f in filas for t in f["tipos"].split(","))
         print("  De todos: " + ", ".join(f"{n} {t}" for t, n in tipos.most_common()) + " (uno puede ser varias cosas)")
-        print(f"  A la vista, {len(filas) - a_mano - por_avisos}. Sacados a mano, {a_mano}. Sacados porque {AVISOS_PARA_SACARLO} dijeron que ya no están, {por_avisos}")
+        print(f"  A la vista, {len(filas) - sacados}. Sacados a mano, {sacados}")
 
 
 def main():

@@ -5,7 +5,7 @@
 //   blob2    en un lugar nuevo, qué ofrece
 //   double1  cuántas visitas representa: la página cuenta una de cada tantas. Lo que pasa por el Worker se cuenta entero, con 1
 
-// Lo que cuenta la página. Sumar un lugar y decir si sigue no están acá: los cuenta el Worker cuando los guarda, sin muestra.
+// Lo que cuenta la página. Sumar un lugar no está acá: lo cuenta el Worker cuando lo guarda, sin muestra.
 const DE_LA_PAGINA = {
   'ayuda-abierta': 'Entró a Ayuda',
   'enlace-ayuda-directo': 'Llegó por el enlace /ayuda',
