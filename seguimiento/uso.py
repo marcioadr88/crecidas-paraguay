@@ -95,6 +95,7 @@ PARTES = {
     'ciudad-mariano-roque-alonso': 'Fue a Mariano Roque Alonso en el mapa de Asunción',
     'ciudad-limpio': 'Fue a Limpio en el mapa de Asunción',
     'ciudad-san-antonio': 'Fue a San Antonio en el mapa de Asunción',
+    'ciudad-san-bernardino': 'Fue a San Bernardino en el mapa de Asunción',
     'ciudad-villeta': 'Fue a Villeta en el mapa de Asunción',
     'enlace-ciudad': 'Fue a proponer otra ciudad',
     'enlace-pasos': 'Fue a los pasos para otra ciudad',

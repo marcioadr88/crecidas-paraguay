@@ -147,7 +147,7 @@ AGUA = ["evacuac", "aguas", "muro de", "emergencia", "motobomba", "bajo el agua"
 
 
 # Las ciudades vecinas van en el mapa de Asunción. Se nombran por mil cosas: la nota tiene que hablar también del agua.
-VECINAS = ["roque alonso", "limpio", "piquete cue", "remanso", "villa hayes", "villeta", "guyrati"]
+VECINAS = ["roque alonso", "limpio", "piquete cue", "remanso", "villa hayes", "villeta", "guyrati", "san bernardino", "san ber", "ypacarai", "tarumandy", "ecovia", "rio salado"]
 
 
 def ciudades_de(url, titulo):

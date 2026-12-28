@@ -23,11 +23,11 @@ Después entrar a <http://127.0.0.1:8765>.
 
 - **El visor es un simulador:** se elige un nivel del río entre 1,50 y 12 m y pinta hasta dónde llegaría el agua. Va desde un río bajo, sin inundación, hasta casi 3 m más que el récord. Funciona en teléfono.
 - **Con 5,50 m ya hay inundación.** Es la alerta roja de la Municipalidad; la amarilla es 4,50 m ([Portal Municipal de Emergencia](https://emergencia.asuncion.gov.py/)). La prensa informó agua del río en la Chacarita con 4,53 a 4,75 m ([más abajo](#con-qué-nivel-empieza-la-inundación)).
-- **Sin corregir, el modelo de 30 m acertó a una cuadra en 53 de 57 lugares conocidos (93,0 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
-- **Corregido con lo observado, acertó en 56 de 57 (98,2 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 42 de 57.
+- **Sin corregir, el modelo de 30 m acertó a una cuadra en 55 de 59 lugares conocidos (93,2 %).** El criterio fijado de antemano era 90 %. Hasta el 17-12-2026 eran 35 de 39 (89,7 %): llegó al 90 % porque los lugares sumados después caen donde el modelo ya mojaba, no porque el modelo mejorara.
+- **Corregido con lo observado, acertó en 58 de 59 (98,3 %).** Cada lugar se probó sin usarlo en la corrección. En el punto exacto, 44 de 59.
 - **Se corrigió con 40 fotos de satélite** tomadas desde 2014 con el río entre 1,69 y 7,88 m. En suelo abierto, el modelo sin corregir dejaba seco 54 % de lo que las fotos muestran seco; corregido, 98 %.
 - **Hay 47 fotos de prensa ubicadas en el mapa,** de cinco crecidas. No se usan para corregir. La simulación coincide con 44 a una cuadra o menos.
-- **Mariano Roque Alonso, Limpio, San Antonio y Villeta están en el mismo mapa, con otro modelo y muchos menos datos:** cómo se hizo y qué acierta, [al norte](#mariano-roque-alonso-y-limpio) y [al sur](#san-antonio-y-villeta). Las cifras de arriba son solo de Asunción.
+- **Mariano Roque Alonso, Limpio, San Bernardino, San Antonio y Villeta están en el mismo mapa, con otro modelo y muchos menos datos:** cómo se hizo y qué acierta, [al norte](#mariano-roque-alonso-y-limpio), [al este](#san-bernardino-y-la-ruta-que-viene-de-luque) y [al sur](#san-antonio-y-villeta). Las cifras de arriba son solo de Asunción.
 - **Entre casas y bajo árboles el satélite no ve el suelo.** Ahí solo corrigen los informes de prensa, y lejos de ellos puede marcar agua de más.
 - **Sirve para orientar por zonas.** No sirve para decir "esta casa se inunda". El visor lo avisa en tres lugares.
 - **Se puede publicar sin fines comerciales.** El terreno (FABDEM) tiene licencia CC BY-NC-SA 4.0: hay que citarlo y compartir lo derivado con la misma licencia. El visor ya lo dice en "Fuentes".
@@ -45,7 +45,7 @@ El cero de la regla del Puerto de Asunción está en 54,04 msnm; una medición d
 | 7,72 m | 61,76 msnm | Pronóstico de la DMH para el 28-12-2026, ±0,20 m ([boletín del 14-12](https://www.meteorologia.gov.py/wp-content/uploads/2026/12/Boletin_hidrologico_14dic2026.pdf)) |
 | 8,20 m | 62,24 msnm | Proyección de la Municipalidad para fin de diciembre ([Municipalidad, 14-12](https://www.asuncion.gov.py/dggrrd/rio-paraguay-sigue-en-ascenso-y-podria-alcanzar-los-820-metros-a-finales-de-diciembre-en-asuncion)) |
 | 9,01 m | 63,05 msnm | Récord hasta esta crecida, 29-05-1983 ([DMH](https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218)) |
-| 9,17 m | 63,21 msnm | El más alto que publicó la DMH: dato del 27-12-2026. El récord de 1983 lo pasó el 26-12, con 9,09 m ([DMH](https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218)). Puede seguir subiendo |
+| 9,23 m | 63,27 msnm | El más alto que publicó la DMH: dato del 28-12-2026. El récord de 1983 lo pasó el 26-12, con 9,09 m ([DMH](https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218)). Puede seguir subiendo |
 | 9,96 m | 64 msnm | Cota de la Costanera y de los rellenos de la Franja Costera ([anexo de estudios](anexos/estudios-inundacion.md)) |
 
 ## Visor
@@ -110,7 +110,7 @@ Al tocar un punto rojo lleno se ve la foto de prensa de ese lugar:
 - **Franja de la regla:** amarilla desde 4,50 m y roja desde 5,50 m, las alertas de la Municipalidad de Asunción. Al lado del nivel dice "Sin alerta", "Alerta amarilla" o "Alerta roja"; en las ciudades vecinas agrega "en Asunción", porque no son de ahí.
 - **Foto satelital:** al tocar una marca que dice "foto satelital" se sigue viendo la simulación y aparece un control que va de "Simulación" a "Foto satelital". Al moverlo, la imagen real de ese día se ve encima, más o menos transparente. Al mover la regla del nivel, la foto se va.
 - **Línea de rayas:** el límite del área simulada.
-- **Rayado gris, "sin simular":** dos rellenos más nuevos que el mapa de alturas, el del puerto y los depósitos de Mariano Roque Alonso y el de enfrente, en el Chaco.
+- **Rayado gris, "sin simular":** dos rellenos más nuevos que el mapa de alturas, el del puerto y los depósitos de Mariano Roque Alonso y el de enfrente, en el Chaco, y la ruta Luque - San Bernardino donde cruza el valle del Salado, que va más alta que el campo.
 
 **Por qué la foto y el azul no coinciden en todo.** El azul es un cálculo y la foto es lo que se vio. El modelo se ajusta para que toda el agua de la foto quede dentro del azul. El azul llega más lejos donde hay árboles o casas, que tapan el agua, o donde el modelo marca de más.
 
@@ -129,7 +129,7 @@ Al tocar un punto rojo lleno se ve la foto de prensa de ese lugar:
 **Los datos, siempre al día.** La página se actualiza todos los días y el navegador guarda copias de lo que baja. Para que nadie vea el dato de ayer, y sin bajar todo de nuevo en cada visita:
 
 - **Por el nivel, las marcas y los lugares pregunta siempre al servidor,** diga lo que diga el alojamiento sobre cuánto guardarlos. Son dos archivos que pesan 9 kB entre los dos.
-- **La simulación, que es lo pesado, va en cuatro archivos, uno por zona, y cada uno lleva en el nombre una huella de su contenido** (`simulacion-cd9b0549ea.webp`). El nombre lo dice el archivo del nivel: si la simulación cambia, cambia el nombre. Por eso el navegador usa su copia sin preguntar y la baja una sola vez.
+- **La simulación, que es lo pesado, va en cinco archivos, uno por zona, y cada uno lleva en el nombre una huella de su contenido** (`simulacion-cd9b0549ea.webp`). El nombre lo dice el archivo del nivel: si la simulación cambia, cambia el nombre. Por eso el navegador usa su copia sin preguntar y la baja una sola vez.
 - **Las fotos satelitales llevan la fecha en el nombre** y no cambian: una foto nueva es un archivo nuevo.
 - **Si la pestaña quedó abierta,** al volver a ella pregunta otra vez, como mucho cada cinco minutos. Si hay datos nuevos, o si cambió el día, se carga sola de nuevo.
 - **Se comprobó en Chromium (`pruebas/cache.py`) y en Safari de iOS, en el simulador (`pruebas/ios_cache.py`).** Las dos cambian el nivel y agregan un lugar entre dos visitas, con alojamientos de mentira: uno manda guardar todo un día, otro diez minutos (lo que hace [GitHub Pages](https://pages.github.com/), visto el 16-12-2026), otro no dice nada y otro manda preguntar siempre. Antes de este cambio, con los tres primeros la segunda visita mostraba el nivel viejo. Ahora todos muestran el nuevo y ninguno vuelve a pedir la simulación.
@@ -166,7 +166,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 
 **El nombre de la ciudad, en el título,** abre la lista de ciudades. En teléfono y tableta en vertical hay además un botón sobre el mapa, arriba a la izquierda, con el nombre y "Ver otras ciudades": queda a la vista también con el tablero achicado. La lista termina con un enlace al formulario para proponer otra. Hay dos clases:
 
-- **En este mismo mapa: Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta.** Todo va con la regla de Asunción; en Villeta, que tiene la suya, el tablero dice además cuánto marcó ese día o cuánto marcaría. Elegir una mueve el mapa y cambia la dirección: `/`, `/mariano-roque-alonso`, `/limpio`, `/san-antonio` y `/villeta`. La simulación y las fotos de cada zona se bajan cuando el mapa se acerca a ella. Quien entra por uno de esos enlaces ve el mapa ya ubicado ahí. `/asuncion`, `/mra`, `/mariano` y `/roque-alonso` llevan a la que corresponde (`visor/_redirects`).
+- **En este mismo mapa: Asunción, Mariano Roque Alonso, Limpio, San Bernardino, San Antonio y Villeta.** Todo va con la regla de Asunción; en Villeta, que tiene la suya, el tablero dice además cuánto marcó ese día o cuánto marcaría. Elegir una mueve el mapa y cambia la dirección: `/`, `/mariano-roque-alonso`, `/limpio`, `/san-bernardino`, `/san-antonio` y `/villeta`. La simulación y las fotos de cada zona se bajan cuando el mapa se acerca a ella. Quien entra por uno de esos enlaces ve el mapa ya ubicado ahí. `/asuncion`, `/mra`, `/mariano`, `/roque-alonso` y `/sanber` llevan a la que corresponde (`visor/_redirects`).
 - **Con su propia página, porque está lejos y tiene su propia regla** (`/concepcion/` y `/vallemi/`). Usan esta misma página, con sus datos: la lista y cómo se arma cada una están en `seguimiento/ciudades.py`. La de Vallemí incluye San Lázaro, Tres Cerros y Puerto Casado (`/vallemi/puerto-casado`), que comparten la regla.
 
 **"Acerca de",** el otro enlace de esa línea, abre su propia hoja: dice quién es el autor, con enlace a su perfil de X, y enlaza a este repositorio; dice cómo colaborar, con los formularios para avisar de un lugar con agua y para proponer otra ciudad (son de Google y no piden cuenta) y con la [guía para otra ciudad](docs/otra-ciudad.md); y dice que la página cuenta las visitas y qué partes se tocan, sin cookies, y que Cloudflare conserva unos días registros técnicos de una parte de los pedidos, que pueden incluir la dirección IP ([según su documentación](https://developers.cloudflare.com/workers/observability/logs/workers-logs/), hasta 7 días).
@@ -182,7 +182,7 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **Las fotos de prensa son de cada medio.** El visor no las copia: las muestra desde el sitio del medio, con el crédito y el enlace a la nota. Si un medio pide sacarlas, se borra su fila en `datos/fotos_prensa/` y se corren de nuevo `validacion/fotos_prensa.py`, `validacion/medir.py` y `visor/armar.py`. Si el medio mueve o borra la imagen, el punto queda con el texto y el enlace.
 - **El lugar de cada foto sale del pie de foto o del texto de la nota,** no de mirar la imagen. Puede estar corrido una o dos cuadras; cada fila guarda su incertidumbre.
 - **Por debajo de 5,87 m no hay informes de prensa para corregir.** El visor lo avisa entre 4,50 y 5,87 m: entre las casas puede marcar agua de más.
-- **Por encima del récord, que es el nivel más alto que publicó la DMH (9,17 m el 27-12-2026), nunca se registró.** Es solo el cálculo, sin nada con qué compararlo. La Costanera queda seca hasta su cresta, que el río taparía con 9,96 m.
+- **Por encima del récord, que es el nivel más alto que publicó la DMH (9,23 m el 28-12-2026), nunca se registró.** Es solo el cálculo, sin nada con qué compararlo. La Costanera queda seca hasta su cresta, que el río taparía con 9,96 m.
 - **Si la DMH publica un nivel más alto que el récord,** ese día pasa a ser el récord de la regla y del aviso de la página, sin tocar nada (`record_de()`, en `visor/armar.py`). El gráfico de la subida sigue comparando con el de 1983. El 24-12-2026 a las 21:00 la ANNP midió 9,02 m ([ABC Color](https://www.abc.com.py/nacionales/2026/12/24/record-historico-rio-paraguay-supera-la-marca-de-1983-y-asuncion-esta-bajo-agua/)); el dato de la DMH de ese día, que es el que usa la página, fue 8,94 m, y el del 25-12-2026, 9,01 m, igual al récord. Lo pasó el 26-12-2026, con 9,09 m.
 
 **Por qué en teléfono arranca en 2D.** Se midió cuánto cuesta el 3D en una ventana de teléfono (390 × 664). Fue en Chromium, en una computadora, con la red frenada a 1,6 Mbps y 150 ms de demora y el procesador 4 veces más lento: los valores del perfil "Slow 4G" de [Lighthouse](https://github.com/GoogleChrome/lighthouse/blob/main/docs/throttling.md). La memoria de video y la fluidez salen de `pruebas/costo_3d.py` ([salida](pruebas/costo_3d_resultado.txt)); lo que baja y lo que tarda, de `pruebas/medir_carga.py` ([salida](pruebas/medir_carga_resultado.txt)).
@@ -312,6 +312,13 @@ Los picos salen de la tabla de crecidas del [anexo de estudios](anexos/estudios-
 - **También pasaron** las demás pasadas de Chromium y las páginas de las otras ciudades, sin errores de JavaScript. `subida.py` sigue marcando la falla de 360 × 560 que ya estaba.
 - **No se probó** en Safari ni en un teléfono.
 
+**Después de sumar San Bernardino y la ruta que viene de Luque** (28-12-2026), sobre la página final:
+
+- **Chromium:** `ciudades.py` en ocho tamaños, `zonas.py`, `tamanios.py`, `gestos.py`, `regresion.py`, `acerca.py`, `novedades.py`, `hoy.py`, `uso.py`, `carga.py`, `ayuda.py compu` y las páginas de las otras ciudades, sin errores de JavaScript. `acercar.py` y `cache.py` pasaron antes de los últimos retoques de encuadre y de textos.
+- **La simulación de Asunción y la del sur son idénticas a las de antes.** La del norte y la del este cambian solo junto a la ruta y al valle.
+- **En teléfonos se abre sobre la ruta y el norte del lago;** el pueblo queda debajo del tablero y se ve al achicarlo o mover el mapa.
+- **No se probó** en Safari ni en un teléfono. No se volvió a medir cuánto tarda en cargar.
+
 **Después de sumar el botón de la ciudad sobre el mapa** (22-12-2026), sobre la página final:
 
 - **Chromium, `ciudades.py`:** en las cinco pantallas con el tablero abajo, el botón se ve entero con el tablero abierto y achicado, no toca los botones del mapa y abre la lista. En las otras tres no está, porque el título se ve siempre.
@@ -391,6 +398,34 @@ Están en el mismo mapa desde el 22-12-2026. No tienen regla propia: usan la del
 - En Costa Azul (Limpio), con más de 8 m, marca mucha agua entre las casas. No hay informes para saber si es así.
 - [INFERENCIA] Con 8,50 m la simulación tapa los últimos 500 m de la ruta a Piquete Cué. El 21-12, con ese nivel, [Última Hora](https://www.ultimahora.com/piquete-cue-canoas-se-desplazan-sobre-la-ruta-y-250-familias-ya-dejaron-sus-casas) contó que ahí la gente andaba en canoa, sin decir en qué tramo.
 
+## San Bernardino y la ruta que viene de Luque
+
+Están en el mismo mapa desde el 28-12-2026: el valle del Salado, el lago Ypacaraí, San Bernardino y la costa de Areguá. El lago desagua en el río Paraguay por el río Salado; con el río crecido, el agua entra por ese valle. Eso es lo que se simula (`validacion/simular_lago.py`), con la regla de Asunción:
+
+- **La altura del agua es la que tiene el modelo del norte donde el valle cruza su borde** (longitud -57,40), sin sumarle pendiente hacia el lago.
+- **El desfase es de +0,25 m y no de +0,79.** Con el de Asunción mojaba en el valle entre 73 y 79 % del agua que ven las fotos. Se pasa de uno al otro en 2 km, para que el agua no salte.
+- **La ruta va sin simular,** en una franja de 45 m a cada lado (`datos/lago/ruta.geojson`, trazado de OpenStreetMap). El terreno de 30 m no tiene su terraplén. El cartel sobre la ruta dice "Ruta sin simular: no sabemos si se puede pasar"; en un teléfono muy chico (360 × 560) queda tapado por los botones hasta que se mueve el mapa o se achica el tablero.
+
+**Contra 10 fotos de satélite con el río crecido** (de 6,63 a 8,96 m):
+
+| Dónde | Agua vista que moja | Suelo bajo seco que deja seco |
+|---|---|---|
+| Valle del Salado | 93 % | 97 % |
+| Orilla del lago | 6 % | 100 % |
+
+- **El suelo seco lo permiten 8 de las 10 fotos,** hasta 8,01 m; las de 1983 no. Con el río más alto puede marcar agua de más y no se midió.
+- **Eligiendo el desfase sin cada foto y midiendo en esa, da lo mismo:** 93 y 97 %, y las diez veces sale 0,25.
+- **Dos comprobaciones con imágenes que no se usaron para elegirlo.** En la foto del 25-12-2026 (9,01 m, con nubes finas, mirada a ojo) el borde simulado sigue el del agua en las dos orillas del valle, y la ruta y el peaje asoman. En el radar del 19-12-2026 (8,07 m) moja toda el agua que se ve, pero deja seco solo 55 % del suelo donde el radar no ve agua. [INFERENCIA] Parte tiene agua debajo del pasto o de los árboles. El radar deja sin dato la mitad del valle.
+- **En la orilla del lago se queda corta:** hasta 8,01 m no moja nada de lo que ven las fotos (hasta 120 hectáreas alrededor del lago), porque el lago sube por su cuenta. Con 8,96 m moja 80 %.
+
+**La prensa de esta crecida coincide, pero no da un lugar para controlar:** el 23-12-2026, con 8,82 m, [La Nación](https://www.lanacion.com.py/pais/2026/12/23/de-los-incendios-a-la-inundacion-humedales-del-lago-ypacarai-quedaron-bajo-agua/) contó agua a los dos lados de la ruta y la calzada habilitada.
+
+**Lo que no se sabe:**
+
+- Cuánto sube el Salado con la lluvia. En junio de 2015 [tenía cortada esta ruta](https://www.hoy.com.py/nacionales/ruta-luque-san-ber-seguir-clausara-por-desborde-de-ro), que estaba en obra, con el río en 5,11 m en Asunción.
+- A qué altura está la calzada, y con qué nivel la taparía el agua.
+- Cuánto se equivoca entre las casas de San Bernardino y Areguá: no hay ningún informe con calle. La DMH tiene una regla automática en el Club Náutico San Bernardino, pero no se encontró su altura sobre el nivel del mar ni su serie.
+
 ## San Antonio y Villeta
 
 Están en el mismo mapa desde el 22-12-2026, al sur del recuadro de Asunción.
@@ -424,17 +459,17 @@ Todo lo de esta sección es de Asunción.
 
 **El criterio, fijado antes de medir.** Pasa si acierta a una cuadra o menos (100 m) en 9 de cada 10 puntos de control.
 
-### Prueba 1: 57 lugares con nombre
+### Prueba 1: 59 lugares con nombre
 
-Son lugares que la prensa dio por mojados (42) o secos (15) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
+Son lugares que la prensa dio por mojados (44) o secos (15) con el río en un nivel conocido, entre 1983 y diciembre de 2026. Cada uno tiene cita, fuente y coordenada: [anexos/puntos-control.md](anexos/puntos-control.md) y `datos/puntos_control.csv`.
 
 | Variante del modelo, sin ajustar | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 53 de 57 (93,0 %) | 35 de 57 (61,4 %) |
-| FABDEM + Costanera agregada a mano | 53 de 57 (93,0 %) | 36 de 57 (63,2 %) |
-| FABDEM sin tocar | 51 de 57 (89,5 %) | 35 de 57 (61,4 %) |
-| FABDEM con el desfase de altura de +0,79 m | 48 de 57 (84,2 %) | 26 de 57 (45,6 %) |
-| Copernicus GLO-30 sin tocar | 48 de 57 (84,2 %) | 22 de 57 (38,6 %) |
+| FABDEM + Costanera, con el desfase de +0,79 m solo fuera de lo edificado (la base del visor) | 55 de 59 (93,2 %) | 37 de 59 (62,7 %) |
+| FABDEM + Costanera agregada a mano | 55 de 59 (93,2 %) | 38 de 59 (64,4 %) |
+| FABDEM sin tocar | 53 de 59 (89,8 %) | 37 de 59 (62,7 %) |
+| FABDEM con el desfase de altura de +0,79 m | 50 de 59 (84,7 %) | 28 de 59 (47,5 %) |
+| Copernicus GLO-30 sin tocar | 50 de 59 (84,7 %) | 24 de 59 (40,7 %) |
 
 Con FABDEM sin tocar, por crecida:
 
@@ -444,7 +479,7 @@ Con FABDEM sin tocar, por crecida:
 | 2014 (7,20 m) | 2 | 2 | 1 |
 | 2015-16 (6,78 a 7,88 m) | 7 | 6 | 5 |
 | 2019 (6,86 a 7,54 m) | 7 | 6 | 6 |
-| Diciembre 2026 (5,87 a 9,09 m) | 32 | 29 | 21 |
+| Diciembre 2026 (5,87 a 9,17 m) | 34 | 31 | 23 |
 
 Con la base del visor, los 4 lugares donde falla por más de una cuadra son tres puntos de la avenida Stella Maris y la esquina de Presidente Franco y Colón. En los cuatro el modelo se queda corto.
 
@@ -512,22 +547,22 @@ El visor usa el modelo con tres correcciones (`validacion/medir.py`):
 
 Detalle por foto: `datos/validacion_fotos.csv`.
 
-**Prueba con los informes de prensa.** Las fotos no usan los 57 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 57 informes caen en 41 lugares distintos.
+**Prueba con los informes de prensa.** Las fotos no usan los 59 informes de la prueba 1. Los lugares informados sí: por eso se saca un lugar, se ajusta con los demás y se mira si acierta en el que quedó afuera. Los 59 informes caen en 43 lugares distintos.
 
 | | A una cuadra o menos | En el punto exacto |
 |---|---|---|
-| Base del visor, sin corregir | 53 de 57 | 35 de 57 |
-| Solo con las fotos de satélite | 53 de 57 | 37 de 57 |
-| Más los lugares informados, radio de 150 m | 54 de 57 | 40 de 57 |
-| Radio de 250 m, el que usa el visor | 56 de 57 (98,2 %) | 42 de 57 |
-| Radio de 400 m | 56 de 57 | 43 de 57 |
+| Base del visor, sin corregir | 55 de 59 | 37 de 59 |
+| Solo con las fotos de satélite | 55 de 59 | 39 de 59 |
+| Más los lugares informados, radio de 150 m | 56 de 59 | 42 de 59 |
+| Radio de 250 m, el que usa el visor | 58 de 59 (98,3 %) | 44 de 59 |
+| Radio de 400 m | 58 de 59 | 45 de 59 |
 
 - **Pasa el criterio de 90 %.**
 - **Los tres informes que mejoran** son dos de la avenida Stella Maris y el de Presidente Franco y Colón.
-- **El radio se eligió con esta misma prueba.** Con 150 m mejora uno solo a una cuadra. Entre los que dan 56, se usó el más chico.
+- **El radio se eligió con esta misma prueba.** Con 150 m mejora uno solo a una cuadra. Entre los que dan 58, se usó el más chico.
 - **Los informes están agrupados** en Stella Maris, el centro y la costa. A más de 250 m de un informe solo corrigen las fotos de satélite.
 
-Con todos los lugares adentro da 56 de 57 a una cuadra y 53 de 57 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
+Con todos los lugares adentro da 58 de 59 a una cuadra y 55 de 59 en el punto, que no es una prueba. Detalle por informe: `datos/validacion_ajuste.csv`.
 
 ### Prueba 5: 47 fotos de prensa ubicadas
 
@@ -624,13 +659,14 @@ No está publicado en ninguno de los 13 sitios revisados. Hay que pedirlo. Detal
 | Fotos con pocas nubes de las crecidas desde 2014, con el nivel de cada día (143 candidatas) | Planetary Computer y DMH | `datos/escenas_candidatas.csv` |
 | Agua vista por radar, 5 fechas | Sentinel-1 RTC, vía Planetary Computer | `datos/agua/` |
 | Nivel del río en cada fecha y últimos 120 días | DMH | `datos/niveles.csv`, `datos/niveles_diarios.csv` |
-| 57 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
+| 59 lugares mojados o secos | Prensa y Municipalidad | `datos/puntos_control.csv` |
 | 47 fotos de prensa ubicadas (52 encontradas) | 9 medios y el archivo Imagoteca Paraguaya | `datos/fotos_prensa.csv`, `datos/fotos_prensa/` |
 | 5 frases sobre el comienzo de esta crecida | ABC Color, Última Hora, Hoy | `datos/informes_inicio_2026.csv` |
 | Barrios y calles | Municipalidad de Asunción, "Mapa en capas" | `datos/municipalidad/` |
 | Cobertura del suelo de 10 m | ESA WorldCover 2021 | `datos/cobertura_worldcover_2021.tif` |
 | Lectura con la que el modelo corregido moja cada píxel | `validacion/medir.py` | `datos/modelo_lectura.tif` |
 | Mariano Roque Alonso y Limpio: eje del río (OpenStreetMap), rellenos, informes de prensa y resultado de la prueba | Ver [su sección](#mariano-roque-alonso-y-limpio) | `datos/norte/` |
+| San Bernardino y el valle del Salado: franja de la ruta (OpenStreetMap) y resultado de la prueba | Ver [su sección](#san-bernardino-y-la-ruta-que-viene-de-luque) | `datos/lago/` |
 | San Antonio y Villeta: eje del río (OpenStreetMap), niveles de la regla de Villeta (DMH), informes de prensa y resultado de la prueba | Ver [su sección](#san-antonio-y-villeta) | `datos/sur/` |
 | Las siete fotos de satélite en color, de todo el mapa | Sentinel-2 (ESA) y Landsat 4, 5 y 8 (USGS y NASA), vía Planetary Computer | `datos/fotos/` |
 
@@ -666,6 +702,7 @@ Más fuentes de elevación, licencias y enlaces: [anexos/elevacion-datos.md](ane
 - Cuánto moja de más el modelo entre las casas de los Bañados y la Chacarita. Las fotos de satélite solo corrigen el suelo abierto.
 - El modelo corregido lejos de los 26 lugares informados, salvo en suelo abierto.
 - Mariano Roque Alonso y Limpio entre las casas, y sobre todo en Costa Azul: hay cuatro informes de prensa en dos lugares.
+- San Bernardino y Areguá entre las casas: no hay informes de prensa con calle.
 - San Antonio y Villeta entre las casas: hay siete informes de prensa en seis lugares, todos pegados al río y todos con agua.
 - Si el desfase de +0,79 m vale bajo los árboles. Se midió en suelo abierto y se aplicó a todo lo que no es edificado. [INFERENCIA]
 - La simulación por debajo de 4,5 m: entre 1,7 y 2,3 m acertó menos de la mitad del agua nueva de las fotos que no usó.
@@ -705,11 +742,12 @@ uv run validacion/fotos_prensa.py
 uv run validacion/medir.py
 uv run validacion/simular_norte.py
 uv run validacion/simular_sur.py
+uv run validacion/simular_lago.py
 uv run visor/bajar_fotos.py
 uv run visor/armar.py
 ```
 
-`simular_norte.py` y `simular_sur.py` son los modelos de las ciudades vecinas: se corren una sola vez, después de los dos primeros. El resto, desde `agua_satelite.py`, es lo que hay que repetir al sumar una fecha, un informe o una foto. `validacion/buscar_escenas.py` lista las fotos de satélite con pocas nubes y el nivel de cada día; con esa lista se eligieron las fechas. `validacion/sesgo.py` mide el desfase del modelo contra las fotos. `validacion/hoja_de_fotos.py` arma una hoja con las fotos de prensa de un CSV, para mirarlas antes de aceptarlas. `datos/puntos_control.csv` se armó a mano; el método está en [anexos/puntos-control.md](anexos/puntos-control.md). Las filas de `datos/fotos_prensa/` las buscaron tres agentes con reglas fijas (frase textual que diga el lugar, imagen que responda, coordenadas de OpenStreetMap) y después se miró cada foto.
+`simular_norte.py`, `simular_sur.py` y `simular_lago.py` son los modelos de las ciudades vecinas: se corren una sola vez, después de los dos primeros. El resto, desde `agua_satelite.py`, es lo que hay que repetir al sumar una fecha, un informe o una foto. `validacion/buscar_escenas.py` lista las fotos de satélite con pocas nubes y el nivel de cada día; con esa lista se eligieron las fechas. `validacion/sesgo.py` mide el desfase del modelo contra las fotos. `validacion/hoja_de_fotos.py` arma una hoja con las fotos de prensa de un CSV, para mirarlas antes de aceptarlas. `datos/puntos_control.csv` se armó a mano; el método está en [anexos/puntos-control.md](anexos/puntos-control.md). Las filas de `datos/fotos_prensa/` las buscaron tres agentes con reglas fijas (frase textual que diga el lugar, imagen que responda, coordenadas de OpenStreetMap) y después se miró cada foto.
 
 ## Anexos
 

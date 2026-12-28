@@ -8,7 +8,7 @@
 <meta name="darkreader-lock">
 <meta name="theme-color" content="#F7F8F5">
 <title>Crecida del río Paraguay en Asunción: simulador</title>
-<meta name="description" content="Elegí un nivel del río Paraguay y mirá hasta dónde llegaría el agua en Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta. Simulación aproximada, no oficial, con fotos de satélite y de prensa de esta crecida y de las anteriores.">
+<meta name="description" content="Elegí un nivel del río Paraguay y mirá hasta dónde llegaría el agua en Asunción, Mariano Roque Alonso, Limpio, San Bernardino, San Antonio y Villeta. Simulación aproximada, no oficial, con fotos de satélite y de prensa de esta crecida y de las anteriores.">
 <!-- El ícono va dentro de la página: para publicarla alcanza con este archivo y la carpeta de datos. -->
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAMAAABEpIrGAAAAP1BMVEX///8ZX8AQW8EQXMQjacgZYsYvccpWi9O4zejW4exvnNgrS3bz9fPS09IVOGZDR0xma24fJSwjKC6gsMO+w8cek+N8AAAAAXRSTlMAQObYZgAAAKxJREFUOMvVk9sSgyAMRCGUm5Vao///rS0gEqdEZhxfep4U12TdcYWISFA/gBSFR+NxYpNIxQLp/XqvTeY4o863zifcoPezJ1mg3bjhDVlSBxhfBKOtS0S9NCHO5wXwmiJvzwtmRJynwK9YQuTEQ9fkmmPomEw2GQFmvjY5k2siXDfpbkkS/zNJoCZbSUoSVNMkcTmUz1g0LQb5743N6GO1gK+e6pQT9nqflPsDficV6qUuxUAAAAAASUVORK5CYII=">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23105CC4'/%3E%3Crect x='11' y='4' width='10' height='24' rx='2' fill='%23F7F8F5'/%3E%3Cpath d='M11 9h5M11 14h7M11 19h5M11 24h7' stroke='%2310161D' stroke-width='2'/%3E%3C/svg%3E">
@@ -94,10 +94,11 @@ p { margin: 0; }
 .cabecera { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 h1 { min-width: 0; font: 600 18px/1.15 "Barlow Condensed", Barlow, sans-serif; margin: 0; letter-spacing: 0.01em; }
 @media (max-width: 374px), (max-height: 420px) { h1.largo { font-size: 16px; } }   /* "Roque Alonso", en una línea */
+@media (max-height: 420px) { h1.largo { font-size: 15px; } }   /* "San Bernardino", en el tablero angosto de un teléfono acostado */
 /* El nombre de la ciudad abre la lista. Se ve como un enlace, con la flecha de "hay más para elegir". */
 .ciudad { position: relative; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; color: var(--rio); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; white-space: nowrap; cursor: pointer; }
 .ciudad::after { content: ""; position: absolute; inset: 0 -8px -20px; }   /* más lugar para el dedo, solo hacia abajo: arriba está el asa */
-.largo .ciudad::after { bottom: -23px; }   /* la letra más chica achica también esto */
+.largo .ciudad::after { bottom: -24px; }   /* la letra más chica achica también esto */
 /* Con el tablero abajo, la ciudad está además sobre el mapa: el título se esconde al achicar el tablero, y así se ve siempre que hay otras. */
 .ciudad-mapa {
   position: absolute; z-index: 3; top: calc(var(--sobra) + 10px + env(safe-area-inset-top)); left: calc(var(--mapa-desde) + 10px);
@@ -648,7 +649,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
 <dialog id="bienvenida" aria-labelledby="titulo-bienvenida">
   <div class="hoja">
     <h2 id="titulo-bienvenida">Antes de usarlo</h2>
-    <p>Esto es una simulación aproximada. Muestra hasta dónde llegaría el agua del río Paraguay en Asunción, Mariano Roque Alonso, Limpio, San Antonio y Villeta con el nivel que elijas.</p>
+    <p>Esto es una simulación aproximada. Muestra hasta dónde llegaría el agua del río Paraguay en Asunción, Mariano Roque Alonso, Limpio, San Bernardino, San Antonio y Villeta con el nivel que elijas.</p>
     <ul>
       <li>No es un pronóstico ni un mapa oficial.</li>
       <li>Puede errar por una cuadra o más.</li>
@@ -684,6 +685,15 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
       <li>El Salado y el Itay se ven crecidos solo por el agua que les entra del río Paraguay. El 21 de diciembre, la Municipalidad de Limpio dijo que <a href="https://www.ultimahora.com/piquete-cue-canoas-se-desplazan-sobre-la-ruta-y-250-familias-ya-dejaron-sus-casas" rel="noopener">también presionaban con agua propia</a> en Piquete Cué. Con lluvia fuerte <a href="https://www.hoy.com.py/nacionales/2024/04/24/limpio-bajo-agua-tras-intensas-lluvias-y-desborde-de-arroyo" rel="noopener">los arroyos desbordan solos</a>, como en abril de 2024.</li>
       <li>En Costa Azul, con más de 8 m, marca mucha agua entre las casas. No encontramos informes para saber si es así.</li>
       <li id="norte-rellenos"></li>
+    </ul>
+
+    <h3>En San Bernardino y la ruta que viene de Luque</h3>
+    <ul>
+      <li>El lago Ypacaraí desagua en el río Paraguay por el río Salado. Con el río Paraguay crecido, el agua entra por ese valle: eso es lo que se simula, con la regla de Asunción.</li>
+      <li>La ruta va rayada, sin simular: está más alta que el campo y el mapa de alturas no lo muestra. <strong>Este mapa no dice si se puede pasar.</strong> El 23 de diciembre, con 8,82 m, <a href="https://www.lanacion.com.py/pais/2026/12/23/de-los-incendios-a-la-inundacion-humedales-del-lago-ypacarai-quedaron-bajo-agua/" rel="noopener">había agua a los dos lados</a> y la calzada seguía habilitada.</li>
+      <li id="lago-fotos"></li>
+      <li>La lluvia no se cuenta, y acá pesa mucho. En junio de 2015 el Salado <a href="https://www.hoy.com.py/nacionales/ruta-luque-san-ber-seguir-clausara-por-desborde-de-ro" rel="noopener">tenía cortada la ruta</a>, que estaba en obra, con el río en 5,11 m en Asunción.</li>
+      <li>En la orilla del lago puede quedarse corta: el lago sube por su cuenta y las fotos muestran agua que la simulación no marca. No encontramos informes de prensa que digan hasta qué calle llegó.</li>
     </ul>
 
     <h3>En San Antonio y Villeta</h3>
@@ -743,6 +753,7 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
       <li><a href="./" data-lugar="" aria-current="page">Asunción <small>Estás acá</small></a></li>
       <li><a href="mariano-roque-alonso" data-lugar="mariano-roque-alonso">Mariano Roque Alonso <small>Estás acá</small></a></li>
       <li><a href="limpio" data-lugar="limpio">Limpio <small>Estás acá</small></a></li>
+      <li><a href="san-bernardino" data-lugar="san-bernardino">San Bernardino <small>Estás acá</small></a></li>
       <li><a href="san-antonio" data-lugar="san-antonio">San Antonio <small>Estás acá</small></a></li>
       <li><a href="villeta" data-lugar="villeta">Villeta <small>Estás acá</small></a></li>
       <li><a href="concepcion/">Concepción</a></li>
@@ -780,6 +791,12 @@ dialog::backdrop { position: absolute; inset: 0 0 calc(-1 * var(--sobra)) 0; bac
   <div class="hoja">
     <h2 id="titulo-novedades">Novedades</h2>
     <p>Lo que se fue sumando a la página. El nivel del río se pone al día todos los días y no figura acá.</p>
+
+    <h3><time datetime="2026-12-28">28 de diciembre de 2026</time></h3>
+    <ul>
+      <li><strong>San Bernardino y la ruta que viene de Luque:</strong> el mapa llega ahora hasta el lago Ypacaraí. Se elige tocando el nombre de la ciudad. La ruta va rayada: el mapa no dice si se puede pasar.</li>
+      <li><strong>El agua llegó a dos refugios:</strong> el de la Cancha Siembra, en Cateura, y el del predio Roggio, sobre Cañadón Chaqueño.</li>
+    </ul>
 
     <h3><time datetime="2026-12-27">27 de diciembre de 2026</time></h3>
     <ul>
@@ -882,6 +899,8 @@ const LUGARES_DEL_MAPA = {
   '': { titulo: 'Asunción', vista: VISTA, costa: [[-57.665, -25.299], [-57.607, -25.262]] },
   'mariano-roque-alonso': { titulo: 'Roque Alonso', vista: { ...VISTA, center: [-57.549, -25.206], zoom: 12.6 }, costa: [[-57.585, -25.225], [-57.525, -25.176]], vecina: true },
   'limpio': { titulo: 'Limpio', vista: { ...VISTA, center: [-57.496, -25.132], zoom: 12.4 }, costa: [[-57.528, -25.165], [-57.462, -25.093]], vecina: true },
+  // La vista incluye la ruta que viene de Luque y su peaje: es lo que cruza el agua
+  'san-bernardino': { titulo: 'San Bernardino', vista: { ...VISTA, center: [-57.352, -25.250], zoom: 11.9 }, costa: [[-57.422, -25.294], [-57.288, -25.194]], vecina: true },
   'san-antonio': { titulo: 'San Antonio', vista: { ...VISTA, center: [-57.576, -25.418], zoom: 12.9 }, costa: [[-57.600, -25.438], [-57.556, -25.396]], vecina: true },
   'villeta': { titulo: 'Villeta', vista: { ...VISTA, center: [-57.5665, -25.5125], zoom: 13 }, costa: [[-57.590, -25.532], [-57.552, -25.492]], vecina: true },
 };
@@ -2241,7 +2260,7 @@ function ponerRellenos(antes) {
     paint: { 'fill-pattern': 'rayas', 'fill-opacity-transition': { duration: 0 } },
   }, antes);
   mapa.addLayer({
-    id: 'rellenos-carteles', type: 'symbol', source: 'rellenos', filter: ['has', 'texto'], minzoom: 11.5,
+    id: 'rellenos-carteles', type: 'symbol', source: 'rellenos', filter: ['has', 'texto'], minzoom: 10,   // en teléfono, San Bernardino se abre con menos de 11
     layout: { 'text-field': ['get', 'texto'], 'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-max-width': 12 },
     paint: { 'text-color': '#10161D', 'text-halo-color': '#F7F8F5', 'text-halo-width': 2 },
   });
@@ -2354,6 +2373,10 @@ function prepararHoja() {
     $('norte-prensa').textContent = `Hay solo ${n.informes} informes de prensa que dicen el lugar: las pescaderías de Remanso y el puerto de Piquete Cué. Acertó a una cuadra en ${n.a_una_cuadra}, pero son muy pocos para medir cuánto se equivoca.`;
     $('norte-rellenos').textContent = `Los dos rellenos rayados, el puerto y los depósitos de Roque Alonso y el de enfrente, en el Chaco, no se simulan: son más nuevos que el mapa de alturas. El ${fechaLarga(n.rellenos_foto)}, con ${metros(n.rellenos_nivel)} m, el satélite vio agua en ${n.rellenos_agua} % del primero.`;
   }
+  if (p.lago) {
+    const n = p.lago;
+    $('lago-fotos').textContent = `Contra ${n.crecidas} fotos de satélite con el río entre ${metros(n.crecidas_desde)} y ${metros(n.fotos_max)} m: en el valle del Salado marca ${n.valle_agua} % del agua que se ve y deja seco ${n.valle_seco} % del suelo bajo que se ve seco. Lo seco se pudo medir solo hasta ${metros(n.seco_max)} m: con el río más alto puede marcar agua de más.`;
+  }
   if (p.sur) {
     const { reglas, costanera, ...n } = p.sur;
     $('sur-reglas').textContent = `Villeta tiene su propia regla y San Antonio no, pero todo este mapa va con la de Asunción. En Villeta el agua se pone a la altura que suele tener su regla con ese nivel en Asunción, y en el medio la diferencia se reparte a lo largo del río. En ${reglas.dias} días con más de ${reglas.desde} m y dato en las dos, la de Villeta se apartó de esa cuenta ${cuanto(reglas.peor)} como mucho.`;
@@ -2383,7 +2406,7 @@ function prepararHoja() {
   if (capas.pedazos) {
     fuente('Rellenos y comprobación del borde del agua en Mariano Roque Alonso y Limpio: imagen del 14 de diciembre de 2026, © Planet Labs PBC, ',
       enlace('Planet Crisis Response', 'https://source.coop/planet/disasterdata'), ', con licencia ', enlace('CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/deed.es'), '.');
-    fuente('Trazado del río, para medir los kilómetros: ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'), '.');
+    fuente('Trazado del río, para medir los kilómetros, y de la ruta Luque - San Bernardino: ', enlace('OpenStreetMap', 'https://www.openstreetmap.org/copyright'), '.');
   }
   if (capas.villeta) fuente('Nivel del río en Villeta: ', enlace('Dirección de Meteorología e Hidrología (DMH)', 'https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086211'), ', regla del puerto de Villeta. Su altura sobre el nivel del mar sale de un ', enlace('informe de la Universidad Católica', 'https://rioparaguay.uc.edu.py/wp-content/uploads/2019/03/Informe-de-Avance-14-IINV-280-30MARZO17.pdf'), ' de 2017.');
   fuente('Costanera y límite de Asunción: Municipalidad de Asunción, "Mapa en capas".');

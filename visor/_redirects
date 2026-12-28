@@ -25,10 +25,13 @@
 /limpio / 200
 /mariano-roque-alonso / 200
 /san-antonio / 200
+/san-bernardino / 200
 /villeta / 200
 /limpio/ /limpio 302
 /mariano-roque-alonso/ /mariano-roque-alonso 302
 /san-antonio/ /san-antonio 302
+/san-bernardino/ /san-bernardino 302
+/sanber /san-bernardino 302
 /villeta/ /villeta 302
 /roque-alonso /mariano-roque-alonso 302
 /mariano /mariano-roque-alonso 302

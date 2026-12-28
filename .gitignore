@@ -8,6 +8,7 @@ contexto/
 datos/*.tif
 datos/norte/*.tif
 datos/sur/*.tif
+datos/lago/*.tif
 datos/agua/
 datos/fotos/
 # La cartografía de la Municipalidad de Asunción no es de este proyecto: se baja de su sitio.

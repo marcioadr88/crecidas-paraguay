@@ -17,7 +17,7 @@ llegaría el agua. Para eso este paso deja escrito:
                                   de bytes.
                                   La huella sale de los píxeles: si la simulación cambia, cambia el
                                   nombre, y el navegador puede guardar el archivo para siempre.
-                                  Son cuatro archivos: el de Asunción y tres para las ciudades vecinas
+                                  Son cinco archivos: el de Asunción y cuatro para las ciudades vecinas
                                   (ver vecinas.py). La página baja cada uno cuando el mapa se acerca a él.
 - visor/datos/fotos/<id>.webp     la foto de satélite de cada crecida, en color, en los mismos pedazos.
 - visor/datos/ayuda.json         dónde donar, dónde retirar comida, albergues y salud (seguimiento/ayuda.py)
@@ -159,8 +159,8 @@ def simulacion(malla, pixel_m):
     lectura = np.where(costanera, np.maximum(lectura, grilla.CRESTA_COSTANERA), lectura)
     # Los pedazos se calculan sobre una sola malla: el margen de error pasa de uno a otro sin cortarse.
     grande, pedazos = vecinas.cuadricula(malla)
-    # Cada modelo vale `tope` fuera de su zona, y el del norte y el del sur no se tocan
-    toda = np.minimum(*(a_web(carpeta / "lectura.tif", grande, "float32", tope, Resampling.bilinear, (LECTURA_DESDE - 1, tope)) for carpeta in vecinas.DATOS.values()))
+    # Cada modelo vale `tope` fuera de su zona. El del norte y el del lago se pisan en 3 km, donde valen lo mismo
+    toda = np.minimum.reduce([a_web(carpeta / "lectura.tif", grande, "float32", tope, Resampling.bilinear, (LECTURA_DESDE - 1, tope)) for carpeta in vecinas.DATOS.values()])
     _, filas, columnas = pedazos[0]
     # Donde se pisan vale la de Asunción. Su ráster termina medio píxel antes que la malla: en esa última fila vale la de la vecina, o quedaría una raya seca
     llega = a_web(DATOS / "modelo_lectura.tif", malla, "float32", -1.0, Resampling.bilinear, (0, tope)) >= 0

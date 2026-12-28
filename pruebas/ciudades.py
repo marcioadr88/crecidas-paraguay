@@ -4,8 +4,8 @@ En teléfonos, teléfono acostado, tableta y computadora comprueba que:
 - el título entre en una línea, sin tocar el interruptor 2D/3D ni tapar el asa del tablero;
 - el toque abra la lista, se anote para el contador, marque la ciudad actual y ofrezca proponer otra;
 - "Cerrar" la cierre y la regla siga andando;
-- las cuatro ciudades vecinas, que están en el mismo mapa, muevan la cámara sin cargar otra página, y que Asunción traiga de vuelta.
-Si el sitio está servido con `wrangler dev`, que `/limpio`, `/villeta` y las otras dos abran el mapa ya ubicado ahí.
+- las cinco ciudades vecinas, que están en el mismo mapa, muevan la cámara sin cargar otra página, y que Asunción traiga de vuelta.
+Si el sitio está servido con `wrangler dev`, que `/limpio`, `/villeta` y las otras tres abran el mapa ya ubicado ahí.
 Después entra a cada ciudad de la lista, y mira que cargue, que su contador llegue a /uso y que se pueda volver.
     ./correr.sh ciudades.py [dirección]     (sin dirección, http://127.0.0.1:8765/)
 """
@@ -85,8 +85,8 @@ def en_el_lugar(p, nombre, lugar, centro):
     esperar(f'{nombre}: queda en {lugar or "asuncion"}', d['actual'] == lugar and d['cuantas'] == 1 and d['direccion'] == '/' + lugar and d['titulo'] in d['pestania'] and d['aLaVista'] and d['pintados'], d)
 
 
-# Un punto que se tiene que ver al ir a cada una: Remanso, Piquete Cué, el Paseo Costero de San Antonio, la Costanera de Villeta y, en Asunción, el centro de su vista
-LUGARES = {'mariano-roque-alonso': [-57.5411, -25.1829], 'limpio': [-57.4910, -25.1012], 'san-antonio': [-57.5808, -25.4123], 'villeta': [-57.5729, -25.5029], '': None}
+# Un punto que se tiene que ver al ir a cada una: Remanso, Piquete Cué, la punta norte del lago Ypacaraí, el Paseo Costero de San Antonio, la Costanera de Villeta y, en Asunción, el centro de su vista
+LUGARES = {'mariano-roque-alonso': [-57.5411, -25.1829], 'limpio': [-57.4910, -25.1012], 'san-bernardino': [-57.3450, -25.2550], 'san-antonio': [-57.5808, -25.4123], 'villeta': [-57.5729, -25.5029], '': None}
 
 
 def recorrer_el_mapa(p, nombre, tocar):
@@ -100,7 +100,7 @@ def recorrer_el_mapa(p, nombre, tocar):
         if lugar in ('', 'mariano-roque-alonso'):   # el nombre más corto de probar y el más largo
             mirar_boton(p, f'{nombre} "{lugar or "asuncion"}"', tocar)
         lab.foto(p, f'{nombre}-{lugar or "asuncion"}')
-    esperar(f'{nombre}: sin cargar otra página, y anotado', p.evaluate("window.__la_misma === true && ['limpio', 'mariano-roque-alonso', 'san-antonio', 'villeta'].every(c => uso.partes.has(`ciudad-${c}`))"))
+    esperar(f'{nombre}: sin cargar otra página, y anotado', p.evaluate("window.__la_misma === true && ['limpio', 'mariano-roque-alonso', 'san-bernardino', 'san-antonio', 'villeta'].every(c => uso.partes.has(`ciudad-${c}`))"))
 
 
 def mirar(p, nombre, tocar):

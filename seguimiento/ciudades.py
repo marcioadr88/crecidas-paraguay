@@ -32,9 +32,9 @@ CIUDADES = [
         "nombre": "Asunción", "pagina": "visor",
         "nivel": ["validacion/agua_satelite.py"], "armar": ["visor/armar.py"],
         "necesita": "datos/modelo_lectura.tif",   # sin esto no se puede armar: pasa en una copia recién bajada del repositorio
-        "bbox": (-57.72, -25.58, -57.40, -25.07), "revisadas": "seguimiento/revisadas.csv",
+        "bbox": (-57.72, -25.58, -57.265, -25.07), "revisadas": "seguimiento/revisadas.csv",
         "palabras": None,                         # las de titulares.py
-        "buscar": ["Mariano Roque Alonso", "Limpio", "Piquete Cué", "Remanso", "San Antonio", "Villeta"],   # van en el mismo mapa (visor/vecinas.py)
+        "buscar": ["Mariano Roque Alonso", "Limpio", "Piquete Cué", "Remanso", "San Antonio", "Villeta", "San Bernardino", "Ypacaraí"],   # van en el mismo mapa (visor/vecinas.py)
     },
     {
         "nombre": "Concepción", "pagina": "visor/concepcion",

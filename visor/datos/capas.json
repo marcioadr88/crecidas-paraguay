@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-6bd7a3977b.webp",
+ "simulacion": "simulacion-8606610cc4.webp",
  "tamanio": [
   1400,
   1548
@@ -43,7 +43,7 @@
      -25.18
     ]
    ],
-   "simulacion": "simulacion-4053b61dca.webp",
+   "simulacion": "simulacion-93e655ba3d.webp",
    "tamanio": [
     1528,
     774
@@ -69,7 +69,7 @@
      -25.249947
     ]
    ],
-   "simulacion": "simulacion-0ba12c28ad.webp",
+   "simulacion": "simulacion-b6f86d90fa.webp",
    "tamanio": [
     637,
     492
@@ -100,6 +100,32 @@
     1019,
     1269
    ]
+  },
+  {
+   "nombre": "-lago",
+   "esquinas": [
+    [
+     -57.3999,
+     -25.10987
+    ],
+    [
+     -57.264914,
+     -25.10987
+    ],
+    [
+     -57.264914,
+     -25.389863
+    ],
+    [
+     -57.3999,
+     -25.389863
+    ]
+   ],
+   "simulacion": "simulacion-b98a2962c3.webp",
+   "tamanio": [
+    859,
+    1970
+   ]
   }
  ],
  "contorno": [
@@ -118,6 +144,22 @@
   [
    -57.3999,
    -25.069879
+  ],
+  [
+   -57.3999,
+   -25.10987
+  ],
+  [
+   -57.264914,
+   -25.10987
+  ],
+  [
+   -57.264914,
+   -25.389863
+  ],
+  [
+   -57.3999,
+   -25.389863
   ],
   [
    -57.3999,
@@ -154,13 +196,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-27",
-  "nivel": 9.17,
+  "fecha": "2026-12-28",
+  "nivel": 9.23,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-27T08:59",
+  "consultado": "2026-12-28T07:32",
   "anterior": {
-   "fecha": "2026-12-26",
-   "nivel": 9.09
+   "fecha": "2026-12-27",
+   "nivel": 9.17
   }
  },
  "subida": [
@@ -327,6 +369,10 @@
   [
    "2026-12-27",
    9.17
+  ],
+  [
+   "2026-12-28",
+   9.23
   ]
  ],
  "villeta": {
@@ -382,7 +428,8 @@
    "2026-12-24": 8.79,
    "2026-12-25": 8.9,
    "2026-12-26": 9.0,
-   "2026-12-27": 9.09
+   "2026-12-27": 9.09,
+   "2026-12-28": 9.19
   }
  },
  "referencias": [
@@ -394,8 +441,8 @@
   }
  ],
  "record": {
-  "nivel": 9.17,
-  "fecha": "2026-12-27",
+  "nivel": 9.23,
+  "fecha": "2026-12-28",
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
  },
  "record_anterior": {
@@ -683,11 +730,11 @@
   "fotos_prensa_a_una_cuadra": 44,
   "fotos_prensa_lejos": 9,
   "fotos_prensa_lejos_a_una_cuadra": 6,
-  "informes": 57,
+  "informes": 59,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 53,
-  "a_una_cuadra": 56,
-  "en_el_punto": 42,
+  "modelo_a_una_cuadra": 55,
+  "a_una_cuadra": 58,
+  "en_el_punto": 44,
   "fotos": 40,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,
@@ -747,6 +794,16 @@
     "peor": 0.25,
     "desvio": 0.13
    }
+  },
+  "lago": {
+   "crecidas": 10,
+   "crecidas_desde": 6.63,
+   "fotos_max": 8.96,
+   "seco_max": 8.01,
+   "valle_agua": 93,
+   "valle_seco": 97,
+   "orilla_agua": 6,
+   "orilla_seco": 100
   }
  },
  "tolerancia_lugar_m": 0.1

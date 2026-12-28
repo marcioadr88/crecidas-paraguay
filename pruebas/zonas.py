@@ -77,7 +77,7 @@ esperar('computadora en Asunción: primero lo suyo y después lo que se ve alred
 p.context.close()
 
 if lab.navegador.new_context().request.get(laboratorio.URL + 'villeta').status == 200:
-    for camino, hacen_falta in (('villeta', {'sur'}), ('limpio', {'norte'}), ('san-antonio', {'asuncion', 'sur'}), ('mariano-roque-alonso', {'asuncion', 'norte'})):
+    for camino, hacen_falta in (('villeta', {'sur'}), ('limpio', {'norte'}), ('san-antonio', {'asuncion', 'sur'}), ('mariano-roque-alonso', {'asuncion', 'norte'}), ('san-bernardino', {'este', 'lago'})):
         p, pedidas = abrir('tel', camino)
         n = len(hacen_falta)
         esperar(f'/{camino}: espera solo lo que hace falta ahí', set(pedidas[:n]) == hacen_falta and len(pedidas) == len(set(pedidas)), pedidas)

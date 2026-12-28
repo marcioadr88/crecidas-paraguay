@@ -1,14 +1,16 @@
-"""Las ciudades vecinas, en el mismo mapa que Asunción: Mariano Roque Alonso y Limpio al norte, San Antonio y Villeta al sur (pedidos 39 y 40).
+"""Las ciudades vecinas, en el mismo mapa que Asunción: Mariano Roque Alonso y Limpio al norte, San Antonio y Villeta al sur (pedidos 39 y 40),
+y el valle del Salado hasta el lago Ypacaraí al este, con San Bernardino y la ruta que viene de Luque (pedido 49).
 
 Todo el mapa usa la regla del Puerto de Asunción. Las del norte y San Antonio no tienen regla propia; Villeta sí, y se mueve casi igual
 (validacion/simular_sur.py). `/limpio`, `/villeta` y las otras abren este mapa ya ubicado ahí. El modelo de las vecinas es otro (la lectura
 de Asunción más la pendiente del río) y se usa solo fuera del recuadro de Asunción, que está corregido con mucha más información.
 
-Lo que sale de acá lo usan `armar.py` y `bajar_fotos.py`. En `datos/norte/` y `datos/sur/`:
+Lo que sale de acá lo usan `armar.py` y `bajar_fotos.py`. En `datos/norte/`, `datos/sur/` y `datos/lago/`:
 - lectura.tif        lectura de la regla con la que se moja cada punto
 - lugares.json       lugares con agua que informó la prensa
 - prueba.json        qué acierta contra las fotos de satélite
 - rellenos.geojson   (norte) los rellenos posteriores al modelo de terreno, dibujados sobre la imagen de Planet Labs del 14-12-2026
+- ruta.geojson       (lago) la ruta Luque-San Bernardino donde cruza el valle: va sobre un terraplén que el modelo de terreno no tiene
 - reglas.csv         (sur) los días en que tienen dato las reglas de Asunción y de Villeta
 - villeta_diarios.csv  (sur) los últimos niveles de la regla de Villeta
 """
@@ -26,34 +28,38 @@ from rasterio.warp import transform_bounds, transform_geom
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "validacion"))
 import grilla  # noqa: E402
 
-DATOS = {zona: grilla.DATOS / zona for zona in ("norte", "sur")}
+DATOS = {zona: grilla.DATOS / zona for zona in ("norte", "sur", "lago")}
 NORTE = (-57.64, -25.25, -57.40, -25.07)  # oeste, sur, este, norte. Se pisa con el de Asunción: ahí vale el de Asunción
 ASUNCION = grilla.BBOX
 SUR = (-57.66, -25.58, ASUNCION[2], ASUNCION[1])  # sigue justo donde termina el de Asunción
-TODO = (ASUNCION[0], SUR[1], NORTE[2], NORTE[3])  # el rectángulo que cubre todo
+LAGO = (NORTE[2], -25.39, -57.265, -25.11)      # sigue justo donde termina el del norte
+TODO = (ASUNCION[0], SUR[1], LAGO[2], NORTE[3])  # el rectángulo que cubre todo
 NUNCA = 99.0  # más que el tope de la regla: no se moja
 # Dónde va el cartel de cada relleno, y qué dice
-CARTELES = [((-57.5650, -25.2150), "Puerto y depósitos:\nsin simular"), ((-57.5830, -25.2030), "Relleno nuevo:\nsin simular")]
+CARTELES = [((-57.5650, -25.2150), "Puerto y depósitos:\nsin simular"), ((-57.5830, -25.2030), "Relleno nuevo:\nsin simular"), ((-57.3930, -25.2050), "Ruta sin simular:\nno sabemos si se puede pasar")]
 
 
 def cuadricula(malla):
     """La cuadrícula de la simulación de Asunción estirada hasta cubrir todo, y qué parte le toca a cada pedazo.
 
     Todo cae en los mismos píxeles: así los pedazos se tocan sin raya ni hueco. Devuelve la malla grande y, por pedazo, (nombre, filas, columnas).
-    El de Asunción no lleva nombre. "-norte" es la franja de arriba, a todo el ancho; "-este", lo que queda a la derecha de Asunción, y "-sur", lo de abajo.
+    El de Asunción no lleva nombre. "-norte" es la franja de arriba, a todo el ancho; "-este", lo que queda a la derecha de Asunción; "-sur", lo de abajo, y "-lago", lo que sigue a la derecha de esos dos primeros.
     """
     t, (alto, ancho), crs = malla
     x0, y0, x1, y1 = transform_bounds("EPSG:4326", crs, *NORTE)
     sx0, sy0, *_ = transform_bounds("EPSG:4326", crs, *SUR)
+    _, ly0, lx1, ly1 = transform_bounds("EPSG:4326", crs, *LAGO)
     arriba = math.ceil((y1 - t.f) / t.a)                       # filas por encima de Asunción
     derecha = math.ceil((x1 - (t.c + ancho * t.a)) / t.a)      # columnas a su derecha
     izquierda = math.floor((x0 - t.c) / t.a)                   # dónde empieza el norte
     abajo = arriba + math.floor((t.f - y0) / t.a)              # hasta qué fila llega
+    final = math.ceil((lx1 - (t.c + ancho * t.a)) / t.a)       # columnas a la derecha de Asunción, con el lago
     fondo = arriba + math.floor((t.f - sy0) / t.a)             # la última fila del sur
-    grande = (rasterio.Affine(t.a, 0, t.c, 0, t.e, t.f + arriba * t.a), (fondo, ancho + derecha), crs)
+    grande = (rasterio.Affine(t.a, 0, t.c, 0, t.e, t.f + arriba * t.a), (fondo, ancho + final), crs)
     return grande, [("", slice(arriba, arriba + alto), slice(0, ancho)), ("-norte", slice(0, arriba), slice(izquierda, ancho + derecha)),
                     ("-este", slice(arriba, abajo), slice(ancho, ancho + derecha)),
-                    ("-sur", slice(arriba + alto, fondo), slice(math.floor((sx0 - t.c) / t.a), ancho))]
+                    ("-sur", slice(arriba + alto, fondo), slice(math.floor((sx0 - t.c) / t.a), ancho)),
+                    ("-lago", slice(arriba + math.floor((t.f - ly1) / t.a), arriba + math.floor((t.f - ly0) / t.a)), slice(ancho + derecha, ancho + final))]
 
 
 def recorte(malla, filas, columnas):
@@ -63,13 +69,14 @@ def recorte(malla, filas, columnas):
 
 
 def contorno(esquinas):
-    """El borde de los cuatro pedazos juntos, como anillo de [lon, lat], a partir de las esquinas (NO, NE, SE, SO) de cada uno."""
-    asu, nor, est, sur = esquinas
-    return [asu[0], nor[3], nor[0], nor[1], est[2], est[3], sur[2], sur[3], sur[0], asu[3]]
+    """El borde de los cinco pedazos juntos, como anillo de [lon, lat], a partir de las esquinas (NO, NE, SE, SO) de cada uno."""
+    asu, nor, est, sur, lago = esquinas
+    return [asu[0], nor[3], nor[0], nor[1], *lago, est[2], est[3], sur[2], sur[3], sur[0], asu[3]]
 
 
 def rellenos():
-    return [f["geometry"] for f in json.loads((DATOS["norte"] / "rellenos.geojson").read_text())["features"]]
+    """Lo que no se simula: los rellenos y la ruta del Salado, más nuevos o más angostos que lo que ve el modelo de terreno."""
+    return [f["geometry"] for zona, archivo in (("norte", "rellenos.geojson"), ("lago", "ruta.geojson")) for f in leer(zona, archivo)["features"]]
 
 
 def sin_rellenos(lectura, malla):
@@ -108,6 +115,8 @@ def prueba(zona, lectura, malla):
         en_el_punto += bool(lectura[fila, col] <= p["nivel"])   # todos dicen que había agua
         a_una_cuadra += bool(cerca.min() <= p["nivel"])
         simulado[p["lugar"]] = (p["nivel"], round(float(lectura[fila, col]), 2))
+    if not controles:   # el lago: ninguna nota dice un lugar que se pueda ubicar
+        return leer(zona, "prueba.json")
     niveles = [p["nivel"] for p in controles]
     costanera = simulado.get("Costanera de Villeta")   # la página avisa que ahí se queda corta
     return {**({"costanera": dict(zip(("informado", "simulado"), costanera))} if costanera else {}), "informes": len(controles), "lugares": len({(p["lat"], p["lon"]) for p in controles}), "informes_desde": min(niveles), "informes_hasta": max(niveles),
