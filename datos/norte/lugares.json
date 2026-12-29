@@ -52,5 +52,21 @@
   "fuente": "https://www.ultimahora.com/una-pareja-de-adultos-mayores-enfrenta-el-drama-de-ver-su-negocio-bajo-agua",
   "imagen": "https://grupovierci.brightspotcdn.com/dims4/default/634739c/2147483647/strip/true/crop/3000x1688+0+205/resize/1440x810!/quality/90/?url=https%3A%2F%2Fk2-prod-grupo-vierci.s3.us-east-1.amazonaws.com%2Fbrightspot%2F61%2F4f%2Ff34f3e694b81b1b3c60cf47f793c%2Frvr-2939-71253316.jpg",
   "ubicacion": "El final de la avenida principal, junto a la costa, donde OpenStreetMap ubica las pescaderías de Piquete Cué."
+ },
+ {
+  "lugar": "Castillo del Peñón, Limpio",
+  "estado": "mojado",
+  "nivel": 7.5,
+  "lat": -25.0995,
+  "lon": -57.4821,
+  "cita": "Este era el panorama que presentaba el Castillo del Peñón el pasado 17 de diciembre.",
+  "control": false,
+  "fecha": "2026-12-17",
+  "medio": "ABC Color",
+  "fuente": "https://www.abc.com.py/nacionales/2026/12/29/historico-castillo-del-penon-a-punto-de-quedar-sumergido-por-la-crecida-del-rio-paraguay/",
+  "imagen": "https://www.abc.com.py/resizer/v2/ZEL6FS33OZE53APIKKRGTQG7HU.jpg?auth=e66857460abe159896b8acf03ee9e7f5566bd4ed02c78399b7154e454374bc5c&width=770&smart=true",
+  "credito": "Enrique Montti",
+  "foto_de_ese_dia": true,
+  "ubicacion": "OpenStreetMap, nodo 5557221012, «Castillo el Peñón». Está en medio del río: no sirve para comprobar el modelo, por eso no cuenta como control. La foto es del 17-12 (7,50 m); la nota, del 29-12."
  }
 ]

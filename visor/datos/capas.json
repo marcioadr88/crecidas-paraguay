@@ -196,13 +196,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-28",
-  "nivel": 9.23,
+  "fecha": "2026-12-29",
+  "nivel": 9.29,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-28T07:32",
+  "consultado": "2026-12-29T10:37",
   "anterior": {
-   "fecha": "2026-12-27",
-   "nivel": 9.17
+   "fecha": "2026-12-28",
+   "nivel": 9.23
   }
  },
  "subida": [
@@ -373,6 +373,10 @@
   [
    "2026-12-28",
    9.23
+  ],
+  [
+   "2026-12-29",
+   9.29
   ]
  ],
  "villeta": {
@@ -429,7 +433,8 @@
    "2026-12-25": 8.9,
    "2026-12-26": 9.0,
    "2026-12-27": 9.09,
-   "2026-12-28": 9.19
+   "2026-12-28": 9.19,
+   "2026-12-29": 9.27
   }
  },
  "referencias": [
@@ -441,8 +446,8 @@
   }
  ],
  "record": {
-  "nivel": 9.23,
-  "fecha": "2026-12-28",
+  "nivel": 9.29,
+  "fecha": "2026-12-29",
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
  },
  "record_anterior": {

@@ -2145,7 +2145,7 @@ function ficha(q) {
   lugar.textContent = q.lugar;
   const cuando = document.createElement('span');
   cuando.textContent = q.fecha_aprox ? `Crecida de ${q.crecida}. El pico fue de ${metros(q.nivel)} m.`
-    : `${q.imagen ? 'Foto publicada' : 'Informado'} el ${fechaLarga(q.fecha)}, con el río en ${metros(q.nivel)} m.`;
+    : `${q.foto_de_ese_dia ? 'Foto del' : q.imagen ? 'Foto publicada el' : 'Informado el'} ${fechaLarga(q.fecha)}, con el río en ${metros(q.nivel)} m.`;
   nodo.append(lugar, cuando);
   if (q.cita) nodo.append(Object.assign(document.createElement('q'), { textContent: q.cita }));
   const nota = Object.assign(document.createElement('a'), {

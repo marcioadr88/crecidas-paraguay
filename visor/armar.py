@@ -239,7 +239,7 @@ def lugares(informes, fotos_prensa):
 def lugares_vecinos():
     """Los de las ciudades vecinas, con la misma forma. No entran en las pruebas de Asunción."""
     return [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]},
-             "properties": {"crecida": crecida_de(p["fecha"])} | {k: p[k] for k in ("lugar", "fecha", "nivel", "cita", "fuente", "medio", "imagen", "credito") if p.get(k)}}
+             "properties": {"crecida": crecida_de(p["fecha"])} | {k: p[k] for k in ("lugar", "fecha", "nivel", "cita", "fuente", "medio", "imagen", "credito", "foto_de_ese_dia") if p.get(k)}}
             for p in vecinas.lugares()]
 
 
