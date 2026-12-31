@@ -17,7 +17,7 @@
    -25.399943
   ]
  ],
- "simulacion": "simulacion-8606610cc4.webp",
+ "simulacion": "simulacion-40c7eb669c.webp",
  "tamanio": [
   1400,
   1548
@@ -196,13 +196,13 @@
   "paso": 0.05
  },
  "ultimo_dato": {
-  "fecha": "2026-12-29",
-  "nivel": 9.29,
+  "fecha": "2026-12-31",
+  "nivel": 9.39,
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218",
-  "consultado": "2026-12-29T10:37",
+  "consultado": "2026-12-31T10:35",
   "anterior": {
-   "fecha": "2026-12-28",
-   "nivel": 9.23
+   "fecha": "2026-12-30",
+   "nivel": 9.33
   }
  },
  "subida": [
@@ -377,6 +377,14 @@
   [
    "2026-12-29",
    9.29
+  ],
+  [
+   "2026-12-30",
+   9.33
+  ],
+  [
+   "2026-12-31",
+   9.39
   ]
  ],
  "villeta": {
@@ -434,7 +442,9 @@
    "2026-12-26": 9.0,
    "2026-12-27": 9.09,
    "2026-12-28": 9.19,
-   "2026-12-29": 9.27
+   "2026-12-29": 9.27,
+   "2026-12-30": 9.3,
+   "2026-12-31": 9.37
   }
  },
  "referencias": [
@@ -446,8 +456,8 @@
   }
  ],
  "record": {
-  "nivel": 9.29,
-  "fecha": "2026-12-29",
+  "nivel": 9.39,
+  "fecha": "2026-12-31",
   "fuente": "https://www.meteorologia.gov.py/nivel-rio/vermas_convencional.php?code=2000086218"
  },
  "record_anterior": {
@@ -731,15 +741,15 @@
   "Última Hora"
  ],
  "prueba": {
-  "fotos_prensa": 47,
-  "fotos_prensa_a_una_cuadra": 44,
-  "fotos_prensa_lejos": 9,
-  "fotos_prensa_lejos_a_una_cuadra": 6,
-  "informes": 59,
+  "fotos_prensa": 49,
+  "fotos_prensa_a_una_cuadra": 46,
+  "fotos_prensa_lejos": 8,
+  "fotos_prensa_lejos_a_una_cuadra": 5,
+  "informes": 62,
   "informes_desde": 5.87,
-  "modelo_a_una_cuadra": 55,
-  "a_una_cuadra": 58,
-  "en_el_punto": 44,
+  "modelo_a_una_cuadra": 57,
+  "a_una_cuadra": 60,
+  "en_el_punto": 46,
   "fotos": 40,
   "fotos_desde": "2014",
   "pct_agua_vista": 94,

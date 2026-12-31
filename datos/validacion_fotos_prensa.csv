@@ -17,7 +17,7 @@ F16-05,Playa de la Costanera (Bahía de Asunción),2015-12-25,7.8,mojado,False,0
 F16-06,"Club Deportivo de Puerto Sajonia, entrada sobre Cap. José Bozzano (dique de bolsas de arena)",2015-12-27,7.84,mojado,False,7.4,True,0,True,7.4,True,0,True
 F16-07,"Ciclovía de la Av. Fulgencio Yegros, entre 21 Proyectadas y Chiang Kai Shek (refugio de damnificados)",2015-12-29,7.86,seco,True,52.6,True,0,True,52.6,True,0,True
 F16-08,"Av. Costanera José Asunción Flores, sector de General Santos (calzada seca, agua al pie del talud)",2016-01-01,7.88,seco,False,10.0,True,0,True,10.0,True,0,True
-F16-09,"Escuela Elisa Alicia Lynch (Chacarita, barrio Ricardo Brugada)",2016-01-02,7.86,mojado,True,7.7,True,0,True,7.7,True,0,True
+F16-09,"Escuela Elisa Alicia Lynch (Chacarita, barrio Ricardo Brugada)",2016-01-02,7.86,mojado,False,7.7,True,0,True,7.7,True,0,True
 F19-06,Viviendas aledañas al Club Deportivo de Puerto Sajonia (zona del muro de contención que cedió),2019-04-17,6.98,mojado,False,7.4,False,64,True,7.4,False,64,True
 F19-07,"Plaza de Armas, frente al Congreso Nacional (casas precarias de damnificados)",2019-05-13,7.0,seco,True,20.2,True,0,True,20.2,True,0,True
 F19-03,"Av. Stella Maris, tramo frente a las obras de las Oficinas de Gobierno (Puerto de Asunción)",2019-05-20,7.3,mojado,False,7.6,False,42,True,6.8,True,0,True
@@ -46,3 +46,5 @@ F26-20,Planta Asfáltica de la Municipalidad de Asunción (Av. Gral. Santos casi
 F26-21,"Portón de la ANNP, entrada del Puerto de Asunción (Colón y El Paraguayo Independiente)",2026-12-24,8.94,mojado,False,12.5,False,97,True,10.0,False,28,True
 F26-22,"Calle Montevideo, entre El Paraguayo Independiente y la Costanera",2026-12-25,9.01,mojado,False,11.5,False,31,True,9.0,True,0,True
 F26-23,Complejo Veranda del Yacht y Golf Club (Lambaré),2026-12-26,9.09,mojado,False,9.1,False,28,True,6.6,True,0,True
+F26-24,"Escuela Elisa Alicia Lynch (Chacarita, barrio Ricardo Brugada)",2026-12-29,9.29,mojado,False,7.7,True,0,True,7.7,True,0,True
+F26-25,Unidad de Salud de la Familia de Camsat (Bañado Tacumbú),2026-12-30,9.33,mojado,False,4.3,True,0,True,4.3,True,0,True

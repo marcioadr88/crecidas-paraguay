@@ -13,6 +13,8 @@ Lo que sale de acá lo usan `armar.py` y `bajar_fotos.py`. En `datos/norte/`, `d
 - ruta.geojson       (lago) la ruta Luque-San Bernardino donde cruza el valle: va sobre un terraplén que el modelo de terreno no tiene
 - reglas.csv         (sur) los días en que tienen dato las reglas de Asunción y de Villeta
 - villeta_diarios.csv  (sur) los últimos niveles de la regla de Villeta
+
+Los rellenos de Asunción que tampoco se simulan están en `datos/rellenos_asuncion.geojson`.
 """
 import csv
 import json
@@ -36,7 +38,7 @@ LAGO = (NORTE[2], -25.39, -57.265, -25.11)      # sigue justo donde termina el d
 TODO = (ASUNCION[0], SUR[1], LAGO[2], NORTE[3])  # el rectángulo que cubre todo
 NUNCA = 99.0  # más que el tope de la regla: no se moja
 # Dónde va el cartel de cada relleno, y qué dice
-CARTELES = [((-57.5650, -25.2150), "Puerto y depósitos:\nsin simular"), ((-57.5830, -25.2030), "Relleno nuevo:\nsin simular"), ((-57.3930, -25.2050), "Ruta sin simular:\nno sabemos si se puede pasar")]
+CARTELES = [((-57.6681, -25.3021), "Relleno nuevo:\nsin simular"), ((-57.5650, -25.2150), "Puerto y depósitos:\nsin simular"), ((-57.5830, -25.2030), "Relleno nuevo:\nsin simular"), ((-57.3930, -25.2050), "Ruta sin simular:\nno sabemos si se puede pasar")]
 
 
 def cuadricula(malla):
@@ -76,7 +78,8 @@ def contorno(esquinas):
 
 def rellenos():
     """Lo que no se simula: los rellenos y la ruta del Salado, más nuevos o más angostos que lo que ve el modelo de terreno."""
-    return [f["geometry"] for zona, archivo in (("norte", "rellenos.geojson"), ("lago", "ruta.geojson")) for f in leer(zona, archivo)["features"]]
+    archivos = (grilla.DATOS / "rellenos_asuncion.geojson", DATOS["norte"] / "rellenos.geojson", DATOS["lago"] / "ruta.geojson")
+    return [f["geometry"] for archivo in archivos for f in json.loads(archivo.read_text())["features"]]
 
 
 def sin_rellenos(lectura, malla):

@@ -54,19 +54,18 @@
   "ubicacion": "El final de la avenida principal, junto a la costa, donde OpenStreetMap ubica las pescaderías de Piquete Cué."
  },
  {
-  "lugar": "Castillo del Peñón, Limpio",
+  "lugar": "Puerto Fénix, Mariano Roque Alonso",
   "estado": "mojado",
-  "nivel": 7.5,
-  "lat": -25.0995,
-  "lon": -57.4821,
-  "cita": "Este era el panorama que presentaba el Castillo del Peñón el pasado 17 de diciembre.",
+  "nivel": 9.29,
+  "lat": -25.22434,
+  "lon": -57.56662,
+  "cita": "El área inundada de Puerto Fénix muestra edificios y vehículos casi completamente sumergidos en agua.",
   "control": false,
-  "fecha": "2026-12-17",
+  "fecha": "2026-12-29",
   "medio": "ABC Color",
-  "fuente": "https://www.abc.com.py/nacionales/2026/12/29/historico-castillo-del-penon-a-punto-de-quedar-sumergido-por-la-crecida-del-rio-paraguay/",
-  "imagen": "https://www.abc.com.py/resizer/v2/ZEL6FS33OZE53APIKKRGTQG7HU.jpg?auth=e66857460abe159896b8acf03ee9e7f5566bd4ed02c78399b7154e454374bc5c&width=770&smart=true",
-  "credito": "Enrique Montti",
-  "foto_de_ese_dia": true,
-  "ubicacion": "OpenStreetMap, nodo 5557221012, «Castillo el Peñón». Está en medio del río: no sirve para comprobar el modelo, por eso no cuenta como control. La foto es del 17-12 (7,50 m); la nota, del 29-12."
+  "fuente": "https://www.abc.com.py/economia/2026/12/29/crecida-del-rio-paraguay-dnit-prorroga-habilitaciones-aduaneras-hasta-marzo-de-2027/",
+  "imagen": "https://www.abc.com.py/resizer/v2/KXVQHAHNXJFMFPECKJ4YLIZSBY.jpg?auth=9716a36fd437b18f8db4e8c5f70faf65c24a3c9f0cb30516aa57f0a0369c3b22&width=770&smart=true",
+  "credito": "Juanse Alvarez",
+  "ubicacion": "OpenStreetMap, vía 796648332, un puerto sin nombre. [INFERENCIA] Se reconoció en la imagen satelital de Esri por los diez silos en fila, el galpón largo y el muelle con grúas, iguales a los de la foto. Está en el relleno «Puerto y depósitos», que la página no simula: por eso no cuenta como control. [INFERENCIA] La fecha es la de la nota."
  }
 ]

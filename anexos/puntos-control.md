@@ -1,6 +1,6 @@
 # Puntos de control: lugares con nombre que el río alcanzó o no alcanzó, con la lectura del hidrómetro de ese día
 
-Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 59 puntos, 44 `mojado` y 15 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, PC42 a PC44, el 22-12-2026, PC45 a PC49, el 24-12-2026, PC50 y PC51, el 25-12-2026, PC52 a PC54, el 26-12-2026, PC55 a PC57, el 27-12-2026, y PC58 y PC59, el 28-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
+Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/puntos_control.csv): 62 puntos, 46 `mojado` y 16 `seco`. PC39 y PC40 se sumaron el 17-12-2026; PC41, el 21-12-2026, PC42 a PC44, el 22-12-2026, PC45 a PC49, el 24-12-2026, PC50 y PC51, el 25-12-2026, PC52 a PC54, el 26-12-2026, PC55 a PC57, el 27-12-2026, PC58 y PC59, el 28-12-2026, PC60, el 30-12-2026, y PC61 y PC62, el 31-12-2026. Lo que quedó afuera está en [No verificado](#6-no-verificado).
 
 ## Empezá por acá
 
@@ -10,12 +10,12 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 
 | Crecida | Puntos | Mojado | Seco | Lecturas usadas (DMH) |
 |---|---|---|---|---|
-| Diciembre 2026 | 34 | 26 | 8 | 5,87 a 9,17 m |
+| Diciembre 2026 | 37 | 28 | 9 | 5,87 a 9,33 m |
 | 2019 | 7 | 5 | 2 | 6,86 a 7,54 m |
 | 2015-16 | 7 | 3 | 4 | 6,78, 7,61 y 7,88 m |
 | 2014 | 2 | 1 | 1 | 7,20 m |
 | 1983 | 9 | 9 | 0 | 9,01 m |
-| **Total** | **59** | **44** | **15** | |
+| **Total** | **62** | **46** | **16** | |
 
 ---
 
@@ -75,6 +75,9 @@ Armado el 15-12-2026. Los datos están en [`datos/puntos_control.csv`](../datos/
 | PC57 | Complejo Veranda del Yacht y Golf Club (Lambaré) | 26-12-2026 | 9,09 | mojado | 60 | **No está en OSM.** [INFERENCIA] Se ubicó en la imagen satelital de Esri por su forma, igual a la de la foto F26-23: frente curvo, ala recta y pileta de tres lóbulos. ABC Color lo da en [Av. del Yacht y Golf Club 90](https://www.abc.com.py/edicion-impresa/suplementos/gastronomia/la-musique-del-yacht-1704180.html) | [Última Hora](https://www.ultimahora.com/ita-enramada-es-la-primera-vez-que-vivo-esta-experiencia-el-agua-nunca-llego-hasta-la-calle) |
 | PC58 | Refugio de la Cancha Siembra (Cateura, Bañado Sur) | 27-12-2026 | 9,17 | mojado | 100 | Coordenada de la planilla de refugios de la Municipalidad, a unos 50 m de una cancha sin nombre de OSM (vía 804525431). Lo dijo una autoridad municipal: «refugios tomados por las aguas». La cita une el principio de la frase con el tramo de este lugar. Dejándolo afuera, el modelo acierta en el punto | [Última Hora](https://www.ultimahora.com/asuncion-crecida-del-rio-no-para-y-buscan-nuevos-predios-para-reubicar-a-mas-familias) |
 | PC59 | Refugio del predio Benito Roggio (Cañadón Chaqueño, zona Botánico) | 27-12-2026 | 9,17 | mojado | 150 | Coordenada de la planilla de refugios de la Municipalidad, a unos 50 m del nodo 9755471020 de OSM. No se sabe qué parte del predio tiene agua. Sale de la misma frase que PC58. Dejándolo afuera, el modelo acierta en el punto | [Última Hora](https://www.ultimahora.com/asuncion-crecida-del-rio-no-para-y-buscan-nuevos-predios-para-reubicar-a-mas-familias) |
+| PC60 | Escuela Elisa Alicia Lynch (Chacarita, barrio Ricardo Brugada) | 29-12-2026 | 9,29 | mojado | 50 | Centro del edificio en OSM (vía 923389319). La frase es el pie de la foto F26-24, que muestra el patio con agua casi hasta los techos. [INFERENCIA] La fecha es la de la nota. La misma escuela está en la foto F16-09, de 2016. Dejándolo afuera, el modelo acierta en el punto | [ABC Color](https://www.abc.com.py/nacionales/2026/12/29/mec-el-mapa-de-las-113-escuelas-inundadas-y-donde-estan-ubicadas/) |
+| PC61 | Predio del Gran Hospital de Asunción (relleno de la zona Capitán Bozzano, entre Sajonia y Tacumbú) | 30-12-2026 | 9,33 | seco | 100 | Centro del arenal que se ve en la imagen satelital de Esri. Es el que Última Hora marca con un círculo en el mapa de esa nota, calzado con tres rotondas de la Costanera Sur. Lo dice el ministro de Obras Públicas, que aclara que las calles de alrededor están inundadas. Una médica del sindicato había publicado que el terreno estaba «bajo agua». Dejándolo afuera, el modelo falla por 510 m: es un relleno de 2017 a 2019, que el mapa de alturas no tiene | [Última Hora](https://www.ultimahora.com/crecida-del-rio-amenaza-al-gran-hospital-de-asuncion-y-mopc-no-descarta-elevar-la-cota) |
+| PC62 | Unidad de Salud de la Familia de Camsat (Bañado Tacumbú) | 30-12-2026 | 9,33 | mojado | 100 | Camsat no está en OSM: se ubicó con el mapa de Google que muestra la nota de PC61, calzado con tres rotondas de la Costanera Sur. La frase es el pie de la foto F26-25. [INFERENCIA] La fecha es la de la nota. Dejándolo afuera, el modelo acierta en el punto | [Última Hora](https://www.ultimahora.com/ya-son-42-las-unidades-de-salud-de-la-familia-reubicadas-por-inundaciones) |
 
 ### 2019
 
