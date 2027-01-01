@@ -35,8 +35,8 @@ DESCARTADAS = {
 
 
 def crecida_de(fecha):
-    anio = fecha[:4]
-    return "2015-16" if anio in ("2015", "2016") else anio
+    anio = fecha[:4]   # dos crecidas cruzan el año: la de 2015-16 y esta (igual que en visor/armar.py)
+    return {"2015": "2015-16", "2016": "2015-16", "2027": "2026"}.get(anio, anio)
 
 
 def responde(url):

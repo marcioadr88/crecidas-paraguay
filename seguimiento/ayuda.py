@@ -84,7 +84,8 @@ def leer_pagina():
     lugares = []
     for nombre, direccion, lat, lon in re.findall(r"\{ nombre: '([^']+)', dir: '([^']+)', lat: (-[\d.]+), lon: (-[\d.]+) \}", pagina):
         if tope := re.search(r"Hasta el \w+ (\d+)/(\w{3})", direccion):   # "Hasta el sáb 19/dic"
-            if (MESES.index(tope[2]) + 1, int(tope[1])) < (hoy.month, hoy.day):
+            falta = (MESES.index(tope[2]) + 1 - hoy.month) * 31 + int(tope[1]) - hoy.day
+            if (falta + 186) % 372 < 186:   # el portal no dice el año: vale el más cercano. En enero, "19/dic" ya pasó
                 continue
         lugares.append({"tipos": ["donar"], "nombre": nombre, "direccion": direccion, "detalle": QUE_DONAR, "contactos": quienes, "lon": float(lon), "lat": float(lat), "fecha": f"{hoy:%Y-%m-%d}"})
     donar = len(lugares)

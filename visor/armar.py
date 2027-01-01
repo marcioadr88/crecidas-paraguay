@@ -213,9 +213,9 @@ def medio(enlace):
 
 
 def crecida_de(fecha):
-    """Crecida a la que pertenece una fecha. La de 2015-16 cruza el año."""
+    """Crecida a la que pertenece una fecha. La de 2015-16 cruza el año, y esta también: lo de 2027 es de la de 2026."""
     anio = fecha[:4]
-    return "2015-16" if anio in ("2015", "2016") else anio
+    return {"2015": "2015-16", "2016": "2015-16", "2027": CRECIDA_ACTUAL}.get(anio, anio)
 
 
 def lugares(informes, fotos_prensa):

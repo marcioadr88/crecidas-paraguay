@@ -184,7 +184,7 @@ def probar_compu(lab, laboratorio):
     esperar('/ayuda abre directo', ahora['prensa'] == 0 and ahora['ayuda'] > 0 and ahora['camino'] == '/ayuda', ahora)
     lab.foto(p, 'compu-ayuda')
     p.focus('#ver-lista'); p.keyboard.press('Enter'); p.wait_for_selector('#lista[open]')
-    p.locator('.lista-ayuda button', has_text='Seminario').first.click(); p.wait_for_selector('.maplibregl-popup .lugar-ayuda')
+    p.locator('.lista-ayuda button', has_text='21 Proyectadas').first.click(); p.wait_for_selector('.maplibregl-popup .lugar-ayuda')
     lab.esperar_mapa(p, 500)
     probar_ficha(p)
     lab.foto(p, 'compu-ficha')
